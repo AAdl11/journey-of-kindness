@@ -23,6 +23,7 @@
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="../assets/js/l3-value-iteration.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Noto Sans TC', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
@@ -442,7 +443,7 @@
             
             <div class="bellman-box">
                 <h4 class="text-purple-300 font-bold mb-2">📐 Bellman Equation</h4>
-                <div class="mono text-sm text-center" style="color:#fef3c7; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);">V*(s) = max<sub>a</sub> Σ P(s'|s,a)[R + γV*(s')]</div>
+                <div class="mono text-sm text-center" style="color:#fef3c7; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);">V*(s) = max<sub>a</sub> [ R(s,a) + γ Σ<sub>s'</sub> P(s'|s,a) V*(s') ]</div>
                 <p class="text-xs text-yellow-100/90 mt-2 text-center lang-text" data-en="Optimal value = best action's expected reward + future value" data-zh="最優價值 = 最佳行動的期望獎勵 + 未來價值" data-es="Valor óptimo = recompensa esperada de la mejor acción + valor futuro">Optimal value = best action's expected reward + future value</p>
             </div>
             
@@ -509,6 +510,8 @@
 let currentLang = 'en';
 let currentStage = 0;
 let selectedAction = null;
+let actionBusy = false;   // true while a decision's result is showing; blocks a second tap
+let runToken = 0;         // bumped by startGame so a pending result timer from an old run is ignored
 let musicPlaying = false;
 let gameStats = { week: 1, joy: 0, impact: 0, elo: 1200 };
 
@@ -589,7 +592,11 @@ const ACTIONS = {
     ]
 };
 
-const VALUES = { newcomer: 15.2, curious: 18.7, helper: 22.4, regular: 26.8, mentor: 28.5, leader: 30.0 };
+// V values are computed live from this level's STAGES / ACTIONS (P and R) with γ = 0.9.
+const GAMMA = 0.9;
+const VI_ROUNDS = L3ValueIteration.run(L3ValueIteration.buildMdp(STAGES, ACTIONS), GAMMA);
+let viRound = VI_ROUNDS.length - 1;   // show the converged round first
+function stepValueRound(d) { viRound = Math.max(0, Math.min(VI_ROUNDS.length - 1, viRound + d)); updateValueDisplay(); }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // MUSIC CONTROL - FIXED
@@ -688,6 +695,8 @@ function startGame() {
     currentStage = 0;
     gameStats = { week: 1, joy: 0, impact: 0, elo: 1200 };
     selectedAction = null;
+    actionBusy = false;
+    runToken++;
     
     showScreen('game-screen');
     renderJourneyPath();
@@ -806,6 +815,7 @@ function renderActions() {
 }
 
 function selectAction(actionId) {
+    if (actionBusy) return;
     selectedAction = actionId;
     document.querySelectorAll('.action-card').forEach(card => card.classList.remove('selected'));
     document.getElementById(`action-${actionId}`).classList.add('selected');
@@ -816,11 +826,16 @@ function selectAction(actionId) {
 // GAME LOGIC
 // ═══════════════════════════════════════════════════════════════════════════
 function executeAction() {
-    if (!selectedAction) return;
+    if (!selectedAction || actionBusy) return;
+    actionBusy = true;
+    document.getElementById('execute-btn').disabled = true;
+    const token = runToken;
     
     const stageId = STAGES[currentStage].id;
     const actions = ACTIONS[stageId];
     const action = actions.find(a => a.id === selectedAction);
+    selectedAction = null;
+    if (!action) { actionBusy = false; return; }
     
     gameStats.joy += action.reward;
     gameStats.impact += Math.floor(action.reward / 2);
@@ -840,12 +855,14 @@ function executeAction() {
     }
     
     setTimeout(() => {
+        if (token !== runToken) return;
         renderJourneyPath();
         renderSituation();
         renderActions();
         updateStats();
         updateValueDisplay();
         selectedAction = null;
+        actionBusy = false;
     }, 2000);
 }
 
@@ -899,23 +916,32 @@ function updateStats() {
 
 function updateValueDisplay() {
     const display = document.getElementById('value-display');
-    let html = '<div class="space-y-1">';
-    
+    const last = VI_ROUNDS.length - 1, round = VI_ROUNDS[viRound];
+    const T = {
+        en: { round: 'Round ' + viRound + ' of ' + last + (viRound === last ? ' (converged)' : ''), end: 'end (no more reward)', start: 'start: V = 0 everywhere',
+              note: 'Optimal policy π*: in each stage, take the action shown. Start from V = 0 and apply the Bellman update with γ = 0.9 until the values stop changing.' },
+        zh: { round: '第 ' + viRound + ' 輪,共 ' + last + ' 輪' + (viRound === last ? '(已收斂)' : ''), end: '終點(不再有獎勵)', start: '起點:所有 V = 0',
+              note: '最優策略 π*:每個階段選上面標的行動。從 V = 0 開始,用 γ = 0.9 反覆套用貝爾曼更新,直到數值不再改變。' },
+        es: { round: 'Ronda ' + viRound + ' de ' + last + (viRound === last ? ' (convergió)' : ''), end: 'final (sin más recompensa)', start: 'inicio: V = 0 en todos',
+              note: 'Política óptima π*: en cada etapa, toma la acción indicada. Empieza con V = 0 y aplica la actualización de Bellman con γ = 0.9 hasta que los valores dejen de cambiar.' }
+    };
+    const t = T[currentLang] || T.en;
+    let html = '<div class="flex items-center justify-between mb-2">'
+        + '<button type="button" class="px-2 py-1 rounded bg-white/10" aria-label="previous round" onclick="stepValueRound(-1)"' + (viRound === 0 ? ' disabled' : '') + '>◀</button>'
+        + '<span class="text-white/80" id="vi-round-label">' + t.round + '</span>'
+        + '<button type="button" class="px-2 py-1 rounded bg-white/10" aria-label="next round" onclick="stepValueRound(1)"' + (viRound === last ? ' disabled' : '') + '>▶</button></div>';
+    html += '<div class="space-y-1">';
     STAGES.forEach((stage, idx) => {
         const isCurrent = idx === currentStage;
         const color = isCurrent ? 'text-yellow-300' : (idx < currentStage ? 'text-green-300' : 'text-white/50');
         const marker = isCurrent ? '→ ' : '  ';
-        html += `<div class="${color}">${marker}V(${stage.id.substring(0,3)}) = ${VALUES[stage.id].toFixed(1)}</div>`;
+        const actId = round.policy[idx];
+        const act = actId && (ACTIONS[stage.id] || []).find(a => a.id === actId);
+        const label = act ? act.emoji + ' ' + (act[currentLang] || act.en) : (ACTIONS[stage.id] ? (viRound === 0 ? t.start : '') : t.end);
+        html += `<div class="${color} vi-row" data-stage="${stage.id}">${marker}V(${stage.id.substring(0,3)}) = ${round.V[idx].toFixed(1)}${label ? ' · ' + label : ''}</div>`;
     });
-    
     html += '</div>';
-    const policyTexts = {
-        en: 'Optimal policy: Choose actions with highest expected value',
-        zh: '最優策略：選擇期望價值最高的行動',
-        es: 'Política óptima: Elige acciones con mayor valor esperado'
-    };
-    const policyText = policyTexts[currentLang] || policyTexts.en;
-    html += `<div class="mt-3 pt-3 border-t border-white/20 text-xs text-white/70">${policyText}</div>`;
+    html += `<div class="mt-3 pt-3 border-t border-white/20 text-xs text-white/70">${t.note}</div>`;
     display.innerHTML = html;
 }
 
