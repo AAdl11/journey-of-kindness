@@ -350,20 +350,40 @@
             <div class="bg-white rounded-xl p-4 mb-4 border-2 border-purple-200">
                 <p class="text-sm text-gray-500 mb-2" data-en="Tap or hover to see details:" data-zh="點選角色即可查看：" data-es="Toca un personaje para ver detalles:">點選角色即可查看：</p>
                 <div class="space-y-3">
-                    <div class="flex justify-between"><span class="text-gray-600" data-en="Life Stress" data-zh="生活壓力" data-es="Estrés de vida">生活壓力</span><span class="font-bold text-pink-600" id="bn-stress">-</span></div>
-                    <div class="flex justify-between"><span class="text-gray-600" data-en="Connection" data-zh="社區連結" data-es="Conexión comunitaria">社區連結</span><span class="font-bold text-purple-600" id="bn-connection">-</span></div>
-                    <div class="flex justify-between"><span class="text-gray-600" data-en="Interaction" data-zh="最近互動" data-es="Interacción reciente">最近互動</span><span class="font-bold text-blue-600" id="bn-interaction">-</span></div>
-                    <div class="flex justify-between"><span class="text-gray-600" data-en="Behavior" data-zh="外顯行為" data-es="Comportamiento">外顯行為</span><span class="font-bold text-yellow-600" id="bn-behavior">-</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600" data-en="Life Stress" data-zh="生活壓力" data-es="Estrés de vida">生活壓力</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Stress</span><span class="font-bold text-pink-600" id="bn-stress">-</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600" data-en="Connection" data-zh="社區連結" data-es="Conexión comunitaria">社區連結</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Connection</span><span class="font-bold text-purple-600" id="bn-connection">-</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600" data-en="Interaction" data-zh="最近互動" data-es="Interacción reciente">最近互動</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Interaction</span><span class="font-bold text-blue-600" id="bn-interaction">-</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600" data-en="Behavior" data-zh="外顯行為" data-es="Comportamiento">外顯行為</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Behavior</span><span class="font-bold text-yellow-600" id="bn-behavior">-</span></div>
                 </div>
             </div>
             <div class="bg-gradient-to-r from-green-50 via-yellow-50 to-red-50 rounded-xl p-4 mb-4 border-2 border-orange-200">
                 <p class="text-center text-gray-600 mb-2" data-en="Need Care Probability" data-zh="需關懷機率" data-es="Probabilidad de necesitar cuidado">需關懷機率</p>
                 <p class="text-center text-4xl font-bold" id="bn-probability" style="color: #22c55e;">-</p>
             </div>
-            <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
+            <div class="bg-purple-50 rounded-xl p-4 border border-purple-200 mb-4">
                 <p class="text-sm text-purple-700 font-mono mb-2">P(NeedsCare | Evidence)</p>
+                <div id="bn-calc" class="text-xs font-mono text-gray-700 space-y-1 mb-2" style="overflow-wrap:anywhere"></div>
                 <p class="text-xs text-gray-500 italic" data-en="Some evidence is invisible to algorithms..." data-zh="有些證據是算法看不見的..." data-es="Alguna evidencia es invisible para los algoritmos...">有些證據是算法看不見的...</p>
             </div>
+            <details class="bg-white rounded-xl p-3 border border-purple-200 text-sm" id="bn-details">
+                <summary class="font-bold text-purple-700 cursor-pointer" data-en="See the network and its probability tables (CPT)" data-zh="看網路結構和機率表（CPT）" data-es="Ver la red y sus tablas de probabilidad (CPT)">看網路結構和機率表（CPT）</summary>
+                <svg viewBox="0 0 260 150" class="w-full my-2" style="max-width:300px" role="img" aria-label="Bayesian network: Stress and Connection point to NeedsCare; NeedsCare points to Interaction and Behavior">
+                    <defs><marker id="bn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker></defs>
+                    <line x1="55" y1="32" x2="112" y2="66" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#bn-arrow)"/>
+                    <line x1="205" y1="32" x2="148" y2="66" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#bn-arrow)"/>
+                    <line x1="112" y1="86" x2="55" y2="118" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#bn-arrow)"/>
+                    <line x1="148" y1="86" x2="205" y2="118" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#bn-arrow)"/>
+                    <g font-size="11" font-family="monospace" text-anchor="middle">
+                        <rect x="10" y="8" width="90" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="55" y="24" data-i18n-static="bn-node">Stress</text>
+                        <rect x="160" y="8" width="90" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="205" y="24" data-i18n-static="bn-node">Connection</text>
+                        <rect x="85" y="64" width="90" height="24" rx="12" fill="#fce7f3" stroke="#db2777"/><text x="130" y="80" data-i18n-static="bn-node">NeedsCare</text>
+                        <rect x="10" y="118" width="90" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="55" y="134" data-i18n-static="bn-node">Interaction</text>
+                        <rect x="160" y="118" width="90" height="24" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="205" y="134" data-i18n-static="bn-node">Behavior</text>
+                    </g>
+                </svg>
+                <div id="bn-cpt"></div>
+                <p class="text-xs text-gray-500 mt-2" data-en="The numbers in these tables are demo values set for the game, not real data. The game computes each neighbor's probability from them by enumeration inference." data-zh="表裡的機率是遊戲設定的示範數字，不是真實資料。遊戲用列舉推論（enumeration）從這些表算出每位鄰居的機率。" data-es="Los números de estas tablas son valores de demostración del juego, no datos reales. El juego calcula la probabilidad de cada vecino a partir de ellos por inferencia por enumeración.">表裡的機率是遊戲設定的示範數字，不是真實資料。遊戲用列舉推論（enumeration）從這些表算出每位鄰居的機率。</p>
+            </details>
         </div>
     </div>
 </div>
@@ -448,6 +468,7 @@
 <audio id="bg-music" loop><source src="assets/audio/children-funny-background-spy.mp3" type="audio/mpeg"></audio>
 <audio id="ataraxy-music" loop><source src="assets/audio/ataraxy-music.mp3" type="audio/mpeg"></audio>
 
+<script src="../assets/js/l5-bayes-net.js"></script>
 <script>
 let currentLang = 'zh';
 let musicPlaying = false;
@@ -455,32 +476,98 @@ let state = { elo: 1500, eloEarned: 0, round: 1, maxRounds: 3, goodCount: 0, sad
 
 const characters = [
     { id: 'johnson', name: { en: 'Mr. Johnson', zh: 'Johnson 先生', es: 'Sr. Johnson' }, avatar: 'assets/images/P1_MrJonson.png', location: { en: 'Park Bench', zh: '公園長椅', es: 'Banco del parque' }, scene: 'assets/images/p6_公園長椅場景_cleaned.png', scenePosition: '70% center',
-      bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Normal', zh: '正常', es: 'Normal' }, probability: 15 },
+      bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Normal', zh: '正常', es: 'Normal' }, evidence: { Stress: 'low', Connection: 'high', Interaction: 'daily', Behavior: 'normal' } },
       truth: 'surprise', dialogues: { zh: ['（Johnson 先生坐在長椅上，看著遠方）', '「啊，是你啊。坐吧。」', '「我每天都來這裡... 其實是因為家裡太安靜了。」', '「老伴上個月走了，我不想讓人擔心，所以每天假裝很好。」', '「謝謝你過來。其實... 我很需要有人說說話。」'], en: ['(Mr. Johnson sits on the bench, gazing into the distance)', '"Oh, it\'s you. Have a seat."', '"I come here every day... actually because home is too quiet."', '"My wife passed last month. I pretend I\'m fine."', '"Thank you for coming. I really needed someone to talk to."'], es: ['(El Sr. Johnson está sentado en el banco, mirando a lo lejos)', '«Ah, eres tú. Siéntate.»', '«Vengo aquí todos los días... en realidad porque la casa está demasiado silenciosa.»', '«Mi esposa falleció el mes pasado. Finjo estar bien.»', '«Gracias por venir. De verdad necesitaba hablar con alguien.»'] },
       resultTitle: { en: 'Hidden Grief', zh: '隱藏的悲傷', es: 'Dolor oculto' }, resultMessage: { en: 'Data can\'t see a broken heart.', zh: '數據看不見破碎的心。', es: 'Los datos no ven un corazón roto.' }, insight: { en: 'P(NeedsCare|Evidence) was LOW. But some evidence is invisible.', zh: 'P(需要關懷|證據) 很低。但有些證據是看不見的。', es: 'P(NecesitaCuidado|Evidencia) era BAJA. Pero hay evidencia invisible.' } },
     { id: 'maria', name: { en: 'Maria', zh: 'Maria', es: 'Maria' }, avatar: 'assets/images/P2_Maria.png', location: { en: 'Apartment', zh: '公寓門口', es: 'Apartamento' }, scene: 'assets/images/p_7_公寓門口場景.png', scenePosition: '28% center',
-      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Rushing', zh: '匆忙', es: 'Apurada' }, probability: 85 },
+      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Rushing', zh: '匆忙', es: 'Apurada' }, evidence: { Stress: 'high', Connection: 'low', Interaction: 'rare', Behavior: 'rushing' } },
       truth: 'touching', dialogues: { zh: ['（Maria 抱著兩袋菜，匆匆忙忙）', '「我沒事！真的！」', '（你幫她提了一袋菜）', '「...謝謝。」', '「其實我剛找到新工作了。事情在好轉。」', '「謝謝你關心。」'], en: ['(Maria holds two grocery bags, rushing)', '"I\'m fine! Really!"', '(You help carry her bags)', '"...Thank you."', '"Actually, I just got a new job. Things are looking up."', '"Thank you for caring."'], es: ['(Maria lleva dos bolsas del mercado, con prisa)', '«¡Estoy bien! ¡De verdad!»', '(La ayudas con una bolsa)', '«...Gracias.»', '«Acabo de conseguir un nuevo trabajo. Las cosas van mejorando.»', '«Gracias por preocuparte.»'] },
       resultTitle: { en: 'Things Are Looking Up', zh: '事情在好轉', es: 'Las cosas van mejorando' }, resultMessage: { en: 'She was already on her way up.', zh: '她已經在好轉的路上。', es: 'Ella ya iba camino a mejorar.' }, insight: { en: 'High probability ≠ intervention always needed.', zh: '高機率 ≠ 一定要介入。', es: 'Probabilidad alta ≠ intervención siempre necesaria.' } },
     { id: 'tane', name: { en: 'Tane', zh: 'Tane', es: 'Tane' }, avatar: 'assets/images/p3_Tane.png', location: { en: 'Basketball Court', zh: '籃球場', es: 'Cancha de baloncesto' }, scene: 'assets/images/p8_籃球場場景_cleaned.png', scenePosition: '24% center',
-      bayesian: { stress: { en: 'Medium', zh: '中', es: 'Medio' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Withdrawn', zh: '退縮', es: 'Retraído' }, probability: 65 },
+      bayesian: { stress: { en: 'Medium', zh: '中', es: 'Medio' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Withdrawn', zh: '退縮', es: 'Retraído' }, evidence: { Stress: 'medium', Connection: 'low', Interaction: 'rare', Behavior: 'withdrawn' } },
       truth: 'surprise', dialogues: { zh: ['（Tane 一個人坐在球場邊）', '「...」', '「你是社區的志工？」', '「...其實我每週都偷偷去幫 Johnson 先生倒垃圾。」', '「我想幫忙，怎麼正式加入你們？」'], en: ['(Tane sits alone by the court)', '"..."', '"You\'re a community volunteer?"', '"Actually, I secretly help Mr. Johnson every week."', '"I want to help. How can I join?"'], es: ['(Tane está sentado solo junto a la cancha)', '«...»', '«¿Eres voluntario de la comunidad?»', '«...Cada semana ayudo en secreto al Sr. Johnson con la basura.»', '«Quiero ayudar. ¿Cómo puedo unirme?»'] },
       resultTitle: { en: 'A Hidden Helper', zh: '隱藏的幫手', es: 'Un ayudante oculto' }, resultMessage: { en: 'You found someone who wanted TO help!', zh: '你找到了想要幫助別人的人！', es: '¡Encontraste a alguien que quería AYUDAR!' }, insight: { en: 'He was already caring for others!', zh: '他已經在關心別人了！', es: '¡Él ya estaba cuidando de otros!' } },
     { id: 'chen', name: { en: 'Mrs. Chen', zh: '陳奶奶', es: 'Sra. Chen' }, avatar: 'assets/images/p4_陳奶奶.png', location: { en: 'Garden', zh: '社區菜園', es: 'Huerto comunitario' }, scene: 'assets/images/p9_社區菜園場景_cleaned.png', scenePosition: '66% center',
-      bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Happy', zh: '開心', es: 'Feliz' }, probability: 10 },
+      bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Happy', zh: '開心', es: 'Feliz' }, evidence: { Stress: 'low', Connection: 'high', Interaction: 'daily', Behavior: 'happy' } },
       truth: 'touching', dialogues: { zh: ['（陳奶奶在菜園裡澆水，笑瞇瞇的）', '「來來來！吃青菜！」', '「沒事沒事！我很好！」', '（她突然安靜下來）', '「...其實我每天來這裡，是因為想念台灣的家。」', '「這些菜，是我媽媽教我種的。」', '「謝謝你聽我說。很久沒人跟我聊天了。」'], en: ['(Mrs. Chen waters plants, smiling)', '"Come! Eat vegetables!"', '"I\'m fine!"', '(She suddenly goes quiet)', '"I come here because I miss Taiwan."', '"My mother taught me to grow these."', '"Thank you for listening."'], es: ['(La Sra. Chen riega el huerto, sonriendo)', '«¡Ven, ven! ¡Come verduras!»', '«¡Estoy bien!»', '(De pronto se queda callada)', '«Vengo aquí porque extraño Taiwán.»', '«Estas verduras me las enseñó a cultivar mi madre.»', '«Gracias por escucharme.»'] },
       resultTitle: { en: 'Hidden Loneliness', zh: '隱藏的寂寞', es: 'Soledad oculta' }, resultMessage: { en: 'Beneath the smile was a longing.', zh: '笑容下是思念。', es: 'Bajo la sonrisa había nostalgia.' }, insight: { en: 'Outward behavior ≠ inner state.', zh: '外顯行為 ≠ 內心狀態。', es: 'Comportamiento externo ≠ estado interior.' } },
     { id: 'devon', name: { en: 'Devon', zh: 'Devon', es: 'Devon' }, avatar: 'assets/images/p5_Devon.png', location: { en: 'Moving Truck', zh: '搬家卡車旁', es: 'Camión de mudanza' }, scene: 'assets/images/p10_搬家場景_cleaned.png', scenePosition: '70% center',
-      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'None', zh: '無', es: 'Ninguna' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, probability: 75 },
+      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'None', zh: '無', es: 'Ninguna' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, evidence: { Stress: 'high', Connection: 'none', Interaction: 'new', Behavior: 'busy' } },
       truth: 'touching', dialogues: { zh: ['（Devon 搬著箱子，滿頭大汗）', '「嘿！需要幫忙嗎？」', '「真的可以嗎？」', '（你幫他搬了幾個箱子）', '「謝謝！我們剛搬來。」', '「這個社區感覺很溫暖。謝謝你！」'], en: ['(Devon carries boxes, sweating)', '"Hey! Need help?"', '"Really?"', '(You help with boxes)', '"Thanks! We just moved here."', '"This community feels warm. Thank you!"'], es: ['(Devon carga cajas, sudando)', '«¡Hola! ¿Necesitas ayuda?»', '«¿En serio?»', '(Lo ayudas con unas cajas)', '«¡Gracias! Acabamos de mudarnos.»', '«Esta comunidad se siente cálida. ¡Gracias!»'] },
       resultTitle: { en: 'Welcome Home', zh: '歡迎回家', es: 'Bienvenido a casa' }, resultMessage: { en: 'You were the first to offer.', zh: '你是第一個伸出手的人。', es: 'Fuiste el primero en ofrecerte.' }, insight: { en: 'This time the data was correct!', zh: '這次數據是對的！', es: '¡Esta vez los datos acertaron!' } }
 ];
+
+// 每個人的需關懷機率由貝氏網路現場算出（列舉推論），不是寫死的數字
+characters.forEach(c => {
+    c.bayesian.posterior = L5BayesNet.enumerationAsk('NeedsCare', c.bayesian.evidence).T;
+    c.bayesian.probability = Math.round(100 * c.bayesian.posterior);
+});
+let lastBayesId = null;
+
+const BN_VAL = {
+    low: { en: 'Low', zh: '低', es: 'Bajo' }, medium: { en: 'Medium', zh: '中', es: 'Medio' }, high: { en: 'High', zh: '高', es: 'Alto' },
+    none: { en: 'None', zh: '無', es: 'Ninguna' },
+    daily: { en: 'Daily', zh: '每天', es: 'Diaria' }, rare: { en: 'Rare', zh: '很少', es: 'Rara' }, new: { en: 'New', zh: '新來的', es: 'Recién llegado' },
+    normal: { en: 'Normal', zh: '正常', es: 'Normal' }, happy: { en: 'Happy', zh: '開心', es: 'Feliz' }, rushing: { en: 'Rushing', zh: '匆忙', es: 'Apurado' },
+    withdrawn: { en: 'Withdrawn', zh: '退縮', es: 'Retraído' }, busy: { en: 'Busy', zh: '忙碌', es: 'Ocupado' },
+    T: { en: 'yes', zh: '是', es: 'sí' }, F: { en: 'no', zh: '否', es: 'no' }
+};
+const BN_TXT = {
+    zh: { yes: '需要關懷 N=是', no: '不需要 N=否', norm: '正規化 α', why: '壓力、連結是 N 的父節點；互動、行為是 N 的子節點。P(壓力)、P(連結) 兩邊一樣，正規化時消掉。', t1: 'P(NeedsCare=是 | 壓力, 連結)', t2: 'P(互動 | NeedsCare)', t3: 'P(行為 | NeedsCare)', rowS: '壓力＼連結' },
+    en: { yes: 'NeedsCare = yes', no: 'NeedsCare = no', norm: 'Normalize α', why: 'Stress and Connection are parents of N; Interaction and Behavior are its children. P(Stress) and P(Connection) are the same on both sides, so normalizing cancels them.', t1: 'P(NeedsCare=yes | Stress, Connection)', t2: 'P(Interaction | NeedsCare)', t3: 'P(Behavior | NeedsCare)', rowS: 'Stress \\ Connection' },
+    es: { yes: 'NeedsCare = sí', no: 'NeedsCare = no', norm: 'Normalizar α', why: 'Estrés y Conexión son padres de N; Interacción y Comportamiento son sus hijos. P(Estrés) y P(Conexión) son iguales en ambos lados, así que se cancelan al normalizar.', t1: 'P(NeedsCare=sí | Estrés, Conexión)', t2: 'P(Interacción | NeedsCare)', t3: 'P(Comportamiento | NeedsCare)', rowS: 'Estrés \\ Conexión' }
+};
+const f2 = x => x.toFixed(2);
+const f4 = x => x.toFixed(4);
+
+function renderBayesCalc(c) {
+    const box = document.getElementById('bn-calc');
+    if (!box || !c) return;
+    const t = BN_TXT[currentLang] || BN_TXT.en;
+    const x = L5BayesNet.explain(c.bayesian.evidence);
+    box.innerHTML = `<p>P(NeedsCare | Stress, Connection) × P(Interaction | NeedsCare) × P(Behavior | NeedsCare)</p>`
+        + `<p class="text-red-600">${t.yes}: ${f2(x.prior.T)} × ${f2(x.interaction.T)} × ${f2(x.behavior.T)} = ${f4(x.unnormalized.T)}</p>`
+        + `<p class="text-green-700">${t.no}: ${f2(x.prior.F)} × ${f2(x.interaction.F)} × ${f2(x.behavior.F)} = ${f4(x.unnormalized.F)}</p>`
+        + `<p class="font-bold">${t.norm}: ${f4(x.unnormalized.T)} ÷ (${f4(x.unnormalized.T)} + ${f4(x.unnormalized.F)}) = ${(100 * x.posterior).toFixed(1)}%</p>`
+        + `<p class="font-sans text-gray-500">${t.why}</p>`;
+}
+
+function renderBayesCpt(c) {
+    const box = document.getElementById('bn-cpt');
+    if (!box) return;
+    const t = BN_TXT[currentLang] || BN_TXT.en;
+    const N = L5BayesNet.NET.nodes;
+    const e = c ? c.bayesian.evidence : {};
+    const L = v => localized(BN_VAL[v]);
+    // Conexión es femenino en español: Alta / Baja
+    const LC = v => localized(v === 'high' ? { en: 'High', zh: '高', es: 'Alta' } : v === 'low' ? { en: 'Low', zh: '低', es: 'Baja' } : BN_VAL[v]);
+    const hl = on => on ? ' style="background:#fde68a;font-weight:bold"' : '';
+    const td = 'class="border px-1 py-0.5 text-center"';
+    let h = `<p class="font-bold mt-2">${t.t1}</p><div class="overflow-x-auto"><table class="text-xs border-collapse"><tr><th ${td}>${t.rowS}</th>`
+        + N.Connection.values.map(v => `<th ${td}>${LC(v)}</th>`).join('') + '</tr>';
+    for (const sv of N.Stress.values) {
+        h += `<tr><th ${td}>${L(sv)}</th>` + N.Connection.values.map(cv => `<td ${td}${hl(e.Stress === sv && e.Connection === cv)}>${f2(N.NeedsCare.cpt[sv + ',' + cv].T)}</td>`).join('') + '</tr>';
+    }
+    h += '</table></div>';
+    for (const [node, title] of [['Interaction', t.t2], ['Behavior', t.t3]]) {
+        h += `<p class="font-bold mt-2">${title}</p><div class="overflow-x-auto"><table class="text-xs border-collapse"><tr><th ${td}>N</th>`
+            + N[node].values.map(v => `<th ${td}>${L(v)}</th>`).join('') + '</tr>';
+        for (const n of ['T', 'F']) {
+            h += `<tr><th ${td}>${L(n)}</th>` + N[node].values.map(v => `<td ${td}${hl(e[node] === v)}>${f2(N[node].cpt[n][v])}</td>`).join('') + '</tr>';
+        }
+        h += '</table></div>';
+    }
+    box.innerHTML = h;
+}
 
 function setLang(lang) {
     currentLang = lang;
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', (lang==='en'&&btn.textContent.trim()==='EN')||(lang==='zh'&&btn.textContent.trim()==='中文')||(lang==='es'&&btn.textContent.trim()==='ES')));
     document.querySelectorAll('[data-en][data-zh]').forEach(el => el.textContent = el.getAttribute('data-'+lang) || el.getAttribute('data-en'));
     if(document.getElementById('game-screen').classList.contains('active')) renderCharacters();
+    const lc = characters.find(x => x.id === lastBayesId);
+    if (lc) renderBayesCalc(lc);
+    renderBayesCpt(lc);
 }
 
 function localized(values) {
@@ -554,6 +641,9 @@ function showBayesian(id) {
     const p = document.getElementById('bn-probability');
     p.textContent = c.bayesian.probability + '%';
     p.style.color = getProbColor(c.bayesian.probability);
+    lastBayesId = id;
+    renderBayesCalc(c);
+    renderBayesCpt(c);
 }
 
 function selectCharacter(id) {

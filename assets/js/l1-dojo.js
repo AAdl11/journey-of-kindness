@@ -45,9 +45,9 @@ const TEXT={
  predictFail:['{correct}/{total} correct. Try again on the same map.','答對 {correct}/{total} 步。在同一張地圖再試一次。','{correct}/{total} aciertos. Reintenta en el mismo mapa.'],
  hint:['Why does this happen?','為什麼？','¿Por qué ocurre?'],
  frontier:['h estimates distance to the goal, so lower f often pulls the frontier toward it.','h 估計到終點的距離，所以較小的 f 常讓候選範圍往終點延伸。','h estima la distancia a la meta, por eso una f menor suele orientar la frontera hacia ella.'],
- weight:['Weight w','權重 w','Peso w'],dijkstra:['0 = Dijkstra (full exploration)','0 = Dijkstra（全圖探索）','0 = Dijkstra (exploración completa)'],
- astar:['1 = A*','1 = A*','1 = A*'],greedy:['3 = Greedy','3 = Greedy（貪婪）','3 = Greedy (voraz)'],
- tuneNote:['w = 0 ignores the goal and spreads evenly (Dijkstra). w = 1 is A*: h never overestimates, so the route is always the cheapest. w > 1 trusts h more than it should: fewer cells explored, but it may drive straight over hills. How much can you trust h on this map?','w = 0 不看終點，往四面平均擴散（Dijkstra）。w = 1 是 A*：h 從不高估，所以路線一定最省。w > 1 太相信 h：探的格子變少，但可能直接衝上坡。這張圖上，h 能信多少？','w = 0 ignora la meta y se expande parejo (Dijkstra). w = 1 es A*: h nunca sobreestima, así que la ruta siempre es la más barata. w > 1 confía de más en h: explora menos, pero puede subir directo por las colinas. ¿Cuánto puedes confiar en h en este mapa?'],
+ weight:['Weight w','權重 w','Peso w'],dijkstra:['0 = Uniform-cost search (UCS, ignores h)','0 = 均一成本搜尋 UCS（不看 h）','0 = Búsqueda de costo uniforme (UCS, ignora h)'],
+ astar:['1 = A*','1 = A*','1 = A*'],greedy:['3 = Weighted A* (leans greedy)','3 = 加權 A*（偏貪婪）','3 = A* ponderado (tiende a voraz)'],
+ tuneNote:['w = 0 ignores the goal and spreads out by path cost (uniform-cost search, UCS). w = 1 is A*: h never overestimates, so the route is always the cheapest. w > 1 is weighted A*. It trusts h more than it should: fewer cells explored, but it may drive straight over hills. How much can you trust h on this map?','w = 0 不看終點，依路徑成本往外擴散（均一成本搜尋 UCS）。w = 1 是 A*：h 從不高估，所以路線一定最省。w > 1 是加權 A*，太相信 h：探的格子變少，但可能直接衝上坡。這張圖上，h 能信多少？','w = 0 ignora la meta y se expande según el costo del camino (búsqueda de costo uniforme, UCS). w = 1 es A*: h nunca sobreestima, así que la ruta siempre es la más barata. w > 1 es A* ponderado y confía de más en h: explora menos, pero puede subir directo por las colinas. ¿Cuánto puedes confiar en h en este mapa?'],
  explored:['Explored E: {n}','探索格數 E：{n}','Exploradas E: {n}'],length:['Path L: {n}','路徑長度 L：{n}','Longitud L: {n}'],
  baseline:['w = 1 baseline: E₁ = {e}, C₁ = {l}','w = 1 基準：E₁ = {e}，C₁ = {l}','Referencia w = 1: E₁ = {e}, C₁ = {l}'],
  runTune:['▶ Run A*','▶ 跑 A*','▶ Ejecutar A*'],nextMap:['New map','換新圖','Mapa nuevo'],routeCost:['Cost C: {n}','總成本 C：{n}','Costo C: {n}'],slowLegend:['⛰ = hill, 3 steps','⛰ = 上坡，算 3 步','⛰ = colina, 3 pasos'],tuneWrongCost:['Cost {c} is more than {b}. w trusted h too much and drove over hills. Try a new map.','總成本 {c}，比 {b} 高。w 太相信 h，直接衝上坡。換張新圖再試。','Costo {c}, más que {b}. w confió de más en h y subió las colinas. Prueba un mapa nuevo.'],tuneWrongExplore:['Cheapest route kept, but {e} cells explored. It needed {max} or fewer. Try a new map.','路線一樣省，但探索了 {e} 格，要 {max} 格以內。換張新圖再試。','Ruta más barata, pero exploró {e} casillas. Hacían falta {max} o menos. Prueba un mapa nuevo.'],tuneRoundPass:['✅ Map 1 cleared. One more: the hills move.','✅ 第 1 張圖過了。再一張，上坡會換位置。','✅ Mapa 1 superado. Uno más: las colinas cambian de lugar.'],tierBasic:['Beginner','入門','Principiante'],tierMid:['Advanced','進階','Avanzado'],tierMaster:['Master','大師','Maestro'],
@@ -417,7 +417,8 @@ document.addEventListener('click',e=>{
     if(action==='board'){b.closest('details')?.removeAttribute('open');$('dojoboard')?.scrollIntoView({block:'center',behavior:'smooth'});}
     if(action==='race')enter('race');
     if(action==='portico')completeLevel();
-    if(action==='demoNext')aiStepForward();
+    // Only skip ahead while the demo is still playing; after the handoff this would restart it.
+    if(action==='demoNext'&&!$('dojo-demo-tools').hidden)aiStepForward();
 });
 document.addEventListener('DOMContentLoaded',()=>{
     statsGroup=$('g-value').parentNode.parentNode;statsAnchor=document.createComment('shared g/h/f panel');statsGroup.parentNode.insertBefore(statsAnchor,statsGroup);
