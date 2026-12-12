@@ -1,4 +1,4 @@
-// L4 測試：「這一格安全嗎？」要三個部分（¬P、¬W、¬B）都證明才回答安全。
+// L4 測試：「這一格安全嗎？」要三個部分（¬P、¬W、¬L）都證明才回答安全。
 // 把頁面裡的消解法（resolution）抽出來，跟獨立寫的 DPLL 可滿足性檢查比對。
 const fs = require('fs');
 const path = require('path');
@@ -34,7 +34,7 @@ function assign(clauses, lit) {
 }
 const entails = (kb, goal) => !dpll([...kb.map(c => [...c]), [neg(goal)]]);
 
-// 隨機世界：一個危險區 P、一個謠言源 W、一個語言障礙 B，從 (1,1) 走一段安全路
+// 隨機世界：一個危險區 P、一個謠言源 W、一個語言障礙 L，從 (1,1) 走一段安全路
 function rng(seed) { return () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; }
 function neighbors(x, y, n) { return [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([i, j]) => i >= 1 && j >= 1 && i <= n && j <= n); }
 function buildKB(world, visited, n) {
@@ -43,8 +43,8 @@ function buildKB(world, visited, n) {
   for (const key of visited) {
     const [x, y] = key.split(',').map(Number);
     const ns = neighbors(x, y, n);
-    for (const h of ['P', 'W', 'B']) push(['-' + h + x + ',' + y]);
-    for (const h of ['P', 'W', 'B']) {
+    for (const h of ['P', 'W', 'L']) push(['-' + h + x + ',' + y]);
+    for (const h of ['P', 'W', 'L']) {
       const sensed = ns.some(([i, j]) => world[h] === i + ',' + j);
       if (sensed) push(ns.map(([i, j]) => h + i + ',' + j));
       else ns.forEach(([i, j]) => push(['-' + h + i + ',' + j]));
@@ -58,8 +58,8 @@ for (let t = 0; t < 120; t++) {
   const r = rng(t + 7);
   const cells = []; for (let i = 1; i <= N; i++) for (let j = 1; j <= N; j++) if (i + j > 2) cells.push(i + ',' + j);
   const pick = () => cells.splice(Math.floor(r() * cells.length), 1)[0];
-  const world = { P: pick(), W: pick(), B: pick() };
-  const hazard = new Set([world.P, world.W, world.B]);
+  const world = { P: pick(), W: pick(), L: pick() };
+  const hazard = new Set([world.P, world.W, world.L]);
   const visited = new Set(['1,1']); let cur = [1, 1];
   for (let s = 0; s < 6; s++) {
     const opts = neighbors(cur[0], cur[1], N).filter(([i, j]) => !hazard.has(i + ',' + j));
@@ -85,6 +85,8 @@ console.log(`比對 ${compared} 個證明（${capped} 個觸及步數上限略�
 check('有比對到夠多證明', compared > 500);
 check('新版從不把有危害的格子說成安全', newSafeButHazard === 0);
 check('至少找到一個舊版會誤報的格子（證明這個修正有作用）', oldWouldLie > 0);
+check('語言障礙用 L 不用 B（AIMA 的 B 是微風）', !/resClause\('-?B'/.test(html) && !html.includes("['P', 'W', 'B']"));
+check('公式框不再用 ∃ 量詞', !html.includes('∃n∈Adj'));
 check('頁面 cellQuery 用三部分證明', html.includes('const q = resProveSafe(kb, x, y);') && !html.includes("const goal = '-P' + x + ',' + y;"));
 console.log(`l4-safe-proof: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

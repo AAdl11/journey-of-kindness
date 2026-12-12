@@ -195,6 +195,8 @@
         .lang-toggle { position: fixed; top: 10px; left: 10px; right: auto; z-index: 1000; display: flex; background: rgba(0,0,0,0.6); border-radius: 9999px; padding: 3px; border: 2px solid rgba(255,255,255,0.3); }
         .lang-btn { padding: 0.3rem 0.7rem; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.6); }
         .lang-btn.active { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; }
+        /* 641 px 以上：語言鈕和 🏠 固定在左上、右上，遊戲畫面往下讓出空間，才不會壓到「← 選單」和 ELO（640 以下由手機規則處理） */
+        @media (min-width: 641px) { #game-screen { padding-top: 52px; } }
         
         .instructions-box { background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15)); border: 2px solid rgba(34, 197, 94, 0.4); border-radius: 10px; padding: 0.5rem; }
         .instruction-item { display: flex; align-items: center; gap: 0.25rem; font-size: 0.65rem; }
