@@ -220,6 +220,25 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
     return a2 && a2en && a3;
   })());
 
+  /* ── 8. restart while the Engine is thinking (health report 12/3) ─────── */
+  const R = loadLevel(makeStorage({ jok_progress: JSON.stringify({ levels: { '8': { demoSeen: true } } }) }));
+  R.ctx.startMission();
+  R.ctx.playerAction({ type: 'MOVE', dir: 'E' });
+  check('race setup: Act 1 asks for a prediction', !!R.get('pendingPredict'));
+  R.ctx.resolvePrediction({ type: 'PASS' });   /* Engine starts thinking (timer pending) */
+  R.ctx.restartAct();                          /* restart inside the thinking window */
+  await sleep(200);                            /* let the stale timer fire */
+  check('restart during thinking: stale Engine reply is dropped', R.get('ply') === 0 && R.get('G.toMove') === 'MAX' && R.get('awaitingPlayer') === true);
+  let waitErr = null;
+  try { R.$('btn-wait').click(); } catch (e) { waitErr = e.message; }
+  check('restart during thinking: Wait still works (no Illegal action)', waitErr === null && R.get('ply') >= 1);
+  R.ctx.startAct1(); R.ctx.playerAction({ type: 'MOVE', dir: 'E' });
+  check('race setup 2: prediction chips shown', R.$('predict-chips').children.length > 0);
+  R.ctx.restartAct();
+  check('restart during the prediction clears pendingPredict and the chips', !R.get('pendingPredict') && R.$('predict-chips').children.length === 0 && R.get('awaitingPlayer') === true);
+  R.ctx.startAct3();
+  check('Act 3 start leaves no prediction state behind', !R.get('pendingPredict') && R.$('predict-chips').children.length === 0);
+
   /* ── 7. GA4 event names unchanged ─────────────────────────────────────── */
   const events = [...new Set([...inline.matchAll(/track\('([\w]+)'/g)].map(m => m[1]))].sort();
   check('GA4 event names unchanged', JSON.stringify(events) === JSON.stringify(['l8_predict_engine', 'l8_prune_predict', 'l8_rehearsal_follow', 'level_abandon', 'level_complete', 'level_start']));

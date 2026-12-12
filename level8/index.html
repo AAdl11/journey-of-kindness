@@ -297,6 +297,12 @@ let prunePick = null;
 let treeScale = 1;
 let pawnFrame = 0;
 let demoActive = false;                   /* first-visit Act 1 demo is playing */
+let actToken = 0;                         /* bumped on every act start / menu; stale timers compare and bail */
+function clearPrediction() {
+  pendingPredict = null;
+  document.getElementById('predict-chips').innerHTML = '';
+  const pm = document.getElementById('predict-edge'); if (pm) pm.remove();
+}
 let demoToken = 0;                        /* bumps to cancel a running demo */
 let demoSaved = null;                     /* player state held while the demo plays */
 let heldTap = null;                       /* a tap made during the demo, replayed at hand-over */
@@ -375,7 +381,8 @@ function setGoal(id, key) {
 function goMenu() {
   cancelDemo();
   closeResult();
-  pendingPredict = null; awaitingPlayer = false;
+  actToken++;
+  clearPrediction(); awaitingPlayer = false;
   clearGhosts();
   phase = 'intro';
   document.getElementById('bottom-nav').style.display = 'none';
@@ -400,9 +407,10 @@ function restartAct() {
 
 function startAct1() {
   cancelDemo();
+  actToken++;
   phase = 'act1'; ply = 0; lastMcts = null;
-  pawnFrame = 0; pendingPredict = null; awaitingPlayer = false;
-  document.getElementById('predict-chips').innerHTML = '';
+  pawnFrame = 0; clearPrediction(); awaitingPlayer = false;
+  document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A1F');
   const scr = document.getElementById('screen-act');
   scr.classList.remove('bg-park'); scr.classList.add('bg-grove');
@@ -512,8 +520,10 @@ function replayDemo() {
 
 function startAct3() {
   cancelDemo();
+  actToken++;
   phase = 'act3'; ply = 0; lastMcts = null; awaitingPlayer = false;
-  pawnFrame = 0;
+  pawnFrame = 0; clearPrediction();
+  document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A3');
   const scr = document.getElementById('screen-act');
   scr.classList.remove('bg-grove'); scr.classList.add('bg-park');
@@ -709,15 +719,14 @@ function askPrediction(legal) {
   chips.appendChild(passChip);
 }
 function resolvePrediction(predicted) {
-  pendingPredict = null;
-  document.getElementById('predict-chips').innerHTML = '';
-  const pm = document.getElementById('predict-edge'); if (pm) pm.remove();
+  clearPrediction();
   engineReply(predicted);
 }
 function engineReply(predicted) {
+  const token = actToken;
   narrate(t('engineTurn'));
   setTimeout(() => {
-    if (demoActive) return;
+    if (demoActive || token !== actToken) return;
     const action = phase === 'act1'
       ? SEARCH.minimax(G).action
       : SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply).action;
@@ -733,7 +742,7 @@ function engineReply(predicted) {
     pawnFrame = 0;
     document.getElementById('totem').classList.remove('acting');
     renderBoard(); renderHud();
-    setTimeout(() => beginMaxTurn(), predicted !== undefined && !REDUCED ? 1200 : 120);
+    setTimeout(() => { if (token === actToken) beginMaxTurn(); }, predicted !== undefined && !REDUCED ? 1200 : 120);
   }, REDUCED ? 20 : 600);
 }
 function engineMoveName(a) {
@@ -898,6 +907,8 @@ function computeAbViz() {
   return abViz;
 }
 function startAct2() {
+  actToken++; clearPrediction();
+  if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
   phase = 'act2';
   updateDemoButton();
   const td = buildTree();
@@ -982,7 +993,9 @@ function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remo
 function rehearse() {
   if (ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
   narrate(fmt('rehearsingFmt', mctsIters));
+  const token = actToken;
   setTimeout(function () {
+    if (token !== actToken || G.toMove !== 'MAX') return;
     lastMcts = SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply);
     drawGhosts(lastMcts);
     updateEngineerTable(lastMcts);
