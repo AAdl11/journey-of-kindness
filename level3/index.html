@@ -509,6 +509,8 @@
 let currentLang = 'en';
 let currentStage = 0;
 let selectedAction = null;
+let actionBusy = false;   // true while a decision's result is showing; blocks a second tap
+let runToken = 0;         // bumped by startGame so a pending result timer from an old run is ignored
 let musicPlaying = false;
 let gameStats = { week: 1, joy: 0, impact: 0, elo: 1200 };
 
@@ -688,6 +690,8 @@ function startGame() {
     currentStage = 0;
     gameStats = { week: 1, joy: 0, impact: 0, elo: 1200 };
     selectedAction = null;
+    actionBusy = false;
+    runToken++;
     
     showScreen('game-screen');
     renderJourneyPath();
@@ -806,6 +810,7 @@ function renderActions() {
 }
 
 function selectAction(actionId) {
+    if (actionBusy) return;
     selectedAction = actionId;
     document.querySelectorAll('.action-card').forEach(card => card.classList.remove('selected'));
     document.getElementById(`action-${actionId}`).classList.add('selected');
@@ -816,11 +821,16 @@ function selectAction(actionId) {
 // GAME LOGIC
 // ═══════════════════════════════════════════════════════════════════════════
 function executeAction() {
-    if (!selectedAction) return;
+    if (!selectedAction || actionBusy) return;
+    actionBusy = true;
+    document.getElementById('execute-btn').disabled = true;
+    const token = runToken;
     
     const stageId = STAGES[currentStage].id;
     const actions = ACTIONS[stageId];
     const action = actions.find(a => a.id === selectedAction);
+    selectedAction = null;
+    if (!action) { actionBusy = false; return; }
     
     gameStats.joy += action.reward;
     gameStats.impact += Math.floor(action.reward / 2);
@@ -840,12 +850,14 @@ function executeAction() {
     }
     
     setTimeout(() => {
+        if (token !== runToken) return;
         renderJourneyPath();
         renderSituation();
         renderActions();
         updateStats();
         updateValueDisplay();
         selectedAction = null;
+        actionBusy = false;
     }, 2000);
 }
 
