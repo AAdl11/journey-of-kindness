@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BKBPRQQQ1Y"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BKBPRQQQ1Y');</script>
     <title>Journey Complete - Unity Wishing Tree | 善的旅程</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -333,8 +335,8 @@
     <section class="content-section">
         <div class="container">
             <div class="message-card">
-                <p class="message-text" data-zh="感謝您完成「善的旅程」！透過這七個關卡，您學習了 AI 的基礎知識，更體驗了如何用智慧與善心幫助他人。" data-en="Thank you for completing 'Journey of Kindness'! Through these seven levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.">
-                    Thank you for completing 'Journey of Kindness'! Through these seven levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.
+                <p class="message-text" data-zh="感謝您完成「善的旅程」！透過這八個關卡，您學習了 AI 的基礎知識，更體驗了如何用智慧與善心幫助他人。" data-en="Thank you for completing 'Journey of Kindness'! Through these eight levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness." data-es="¡Gracias por completar 'Journey of Kindness'! A lo largo de estos ocho niveles aprendiste los fundamentos de la IA y viviste cómo ayudar a otros con sabiduría y bondad.">
+                    Thank you for completing 'Journey of Kindness'! Through these eight levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.
                 </p>
                 <p class="message-quote" data-zh="「最幸福的人生，就是能寬容與悲憫一切眾生的人生」— 證嚴法師" data-en="'A person with a generous heart and compassion for all beings leads the most blessed life' — Master Cheng Yen">'A person with a generous heart and compassion for all beings leads the most blessed life' — Master Cheng Yen</p>
             </div>
@@ -363,7 +365,7 @@
                 <a href="index.html" class="action-btn btn-home">
                     🏠 <span data-zh="回到主頁" data-en="Back to Home" data-es="Volver al Inicio">Back to Home</span>
                 </a>
-                <a href="level7/index.html" class="action-btn btn-prev">
+                <a href="level8/index.html" class="action-btn btn-prev">
                     ⬅️ <span data-zh="上一關" data-en="Prev Level" data-es="Nivel Anterior">Prev Level</span>
                 </a>
                 <a href="index.html" class="action-btn btn-replay">
@@ -424,11 +426,19 @@
             });
             const feedbackLink = document.getElementById('passport-feedback-link');
             if (feedbackLink) feedbackLink.href = `feedback/?source=outro&lang=${lang}`;
-            localStorage.setItem('jok-lang', lang);
+            try { localStorage.setItem('jok-lang', lang); } catch (e) {}
         }
         
-        const savedLang = localStorage.getItem('jok-lang');
+        let savedLang = null;
+        try { savedLang = localStorage.getItem('jok-lang'); } catch (e) {}
         if (savedLang) setLang(savedLang);
+
+        // GA4: one journey_complete per visit to the outro page
+        try {
+            if (typeof gtag === 'function') {
+                gtag('event', 'journey_complete', { page: 'outro', lang: savedLang || 'en' });
+            }
+        } catch (e) {}
     </script>
 </body>
 </html>

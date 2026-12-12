@@ -991,7 +991,20 @@ function resBuildKB() {
         if (p.murmur) push(resClause(...ns.map(n => 'B' + n.x + ',' + n.y)));
         else          ns.forEach(n => push(resClause('-B' + n.x + ',' + n.y)));
     }
+    // 澄清寶物命中謠言源之後，全圖都沒有謠言源了（和 shootArrow 加入的 NotRumor 一致）
+    if ([...agent.kb].some(f => f.startsWith('RumorCleared('))) {
+        for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) push(resClause('-W' + cx + ',' + cy));
+    }
     return kb;
+}
+
+// 一格安全 ⇔ ¬P ∧ ¬W ∧ ¬B：三個都要各自證明，才回答「安全」
+function resProveSafe(kb, x, y) {
+    const parts = ['P', 'W', 'B'].map(h => {
+        const goal = '-' + h + x + ',' + y;
+        return { h, goal, horn: resHornFC(kb, goal), res: resProve(kb, goal) };
+    });
+    return { parts, safe: parts.every(q => q.res.proved), hornSafe: parts.every(q => q.horn.proved) };
 }
 
 // ── 三語文案 ────────────────────────────────────────────────────────────────
@@ -1004,7 +1017,10 @@ const RT = {
         lesson:'Forward chaining is complete only for Horn clauses. A breeze gives P∨P∨…, which has two positive literals — not Horn. That is why it fails here and resolution does not.',
         same:'Both methods prove it. This cell is inside Horn range — no disjunction needed.',
         need:'Walk around first. The KB is built only from cells you have actually visited.',
-        close:'Close', trace:'Proof trace' },
+        close:'Close', trace:'Proof trace',
+        rule:'Safe ⇔ ¬P ∧ ¬W ∧ ¬B (no danger, no rumor source, no language barrier). Each part needs its own proof.',
+        hP:'¬P no danger', hW:'¬W no rumor source', hB:'¬B no language barrier',
+        safe:'All three proved: this cell is SAFE.', unsafe:'Not all three proved, so we cannot say this cell is safe.' },
   zh: { title:'Resolution 消解法 · AIMA §7.5', on:'Resolution 已開啟 — 點任一格提問',
         off:'Resolution 模式關閉', q:'這一格安全嗎？', kb:'知識庫子句數',
         horn:'Horn 前向鏈結', res:'Resolution 反證法',
@@ -1013,7 +1029,10 @@ const RT = {
         lesson:'前向鏈結只對 Horn 子句完備。一個 breeze 產生 P∨P∨…，有兩個以上正文字，不是 Horn 子句。這就是它在這裡失效、而 Resolution 不會的原因。',
         same:'兩個方法都證得出來。這一格落在 Horn 範圍內，不需要 disjunction。',
         need:'先走幾步。知識庫只用你真正走過的格子建立，不偷看世界真相。',
-        close:'關閉', trace:'證明過程' },
+        close:'關閉', trace:'證明過程',
+        rule:'安全 ⇔ ¬P ∧ ¬W ∧ ¬B（沒有危險、沒有謠言源、沒有語言障礙）。三個都要各自證明。',
+        hP:'¬P 沒有危險', hW:'¬W 沒有謠言源', hB:'¬B 沒有語言障礙',
+        safe:'三個都證明了：這一格安全。', unsafe:'三個沒有都證明，所以不能說這一格安全。' },
   es: { title:'Resolución · AIMA §7.5', on:'Resolución activada — pulsa una casilla',
         off:'Modo resolución desactivado', q:'¿Es segura esta casilla?', kb:'cláusulas en la BC',
         horn:'Encadenamiento hacia adelante (Horn)', res:'Resolución (refutación)',
@@ -1022,7 +1041,10 @@ const RT = {
         lesson:'El encadenamiento hacia adelante solo es completo para cláusulas de Horn. Una brisa produce P∨P∨…, con dos literales positivos — no es Horn. Por eso falla aquí y la resolución no.',
         same:'Ambos métodos lo demuestran. Esta casilla está dentro del alcance de Horn.',
         need:'Camina primero. La base de conocimiento se construye solo con las casillas que has visitado.',
-        close:'Cerrar', trace:'Traza de la demostración' }
+        close:'Cerrar', trace:'Traza de la demostración',
+        rule:'Segura ⇔ ¬P ∧ ¬W ∧ ¬B (sin peligro, sin fuente de rumores, sin barrera de idioma). Cada parte necesita su propia demostración.',
+        hP:'¬P sin peligro', hW:'¬W sin fuente de rumores', hB:'¬B sin barrera de idioma',
+        safe:'Las tres demostradas: esta casilla es SEGURA.', unsafe:'No se demostraron las tres, así que no podemos decir que esta casilla sea segura.' }
 };
 const rt = () => RT[currentLang] || RT.en;
 
@@ -1117,35 +1139,44 @@ function cellQuery(x, y) {
     if (agent.visited.size === 0) { showStory('💭 ' + T.need); return; }
 
     const kb = resBuildKB();
-    const goal = '-P' + x + ',' + y;
-    const h = resHornFC(kb, goal);
-    const r = resProve(kb, goal);
-    track('proof_query', { horn: h.proved, resolution: r.proved, kb_clauses: kb.length });
+    const q = resProveSafe(kb, x, y);
+    const steps = q.parts.reduce((n, p) => n + p.res.steps, 0);
+    track('proof_query', { horn: q.hornSafe, resolution: q.safe, kb_clauses: kb.length });
     progressSave(L => { L.proofQueries++; });
 
     const badge = (ok, txt) =>
         '<span style="color:' + (ok ? '#22c55e' : '#f87171') + ';font-weight:700">' + txt + '</span>';
 
     let lesson = '';
-    if (!h.proved && r.proved)      lesson = T.lesson;
-    else if (h.proved && r.proved)  lesson = T.same;
+    if (q.parts.some(p => !p.horn.proved && p.res.proved))      lesson = T.lesson;
+    else if (q.parts.every(p => p.horn.proved && p.res.proved)) lesson = T.same;
 
-    const tr = r.trace.slice(0, 12).map(s =>
+    const skipped = Math.max(...q.parts.map(p => p.horn.skipped));
+    const exhausted = q.parts.some(p => p.res.exhausted);
+    const label = { P: T.hP, W: T.hW, B: T.hB };
+    const rows = q.parts.map(p =>
+        '<div style="margin:2px 0 2px 10px;font-size:13px">' + label[p.h] + '：'
+      + T.horn + ' ' + badge(p.horn.proved, p.horn.proved ? '✓' : '✗') + ' · '
+      + T.res + ' ' + badge(p.res.proved, p.res.proved ? '✓' : '✗') + '</div>').join('');
+    // 證明過程：先列第一個沒證出來的部分，都證出來就列 ¬W（謠言源）那一題
+    const shown = q.parts.find(p => !p.res.proved) || q.parts[1];
+    const tr = shown.res.trace.slice(0, 12).map(s =>
         s.t === 'goal'  ? '¬α = ' + s.txt
       : s.t === 'empty' ? s.a + ' ⊗ ' + s.b + '  ⟹  □'
       :                   s.a + ' ⊗ ' + s.b + '  ⟹  ' + s.r
     ).join('<br>');
 
     document.getElementById('res-body').innerHTML =
-      '<div style="font-size:15px;margin-bottom:10px;color:#fbbf24">' + T.q + '  <b>(' + x + ',' + y + ')</b></div>'
-    + '<div style="font-size:13px;opacity:.75;margin-bottom:12px">' + T.kb + '：' + kb.length + '</div>'
-    + '<div style="margin-bottom:8px">① ' + T.horn + '：' + badge(h.proved, h.proved ? T.yes : T.no)
-    + (h.skipped ? '<span style="opacity:.6;font-size:12px"> — ' + h.skipped + ' ' + T.skip + '</span>' : '') + '</div>'
-    + '<div style="margin-bottom:12px">② ' + T.res + '：' + badge(r.proved, r.proved ? T.yes : T.no)
-    + '<span style="opacity:.6;font-size:12px"> — ' + r.steps + ' ' + T.steps + '</span>'
-    + (r.exhausted ? '<div style="color:#fbbf24;font-size:12px">⚠️ ' + T.cap + '</div>' : '') + '</div>'
+      '<div style="font-size:15px;margin-bottom:6px;color:#fbbf24">' + T.q + '  <b>(' + x + ',' + y + ')</b></div>'
+    + '<div style="font-size:12px;opacity:.8;margin-bottom:8px">' + T.rule + '</div>'
+    + '<div style="font-size:13px;opacity:.75;margin-bottom:8px">' + T.kb + '：' + kb.length + '</div>'
+    + rows
+    + '<div style="margin:8px 0 12px">' + badge(q.safe, q.safe ? T.safe : T.unsafe)
+    + '<span style="opacity:.6;font-size:12px"> — ' + steps + ' ' + T.steps + '</span>'
+    + (skipped ? '<span style="opacity:.6;font-size:12px"> — ' + skipped + ' ' + T.skip + '</span>' : '')
+    + (exhausted ? '<div style="color:#fbbf24;font-size:12px">⚠️ ' + T.cap + '</div>' : '') + '</div>'
     + (lesson ? '<div style="background:rgba(139,92,246,.18);border-left:3px solid #8b5cf6;padding:10px;border-radius:6px;font-size:13px;line-height:1.6;margin-bottom:12px">' + lesson + '</div>' : '')
-    + '<div style="font-size:11px;opacity:.55;margin-bottom:4px">' + T.trace + '</div>'
+    + '<div style="font-size:11px;opacity:.55;margin-bottom:4px">' + T.trace + '（' + label[shown.h] + '）</div>'
     + '<div style="font-family:monospace;font-size:11px;line-height:1.7;opacity:.8;max-height:170px;overflow:auto">' + tr + '</div>';
 
     document.getElementById('res-close').textContent = T.close;
