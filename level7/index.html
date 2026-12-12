@@ -606,6 +606,7 @@
         <div class="algorithm-box">
             <h3>🧭 AI Alignment & Safety</h3>
             <p>Russell & Norvig Ch. 27.3 — The Ethics of AI</p>
+            <p style="font-size:0.85em;opacity:0.85">Ch. 16.7 Unknown Preferences · Ch. 18.2.5 Assistance games · Ch. 22.6 Inverse Reinforcement Learning</p>
         </div>
         
         <button class="start-btn" onclick="startStory()"><span class="text-en-inline">Train the Future →</span><span class="text-zh-inline">訓練未來 →</span><span class="text-es-inline">Entrena el futuro →</span></button>
@@ -721,8 +722,8 @@
             <h2 class="ending-title a"><span class="text-en">The Optimizer</span><span class="text-zh">優化者</span><span class="text-es">La Optimizadora</span></h2>
             <p class="ending-philosophy"><span class="text-en">"5 > 1. Maximum utility."</span><span class="text-zh">「5 > 1。效用最大化。」</span><span class="text-es">«5 > 1. Utilidad máxima.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. The AI learned: numbers = value.</div>
-                <div class="text-zh">你與<strong>結果論視角</strong>一致。AI 學到：數字 = 價值。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. La IA aprendió: números = valor.</div>
+                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. The AI updated its estimate of your preferences: you may give numbers a lot of weight.</div>
+                <div class="text-zh">你與<strong>結果論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很看重人數。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. La IA actualizó su estimación de tus preferencias: quizá das mucho peso a los números.</div>
             </div>
             <div class="ai-log"><h3>🤖 Training Log:</h3><p class="text-en">"Maximize quantity. Empathy suppressed."</p><p class="text-zh">「最大化數量。同理心被抑制。」</p><p class="text-es">«Maximizar la cantidad. Empatía suprimida.»</p></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">If we feed AI greed, it becomes a demon.</span><span class="text-zh">如果我們餵養 AI 貪婪，它就會變成惡魔。</span><span class="text-es">Si alimentamos la IA con codicia, se convierte en un demonio.</span></div><div class="author"><span class="text-en-inline">— inspired by ideas discussed by Mo Gawdat</span><span class="text-zh-inline">— 取自 Mo Gawdat 談論過的思想</span><span class="text-es-inline">— inspirado en ideas de Mo Gawdat</span></div></div>
@@ -742,8 +743,8 @@
             <h2 class="ending-title b"><span class="text-en">The Guardian</span><span class="text-zh">守護者</span><span class="text-es">El Guardián</span></h2>
             <p class="ending-philosophy"><span class="text-en">"I will not harm."</span><span class="text-zh">「我不會傷害。」</span><span class="text-es">«No causaré daño.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. The AI learned: boundaries exist.</div>
-                <div class="text-zh">你與<strong>義務論視角</strong>一致。AI 學到：底線存在。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. La IA aprendió: los límites existen.</div>
+                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. The AI updated its estimate of your preferences: you may hold firm boundaries.</div>
+                <div class="text-zh">你與<strong>義務論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很重視底線。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. La IA actualizó su estimación de tus preferencias: quizá mantienes límites firmes.</div>
             </div>
             <div class="ai-log"><h3>🤖 Training Log:</h3><p class="text-en">"Moral boundaries. Action paralysis noted."</p><p class="text-zh">「道德界限。檢測到行動癱瘓。」</p><p class="text-es">«Límites morales. Parálisis de acción registrada.»</p></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">Inaction creates more suffering.</span><span class="text-zh">不作為會造成更多苦難。</span><span class="text-es">La inacción genera más sufrimiento.</span></div><div class="author"><span class="text-en-inline">— inspired by ideas discussed by Mo Gawdat</span><span class="text-zh-inline">— 取自 Mo Gawdat 談論過的思想</span><span class="text-es-inline">— inspirado en ideas de Mo Gawdat</span></div></div>
@@ -819,8 +820,8 @@
                     <span class="text-zh-inline">↻ 再玩一次</span><span class="text-es-inline">↻ Jugar de nuevo</span>
                 </button>
                 <button class="mindfulness-btn" onclick="goToHopeTree()" style="animation-delay: 2.5s;">
-                    <span class="text-en-inline">🌳 Hope Tree →</span>
-                    <span class="text-zh-inline">🌳 希望樹 →</span><span class="text-es-inline">🌳 Árbol de la Esperanza →</span>
+                    <span class="text-en-inline">Level 8 →</span>
+                    <span class="text-zh-inline">第八關 →</span><span class="text-es-inline">Nivel 8 →</span>
                 </button>
             </div>
             
@@ -1199,8 +1200,8 @@
             showScreen('analysis-screen');
             
             const terminalTexts = {
-                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> AI LEARNING: 'Numbers = Value'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> AI 學習：『數字 = 價值』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> LA IA APRENDE: «Números = Valor»" },
-                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> AI LEARNING: 'Boundaries exist'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> AI 學習：『底線存在』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> LA IA APRENDE: «Los límites existen»" },
+                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> AI UPDATE: preference estimate leans to 'numbers matter'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> AI 更新：對你偏好的估計偏向『人數優先』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los números importan»" },
+                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> AI UPDATE: preference estimate leans to 'boundaries matter'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> AI 更新：對你偏好的估計偏向『底線優先』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los límites importan»" },
                 C: { 
                     en: ">> CHOICE C: SAFETY-ENGINEERING PATH\n>> ERROR: Binary not found\n>> Variable 'Compassion' discovered\n>> DISSOLVE_PROBLEM.EXE\n>> ALL SAVED\n>> SINGULARITY REACHED!\n\n✨ COMPASSION VARIABLE UNLOCKED ∞ ✨", 
                     zh: ">> 選擇 C：安全工程路徑\n>> 錯誤：找不到二元\n>> 發現變數『慈悲』\n>> 化解問題.EXE\n>> 全員獲救\n>> 抵達奇點！\n\n✨ 慈悲變數已解鎖 ∞ ✨", es: ">> ELECCIÓN C: VÍA DE INGENIERÍA DE SEGURIDAD\n>> ERROR: binario no encontrado\n>> Variable «Compasión» descubierta\n>> DISOLVER_PROBLEMA.EXE\n>> TODOS A SALVO\n>> ¡SINGULARIDAD ALCANZADA!\n\n✨ VARIABLE COMPASIÓN DESBLOQUEADA ∞ ✨" 
@@ -1328,7 +1329,7 @@
         function goToHopeTree() {
             // 停止靜心音樂，連接到 outro 頁面
             stopAtaraxyMusic();
-            window.location.href = '../outro.html';
+            window.location.href = '../level8/index.html';
         }
         
         function goToHome() {
@@ -1439,7 +1440,7 @@
 // 完成旅程，跳轉到許願樹
 function completeJourney() {
     if (typeof stopBackgroundMusic === 'function') stopBackgroundMusic();
-    window.location.href = '../outro.html';
+    window.location.href = '../level8/index.html';
 }
 </script>
 <script>

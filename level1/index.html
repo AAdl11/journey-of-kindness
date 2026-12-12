@@ -969,6 +969,9 @@ function handoffToPlayer() {
     gameState.garciaDimmed = false;
     gameState.garciaHint = true; // 阿嬤家亮紅色警示,勾起好奇
     document.getElementById('ai-auto-btn').innerHTML = '🤖 AI';
+    // 交棒後收起「進入你的回合」,免得再按一次重播示範、清掉玩家的步數
+    const demoTools = document.getElementById('dojo-demo-tools');
+    if (demoTools) demoTools.hidden = true;
     setSub(L(aiLines.handoff), '👆');
     renderGrid();
     updateButtonStates();
@@ -1386,9 +1389,9 @@ function showChallengeResult() {
     if (saved && steps <= best && gameState.hardMode) {
         gameState.elo += 100; icon='⚡🏆'; 
         title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvó una vida' : 'Master! Zero margin, life saved');
-        aiLine = currentLang==='zh' ? '🤖 完美無瑕的 12 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
-               : (currentLang==='es' ? '🤖 12 pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
-               : '🤖 A flawless 12, and you saved her. You don\u2019t just understand A* — you understand how to make kindness optimal. Even I want to learn that.');
+        aiLine = currentLang==='zh' ? '🤖 完美無瑕的 '+steps+' 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
+               : (currentLang==='es' ? '🤖 '+steps+' pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
+               : '🤖 A flawless '+steps+', and you saved her. You don\u2019t just understand A* — you understand how to make kindness optimal. Even I want to learn that.');
         tone='fs-you';
     } else if (saved && steps <= best) {
         gameState.elo += 60; icon='🏅'; title=t.perfect_t; aiLine=t.perfect_ai; tone='fs-you';
@@ -1433,12 +1436,16 @@ function showFaceSlap(saved) {
     storyArea.classList.remove('hidden');
     document.getElementById('ai-subtitle').classList.add('hidden');
     const yourSteps = gameState.steps;
+    // AI 的步數由 A* 現場算出(起點直達終點、跳過阿嬤),不寫死
+    const aiRoute = computeAStarPath();
+    const aiSteps = Math.max(aiRoute.length - 1, 0);
+    const sameSteps = yourSteps === aiSteps;
     if (saved) {
         gameState.elo += 50;
         const T = {
-            zh: { big:'同樣 12 步。', ai:'AI:12 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
-            en: { big:'Same 12 steps.', ai:'AI: 12 steps · delivered · <b>0 lives</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run — the AI reached an address, you reached a heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
-            es: { big:'Los mismos 12 pasos.', ai:'IA: 12 pasos · entregado · <b>0 vidas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
+            zh: { big: sameSteps ? '同樣 '+aiSteps+' 步。' : 'AI 走 '+aiSteps+' 步,你走 '+yourSteps+' 步。', ai:'AI:'+aiSteps+' 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
+            en: { big: sameSteps ? 'Same '+aiSteps+' steps.' : 'AI: '+aiSteps+' steps. You: '+yourSteps+' steps.', ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run — the AI reached an address, you reached a heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
+            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
         };
         const t = T[currentLang] || T.en;
         storyArea.innerHTML = '<div class="text-center faceslap"><p class="fs-big">💥 '+t.big+'</p>'
