@@ -336,7 +336,7 @@
             </div>
             <div class="grid grid-cols-5 gap-3 mb-4" id="characters-grid"></div>
             <div class="glass-card p-4 text-center">
-                <p class="text-gray-600 mb-3 text-lg"><span data-en="Selected:" data-zh="已選擇：" data-es="Seleccionados: ">已選擇：</span><span id="selected-count" class="font-bold text-pink-600 text-xl">0</span>/3</p>
+                <p class="text-gray-600 mb-3 text-lg"><span data-en="Selected:" data-zh="已選擇：" data-es="Seleccionados: ">已選擇：</span><span id="selected-count" class="font-bold text-pink-600 text-xl">0</span>/<span id="selected-max">2</span></p>
                 <div class="flex gap-3 justify-center mb-3">
                     <button onclick="clearSelection()" class="nav-btn-home px-4 py-2 text-sm">🔄 <span data-en="Clear" data-zh="重選" data-es="Borrar">重選</span></button>
                     <button id="visit-btn" onclick="confirmVisit()" class="btn-primary" disabled>🚪 <span data-en="Visit Selected" data-zh="拜訪選中的鄰居" data-es="Visitar seleccionados">拜訪選中的鄰居</span></button>
@@ -473,6 +473,8 @@
 let currentLang = 'zh';
 let musicPlaying = false;
 let state = { elo: 1500, eloEarned: 0, round: 1, maxRounds: 3, goodCount: 0, sadCount: 0, selected: [], currentVisitIndex: 0, dialogueIndex: 0 };
+// Visits per round. The intro says "you can visit 2 neighbors", so the selection limit and the "Selected: n/2" counter use the same number.
+const MAX_VISITS = 2;
 
 const characters = [
     { id: 'johnson', name: { en: 'Mr. Johnson', zh: 'Johnson 先生', es: 'Sr. Johnson' }, avatar: 'assets/images/P1_MrJonson.png', location: { en: 'Park Bench', zh: '公園長椅', es: 'Banco del parque' }, scene: 'assets/images/p6_公園長椅場景_cleaned.png', scenePosition: '70% center',
@@ -611,6 +613,7 @@ function startGame() {
 }
 
 function renderCharacters() {
+    document.getElementById('selected-max').textContent = MAX_VISITS;
     const g = document.getElementById('characters-grid');
     g.innerHTML = characters.map(c => `
         <div class="character-card ${state.selected.includes(c.id)?'selected':''}" id="char-${c.id}" onclick="selectCharacter('${c.id}')" onmouseenter="showBayesian('${c.id}')">
@@ -653,7 +656,7 @@ function selectCharacter(id) {
     if(idx > -1) {
         state.selected.splice(idx, 1);
         card.classList.remove('selected');
-    } else if(state.selected.length < 3) {
+    } else if(state.selected.length < MAX_VISITS) {
         state.selected.push(id);
         card.classList.add('selected');
     }
@@ -663,7 +666,7 @@ function selectCharacter(id) {
 
 function overrideSelect(id) {
     if(!state.selected.includes(id)) {
-        if(state.selected.length >= 3) {
+        if(state.selected.length >= MAX_VISITS) {
             const r = state.selected.shift();
             document.getElementById('char-' + r).classList.remove('selected');
         }

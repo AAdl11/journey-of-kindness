@@ -74,5 +74,13 @@ console.log('各鄰居（獨立實作算出）', JSON.stringify(shown));
 check('Johnson、陳奶奶低於 30%（才會出現 Override）', shown.johnson < 30 && shown.chen < 30);
 check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && shown.devon > 30);
 
+// 拜訪人數：開場說「拜訪 2 位」，選擇上限和「已選擇 n/2」用同一個數字
+{ const page = fs.readFileSync(path.join(__dirname, '..', 'level5', 'index.html'), 'utf8');
+  const m = page.match(/const MAX_VISITS = (\d+);/);
+  check('有 MAX_VISITS', !!m);
+  check('開場人數 = MAX_VISITS', !!m && page.includes('拜訪 <strong>' + m[1] + ' 位</strong>') && page.includes('can visit ' + m[1] + ' neighbors'));
+  check('選擇上限用 MAX_VISITS，不再寫死 3', page.includes('state.selected.length < MAX_VISITS') && page.includes('state.selected.length >= MAX_VISITS') && !/state\.selected\.length (<|>=) 3/.test(page));
+  check('計數顯示 n/MAX_VISITS', page.includes('id="selected-max"') && page.includes("getElementById('selected-max').textContent = MAX_VISITS") && !page.includes('</span>/3</p>'));
+}
 console.log(`l5-bayes-net: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

@@ -39,5 +39,6 @@ check('checkout 用 KB ⊨ C', html.includes('const valid = L2PropLogic.check(to
 check('沒有把 valid 當結論的舊公式', !html.includes('→ valid'));
 check('有讓玩家判斷 KB ⊨ C 的按鈕', /guessEntail\(true\)/.test(html) && /guessEntail\(false\)/.test(html));
 check('規則寫成 H ∧ W ⇒ C', html.includes("text: 'H ∧ W ⇒ C'") || fs.readFileSync(path.join(__dirname, '..', 'assets/js/l2-prop-logic.js'), 'utf8').includes("'H ∧ W ⇒ C'"));
+check('ELO 預測標籤三語', ['😊 Satisfied', '🙂 Okay', '😢 Over budget'].every(s => html.includes('data-en="' + s + '"')) && !/font-medium">😊 滿意<\/p>/.test(html));
 console.log(`l2-prop-logic: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

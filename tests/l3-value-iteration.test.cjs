@@ -36,5 +36,11 @@ assert.ok(!/const VALUES = \{/.test(html),'hardcoded VALUES table removed');chec
 // The true V is not increasing stage by stage (the old table said 15.2 < 18.7 < ... < 30)
 const increasing=final.V.slice(0,-1).every((v,k,a)=>k===0||v>a[k-1]);
 assert.equal(increasing,false);checks++;
+// The stop rule shown on screen uses the same ε and γ as the run, not a typed-in number
+assert.ok(/const VI_STOP = VI_EPSILON \* \(1 - GAMMA\) \/ GAMMA;/.test(html),'stop threshold computed from ε and γ');checks++;
+assert.ok(/L3ValueIteration\.run\([^)]*\), GAMMA, VI_EPSILON\)/.test(html),'run() gets the same ε');checks++;
+assert.ok(html.includes('id="vi-stop-rule"'),'stop rule shown on screen');checks++;
+{const thr=0.001*(1-0.9)/0.9;const last=rounds[rounds.length-1].delta,prev=rounds[rounds.length-2].delta;
+ assert.ok(last<thr&&prev>=thr,'stops at the first round under the threshold');checks++;}
 console.log('rounds:',rounds.length-1,'V*:',final.V.map(v=>v.toFixed(2)).join(' '),'π*:',final.policy.join(' '));
 console.log(JSON.stringify({passed:checks,total:checks}));
