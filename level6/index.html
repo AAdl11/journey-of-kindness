@@ -442,7 +442,7 @@
             <div class="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-2xl p-5 mb-6 text-left text-white">
                 <p class="text-purple-300 text-sm mb-2" data-zh="🧠 今天你要學習：一階邏輯" data-en="🧠 Today you'll learn: First-Order Logic" data-es="🧠 Hoy aprenderás: Lógica de primer orden">🧠 今天你要學習：一階邏輯</p>
                 <div class="bg-black/40 rounded-xl p-4 font-mono text-center mb-3">
-                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x: Eligible(x) ← Registered(x) ∧ Completed(x)</span>
+                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x Registered(x) ∧ Completed(x) ⇒ Eligible(x)</span>
                 </div>
                 <p class="text-sm text-gray-300" data-zh="「如果 [已註冊] 且 [完成培訓]，則 [符合資格]」" data-en="'If [Registered] AND [Completed], then [Eligible]'" data-es="«Si [Registrado] Y [Completado], entonces [Elegible]»">
                     「如果 [已註冊] 且 [完成培訓]，則 [符合資格]」
@@ -540,7 +540,7 @@
             <div class="court-terminal mb-5" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Lily Chen" data-en="// FOL Query: Lily Chen" data-es="// Consulta FOL: Lily Chen">// FOL 查詢：Lily Chen</p>
                 <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Lily) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(Lily) = TRUE ✓</span></div>
+                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Completed(Lily) = TRUE ✓</span></div>
                 <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Lily) = TRUE ✓</span></div>
             </div>
             
@@ -584,7 +584,7 @@
             <div class="court-terminal mb-5" style="border-color: #f59e0b;">
                 <p class="text-amber-400 text-sm mb-3 mono" data-zh="// FOL 查詢：DeShawn Brown" data-en="// FOL Query: DeShawn Brown" data-es="// Consulta FOL: DeShawn Brown">// FOL 查詢：DeShawn Brown</p>
                 <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(DeShawn) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(DeShawn) = TRUE ✓</span></div>
+                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Completed(DeShawn) = TRUE ✓</span></div>
                 <div class="fol-line fol-unknown"><span class="text-amber-400" data-i18n-static="fol-expression">MotivationScore(DeShawn) = LOW ⚠️</span></div>
                 <div class="fol-line fol-true"><span class="text-amber-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(DeShawn) = PENDING</span></div>
             </div>
@@ -633,7 +633,7 @@
             <div class="court-terminal mb-5" style="border-color: #ef4444;">
                 <p class="text-red-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Marcus Williams" data-en="// FOL Query: Marcus Williams" data-es="// Consulta FOL: Marcus Williams">// FOL 查詢：Marcus Williams</p>
                 <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Marcus) = TRUE ✓</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400" data-i18n-static="fol-expression">RecordFound(Marcus) = FALSE ✗</span></div>
+                <div class="fol-line fol-false"><span class="text-red-400" data-i18n-static="fol-expression">Completed(Marcus) = FALSE ✗</span></div>
                 <div class="fol-line fol-false"><span class="text-red-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = FALSE ✗</span></div>
             </div>
             
@@ -767,8 +767,8 @@
                 
                 <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-4 mb-4 text-left">
                     <p class="font-bold text-amber-700 mb-2">🤔 <span data-zh="你的疑問" data-en="Your Question" data-es="Tu duda">你的疑問</span></p>
-                    <p class="text-gray-700" data-zh="系統顯示 RecordFound(Marcus) = FALSE，但 Marcus 說他有去上課並簽到..." data-en="System shows RecordFound(Marcus) = FALSE, but Marcus says he attended and signed in..." data-es="El sistema muestra RecordFound(Marcus) = FALSE, pero Marcus dice que asistió y firmó...">
-                        系統顯示 RecordFound(Marcus) = FALSE，但 Marcus 說他有去上課並簽到...
+                    <p class="text-gray-700" data-zh="系統顯示 Completed(Marcus) = FALSE，但 Marcus 說他有去上課並簽到..." data-en="System shows Completed(Marcus) = FALSE, but Marcus says he attended and signed in..." data-es="El sistema muestra Completed(Marcus) = FALSE, pero Marcus dice que asistió y firmó...">
+                        系統顯示 Completed(Marcus) = FALSE，但 Marcus 說他有去上課並簽到...
                     </p>
                 </div>
                 
@@ -803,7 +803,7 @@
             <div class="court-terminal mb-6" id="investigation-terminal">
                 <p class="text-blue-300 text-sm mb-3">// <span data-zh="系統規則" data-en="System Rule" data-es="Regla del sistema">系統規則</span></p>
                 <div class="fol-line fol-rule mb-4">
-                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x: Eligible(x) ← Registered(x) ∧ RecordFound(x)</span>
+                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x Registered(x) ∧ Completed(x) ⇒ Eligible(x)</span>
                 </div>
                 
                 <p class="text-gray-500 text-sm mb-3">// <span data-zh="點擊下方按鈕執行查詢" data-en="Click buttons below to run queries" data-es="Toca los botones para ejecutar consultas">點擊下方按鈕執行查詢</span></p>
@@ -817,10 +817,10 @@
                     <span data-zh="步驟 1：查詢 Registered(Marcus)" data-en="Step 1: Query Registered(Marcus)" data-es="Paso 1: Consultar Registered(Marcus)">步驟 1：查詢 Registered(Marcus)</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step2" onclick="runInvestigationStep(2)" disabled>
-                    <span data-zh="步驟 2：查詢 RecordFound(Marcus)" data-en="Step 2: Query RecordFound(Marcus)" data-es="Paso 2: Consultar RecordFound(Marcus)">步驟 2：查詢 RecordFound(Marcus)</span>
+                    <span data-zh="步驟 2：查詢 Completed(Marcus)" data-en="Step 2: Query Completed(Marcus)" data-es="Paso 2: Consultar Completed(Marcus)">步驟 2：查詢 Completed(Marcus)</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step3" onclick="runInvestigationStep(3)" disabled>
-                    <span data-zh="步驟 3：分析為什麼 RecordFound = FALSE？" data-en="Step 3: Analyze why RecordFound = FALSE" data-es="Paso 3: Analizar por qué RecordFound = FALSE">步驟 3：分析為什麼 RecordFound = FALSE？</span>
+                    <span data-zh="步驟 3：分析為什麼 Completed = FALSE？" data-en="Step 3: Analyze why Completed = FALSE" data-es="Paso 3: Analizar por qué Completed = FALSE">步驟 3：分析為什麼 Completed = FALSE？</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step4" onclick="runInvestigationStep(4)" disabled>
                     <span data-zh="步驟 4：搜尋替代證據源" data-en="Step 4: Search Alternative Evidence" data-es="Paso 4: Buscar evidencia alternativa">步驟 4：搜尋替代證據源</span>
@@ -839,8 +839,9 @@
             
             <div class="bg-purple-100 rounded-xl p-6 mb-6">
                 <p class="text-2xl font-bold text-purple-800 mb-4 font-mono" data-i18n-static="fol-expression">
-                    ¬RecordEntered(x) ≠ ¬Completed(x)
+                    KB ⊬ Completed(x) ≠ ¬Completed(x)
                 </p>
+                <p class="text-sm text-purple-600 mb-3" data-zh="（KB ⊬ 讀作「知識庫推不出」；¬ 讀作「為假」）" data-en="(KB ⊬ reads &quot;the knowledge base cannot derive&quot;; ¬ reads &quot;is false&quot;)" data-es="(KB ⊬ se lee «la base de conocimiento no puede derivar»; ¬ se lee «es falso»)">（KB ⊬ 讀作「知識庫推不出」；¬ 讀作「為假」）</p>
                 <p class="text-xl text-purple-700" data-zh="「沒有紀錄」不等於「沒有完成」！" data-en="'No record' does NOT equal 'did not complete'!" data-es="¡«Sin registro» NO significa «no completado»!">
                     「沒有紀錄」不等於「沒有完成」！
                 </p>
@@ -890,7 +891,7 @@
             <!-- 更新系統 -->
             <div class="court-terminal mb-6" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3">// <span data-zh="知識庫更新" data-en="Knowledge Base Update" data-es="Actualización de la base de conocimiento">知識庫更新</span></p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(Marcus) ← TRUE ✓</span></div>
+                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">TELL(KB, Completed(Marcus)) ✓</span></div>
                 <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = TRUE ✓</span></div>
             </div>
             
@@ -1191,11 +1192,11 @@ function runInvestigationStep(step) {
     const resultHTML = {
         1: `<div class="fol-line fol-true slide-in-left"><span class="text-green-400">${ui.query}: Registered(Marcus)</span><br><span class="text-green-400 font-bold">${ui.result}: TRUE ✓</span><br><span class="text-gray-500 text-sm">${({ zh: '// Marcus 確實有註冊', en: '// Marcus is registered', es: '// Marcus sí está registrado' })[currentLang]}</span></div>`,
         
-        2: `<div class="fol-line fol-false slide-in-left"><span class="text-red-400">${ui.query}: RecordFound(Marcus)</span><br><span class="text-red-400 font-bold">${ui.result}: FALSE ✗</span><br><span class="text-gray-500 text-sm">${({ zh: '// 系統找不到培訓紀錄', en: '// System cannot find training record', es: '// El sistema no encuentra el registro de capacitación' })[currentLang]}</span></div>`,
+        2: `<div class="fol-line fol-false slide-in-left"><span class="text-red-400">${ui.query}: Completed(Marcus)</span><br><span class="text-red-400 font-bold">${ui.result}: FALSE ✗</span><br><span class="text-gray-500 text-sm">${({ zh: '// 知識庫裡沒有這筆培訓紀錄，系統就回傳 FALSE', en: '// No training record in the knowledge base, so the system returns FALSE', es: '// No hay registro de capacitación en la base de conocimiento, así que el sistema devuelve FALSE' })[currentLang]}</span></div>`,
         
-        3: `<div class="fol-line fol-insight slide-in-left"><span class="text-pink-400">🤔 ${ui.analysis}:</span><br><span class="text-white">${({ zh: 'RecordFound 查詢的是「已輸入系統」的資料...', en: 'RecordFound queries data "entered into system"...', es: 'RecordFound consulta datos «ya ingresados al sistema»...' })[currentLang]}</span><br><span class="text-pink-300">${({ zh: '但如果紙本還沒輸入呢？', en: 'But what if paper forms haven\'t been entered?', es: '¿Y si los formularios en papel aún no se han ingresado?' })[currentLang]}</span></div>`,
+        3: `<div class="fol-line fol-insight slide-in-left"><span class="text-pink-400">🤔 ${ui.analysis}:</span><br><span class="text-white">${({ zh: '系統的知識庫只有「已輸入系統」的紀錄...', en: 'The system\'s knowledge base only holds records "entered into the system"...', es: 'La base de conocimiento del sistema solo tiene registros «ya ingresados al sistema»...' })[currentLang]}</span><br><span class="text-pink-300">${({ zh: '但如果紙本還沒輸入呢？', en: 'But what if paper forms haven\'t been entered?', es: '¿Y si los formularios en papel aún no se han ingresado?' })[currentLang]}</span></div>`,
         
-        4: `<div class="fol-line fol-unknown slide-in-left"><span class="text-amber-400">💡 ${ui.hypothesis}:</span><br><span class="text-white">${({ zh: '可能存在「系統外證據」！', en: 'There may be "evidence outside the system"!', es: '¡Puede existir «evidencia fuera del sistema»!' })[currentLang]}</span><br><span class="text-amber-300 font-bold">¬RecordEntered ≠ ¬Completed</span></div>`
+        4: `<div class="fol-line fol-unknown slide-in-left"><span class="text-amber-400">💡 ${ui.hypothesis}:</span><br><span class="text-white">${({ zh: '可能存在「系統外證據」！', en: 'There may be "evidence outside the system"!', es: '¡Puede existir «evidencia fuera del sistema»!' })[currentLang]}</span><br><span class="text-amber-300 font-bold">KB ⊬ Completed(Marcus) ≠ ¬Completed(Marcus)</span></div>`
     };
     
     results.innerHTML += resultHTML[step];
