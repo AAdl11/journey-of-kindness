@@ -78,16 +78,6 @@ A verification script checks every attributed quotation in the codebase before r
 
 ---
 
-## Documentation
-
-📄 **[Research Paper: "When Algorithms Remember What We Forget"](docs/Hsu_Final_Complete.pdf)**  
-*Computational Thinking as Infrastructure for Sustainable Community Service*
-
-📋 **[Development Timeline](docs/DEVELOPMENT_TIMELINE.docx)**  
-*The journey from concept to implementation*
-
----
-
 ## Tech Stack
 
 `HTML5` `CSS3` `JavaScript` `Python`
