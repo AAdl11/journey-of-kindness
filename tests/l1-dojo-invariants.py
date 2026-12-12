@@ -14,6 +14,9 @@ AUTHORIZED_1212=[
  ("'🤖 '+steps+' pasos impecables y la salvaste.","'🤖 12 pasos impecables y la salvaste."),
  ("'🤖 A flawless '+steps+', and you saved her.","'🤖 A flawless 12, and you saved her."),
 ]
+# 12/12 PR 3 (L1 concepts, authorized by the owner): the star tips no longer claim that picking the
+# lowest-f neighbour is how A* moves.
+AUTHORIZED_1212+=[("tip3:'滿星!你的路跟 A* 找到的最短路一樣短。A* 每次從所有候選格裡挑 f 最小的,不只看身邊那幾格。', tip2:'兩星!離最短只差一點,想想哪一段可以少繞?', tip1:'一星!你救了人。下次試著找出跟 A* 一樣短的路。'","tip3:'滿星!你每一步都選了 f 最小的格子——這正是 A* 的走法。', tip2:'兩星!離最優只差一點,再想想哪一步的 f 可以更小?', tip1:'一星!你救了人。下次試著讓每步的 f 都最小,就能追上 A*。'"),("tip3:'Full stars! Your route is as short as the one A* finds. A* always picks the lowest f among all candidates, not only the cells next to it.', tip2:'Two stars! Almost the shortest. Which part of the route could skip a detour?', tip1:'One star! You saved her. Next time, look for a route as short as the one A* finds.'","tip3:'Full stars! Every step you chose the lowest f — exactly how A* moves.', tip2:'Two stars! Almost optimal — which step could have a smaller f?', tip1:'One star! You saved her. Next time keep each step\\u2019s f minimal to match A*.'"),("tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.'","tip3:'¡Estrellas llenas! Elegiste la f más baja en cada paso — así se mueve A*.', tip2:'¡Dos estrellas! Casi óptimo — ¿qué paso pudo tener menor f?', tip1:'¡Una estrella! La salvaste. La próxima, mantén cada f mínima para igualar A*.'")]
 for a,b in AUTHORIZED_1212:
  assert new.count(a)==1,('authorized 1212 edit not found exactly once',a[:60])
  new=new.replace(a,b)
