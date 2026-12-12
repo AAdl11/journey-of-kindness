@@ -580,8 +580,8 @@
             <!-- ELO Explanation -->
             <div class="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
                 <p class="text-sm text-gray-700">
-                    <span class="font-bold text-yellow-600">⭐ ELO 積分系統</span>
-                    <span data-en=" - Like AlphaGo's chess rating!" data-zh=" - 就像 AlphaGo 圍棋的計分方式！" data-es=" - ¡Como el rating de ajedrez de AlphaGo!"> - 就像 AlphaGo 圍棋的計分方式！</span>
+                    <span class="font-bold text-yellow-600" data-en="⭐ Elo rating" data-zh="⭐ ELO 積分系統" data-es="⭐ Sistema Elo">⭐ ELO 積分系統</span>
+                    <span data-en=" - Born in chess, and also used to rate AlphaGo at Go!" data-zh=" - 源自西洋棋，AlphaGo 的圍棋棋力也用它來評分！" data-es=" - ¡Nació en el ajedrez y también se usó para medir a AlphaGo en el go!"> - 源自西洋棋，AlphaGo 的圍棋棋力也用它來評分！</span>
                 </p>
                 <p class="text-xs text-gray-500 mt-1" data-en="Good decisions = higher score. Human vs AI intelligence measure!" data-zh="做對決策得分越高。人機智慧的衡量標準！" data-es="Buenas decisiones = mayor puntuación. ¡Medida de inteligencia humana vs IA!">做對決策得分越高。人機智慧的衡量標準！</p>
             </div>
@@ -735,12 +735,18 @@
                         <p><span class="text-gray-600" data-en="OK?" data-zh="可結帳？" data-es="¿OK?">可結帳？</span> <span id="logic-result" class="logic-false">❌</span></p>
                     </div>
                     <div class="mt-3 p-3 bg-purple-100 rounded-lg text-sm">
-                        <p class="text-purple-700 font-bold">IF-THEN Rule:</p>
-                        <p class="text-gray-700 mt-1 mono text-xs">IF cart > 0 AND cart ≤ budget<br>THEN checkout = ✓</p>
-                        <p class="text-xs text-purple-500 mt-2 border-t border-purple-200 pt-2">
-                            <span data-en="Original formula:" data-zh="原始公式：" data-es="Fórmula original:">原始公式：</span><br>
-                            <span class="mono">(cart > 0) ∧ (cart ≤ budget) → valid</span>
-                        </p>
+                        <p class="text-purple-700 font-bold" data-en="Propositional symbols" data-zh="命題符號" data-es="Símbolos proposicionales">命題符號</p>
+                        <p class="text-xs mt-1"><span data-en="H = HasItems: the cart is not empty" data-zh="H = HasItems：購物車裡有東西" data-es="H = HasItems: el carrito no está vacío">H = HasItems：購物車裡有東西</span> <span id="sym-H" class="mono logic-false" data-i18n-static="truth-value">F</span></p>
+                        <p class="text-xs"><span data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: el carrito cabe en los puntos">W = WithinBudget：沒超過點數</span> <span id="sym-W" class="mono logic-true" data-i18n-static="truth-value">T</span></p>
+                        <p class="text-xs"><span data-en="C = CanCheckout: checkout is allowed" data-zh="C = CanCheckout：可以結帳" data-es="C = CanCheckout: se puede pagar">C = CanCheckout：可以結帳</span></p>
+                        <p class="mono text-xs mt-2 text-purple-800" id="kb-text" data-i18n-static="kb">KB = { H ∧ W ⇒ C, ¬H, W }</p>
+                        <p class="text-xs font-bold mt-2" data-en="Your call: does KB ⊨ C?" data-zh="你判斷：KB ⊨ C 嗎？" data-es="Tu decisión: ¿KB ⊨ C?">你判斷：KB ⊨ C 嗎？</p>
+                        <div class="flex gap-2 mt-1">
+                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(true)" data-en="⊨ Yes, it follows" data-zh="⊨ 推得出" data-es="⊨ Sí, se deduce">⊨ 推得出</button>
+                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(false)" data-en="⊭ No" data-zh="⊭ 推不出" data-es="⊭ No se deduce">⊭ 推不出</button>
+                        </div>
+                        <div id="entail-result" class="text-xs mt-2"></div>
+                        <p class="text-xs text-purple-500 mt-2 border-t border-purple-200 pt-2" data-en="⊨ means entailment: whenever KB is true, C must be true too." data-zh="⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。" data-es="⊨ significa consecuencia lógica: siempre que KB es verdadera, C también lo es.">⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。</p>
                     </div>
                 </div>
                 
@@ -859,6 +865,7 @@
     </div>
 </div>
 
+<script src="../assets/js/l2-prop-logic.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
 // LANGUAGE
@@ -878,6 +885,7 @@ function setLang(lang) {
         const s = shopStudents[state.shopIndex];
         document.getElementById('student-wish').textContent = '「' + (s.wish[lang] || s.wish.en) + '」';
         document.getElementById('hint-text').textContent = s.hint[lang] || s.hint.en;
+        updateLogic(s.points);
     }
     renderProducts();
     renderPriceList();
@@ -1254,9 +1262,43 @@ function updateCart() {
     document.getElementById('checkout-btn').disabled = state.cart.length === 0;
 }
 
+const ENTAIL_TXT = {
+    zh: { right: '答對了！', wrong: '再想想：', head: n => `模型檢查：KB 為真的模型有 ${n} 個`, yes: '每一個模型裡 C 都為真，所以 KB ⊨ C，可以結帳。', no: '有一個模型裡 C 為假，所以 KB ⊭ C，推不出可以結帳。', first: '先選一個答案，再看模型檢查。' },
+    en: { right: 'Right!', wrong: 'Not quite:', head: n => `Model check: KB is true in ${n} model(s)`, yes: 'C is true in every one, so KB ⊨ C: checkout is allowed.', no: 'C is false in one of them, so KB ⊭ C: checkout does not follow.', first: 'Pick an answer first, then see the model check.' },
+    es: { right: '¡Correcto!', wrong: 'Casi:', head: n => `Verificación de modelos: KB es verdadera en ${n} modelo(s)`, yes: 'C es verdadera en todos, así que KB ⊨ C: se puede pagar.', no: 'C es falsa en uno de ellos, así que KB ⊭ C: no se deduce que se pueda pagar.', first: 'Elige una respuesta y luego mira la verificación de modelos.' }
+};
+let entailGuess = null, entailKey = null, entailCheck = null;
+
+function renderEntail() {
+    const box = document.getElementById('entail-result');
+    if (!box || !entailCheck) return;
+    const t = ENTAIL_TXT[currentLang] || ENTAIL_TXT.en;
+    if (entailGuess === null) { box.innerHTML = `<p class="text-purple-500">${t.first}</p>`; return; }
+    const r = entailCheck;
+    const tf = v => v ? 'T' : 'F';
+    const rows = r.models.map(m => `<tr${m.C ? '' : ' style="background:#fee2e2"'}><td class="px-2">${tf(m.H)}</td><td class="px-2">${tf(m.W)}</td><td class="px-2 font-bold">${tf(m.C)}</td></tr>`).join('');
+    box.innerHTML = `<p class="font-bold ${entailGuess === r.entails ? 'text-green-700' : 'text-red-600'}">${entailGuess === r.entails ? t.right : t.wrong}</p>`
+        + `<p>${t.head(r.models.length)}</p>`
+        + `<table class="mono my-1 border border-purple-200"><tr><th class="px-2">H</th><th class="px-2">W</th><th class="px-2">C</th></tr>${rows}</table>`
+        + `<p>${r.entails ? t.yes : t.no}</p>`;
+}
+
+function guessEntail(v) { entailGuess = v; renderEntail(); }
+
 function updateLogic(budget) {
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
-    const valid = total > 0 && total <= budget;
+    // 可不可以結帳由命題邏輯的模型檢查決定（KB ⊨ C）
+    const check = L2PropLogic.check(total, budget);
+    const valid = check.entails;
+    const key = total + '/' + budget;
+    if (key !== entailKey) { entailKey = key; entailGuess = null; }
+    entailCheck = check;
+    document.getElementById('sym-H').textContent = check.facts.H ? 'T' : 'F';
+    document.getElementById('sym-H').className = 'mono ' + (check.facts.H ? 'logic-true' : 'logic-false');
+    document.getElementById('sym-W').textContent = check.facts.W ? 'T' : 'F';
+    document.getElementById('sym-W').className = 'mono ' + (check.facts.W ? 'logic-true' : 'logic-false');
+    document.getElementById('kb-text').textContent = 'KB = { ' + check.kbText.join(', ') + ' }';
+    renderEntail();
     document.getElementById('logic-budget').textContent = budget;
     document.getElementById('logic-cart').textContent = total;
     document.getElementById('logic-cart').className = total > budget ? 'logic-false' : '';
@@ -1334,7 +1376,7 @@ function updateAIDecision(budget, cartTotal) {
 function checkout() {
     const s = shopStudents[state.shopIndex];
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
-    const valid = total > 0 && total <= s.points;
+    const valid = L2PropLogic.check(total, s.points).entails;
     const good = total >= s.points * 0.5;
     let elo = 0, emoji, title, msg;
     
