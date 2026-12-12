@@ -155,6 +155,8 @@ for (const lvl of LEVELS.concat(['.'])) {
     const ctx = vm.createContext({
         document: { addEventListener() {}, getElementById: stubEl, querySelectorAll: () => [] },
         window: { location: {} }, console,
+        /* the page loads this as <script src>; give the vm the same module */
+        L5BayesNet: require(require('path').join(__dirname, '..', 'assets', 'js', 'l5-bayes-net.js')),
     });
     vm.runInContext(code, ctx);
     let leaves = 0, bad = [];
