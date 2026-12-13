@@ -67,7 +67,7 @@ All levels are grounded in Russell & Norvig, *Artificial Intelligence: A Modern 
 
 ## Jing Si Aphorisms — Sources
 
-Every aphorism attributed to Master Cheng Yen in this game carries a verifiable source, and no translation in this project is our own.
+Every aphorism attributed to Master Cheng Yen in this game carries a source. The Chinese text and the official English translation come from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), except where noted below. The Spanish versions are unofficial translations made for this project. In Spanish mode the game shows the official English first, with the Spanish underneath marked *traducción no oficial*.
 
 - **Eleven** are quoted verbatim — Chinese text and official English translation — from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive.
 - **One** (homepage footer) is from *Tzu Chi Monthly* No. 646, 〈三十一日 最美的語言〉, recording a Dharma talk given to alumni of the Menahel International School.
