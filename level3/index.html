@@ -907,7 +907,7 @@ function renderResult() {
     const stage = STAGES[r.stageIdx];
     const stageName = stage[L] || stage.en;
     
-    // 三語結果訊息（「成長有時需要時間」這句等審定，先保留原文）
+    // 三語結果訊息（第 17 項：明暺 12/12 定案用 B）
     const resultText = {
         growth: { 
             en: (name, emoji) => `✨ Your choice led to growth! Moving to: ${emoji} ${name}`,
@@ -915,9 +915,9 @@ function renderResult() {
             es: (name, emoji) => `✨ ¡Tu elección llevó al crecimiento! Avanzando a: ${emoji} ${name}`
         },
         stay: {
-            en: () => `🌱 Sometimes growth takes time. Every experience matters.`,
-            zh: () => `🌱 成長有時需要時間。每個經歷都很重要。`,
-            es: () => `🌱 A veces el crecimiento toma tiempo. Cada experiencia importa.`
+            en: () => `🌱 The odds didn't land your way this time. You stay at the same stage.`,
+            zh: () => `🌱 這次機率沒有站在你這邊，還留在原來的階段。`,
+            es: () => `🌱 Esta vez la probabilidad no salió a tu favor. Sigues en la misma etapa.`
         }
     };
     const D = {
