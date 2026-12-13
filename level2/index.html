@@ -608,7 +608,7 @@
                 <div class="elo-info">
                     <div class="elo-badge">⭐ <span id="elo-ceremony">1200</span></div>
                     <div class="elo-tooltip">
-                        <p class="font-bold text-yellow-400 mb-1">ELO Rating System</p>
+                        <p class="font-bold text-yellow-400 mb-1" data-en="ELO Rating System" data-zh="ELO 積分系統" data-es="Sistema de puntuación ELO">ELO 積分系統</p>
                         <p class="text-xs">源自國際象棋，被 AlphaGo 採用。代表 AI 與人類智慧決策能力的評分標準。</p>
                     </div>
                 </div>
@@ -661,8 +661,8 @@
                 <div class="elo-info">
                     <div class="elo-badge">⭐ <span id="elo-display">1200</span></div>
                     <div class="elo-tooltip">
-                        <p class="font-bold text-yellow-400 mb-1">ELO = 智慧決策分數</p>
-                        <p class="text-xs">做對決定 +30，普通 +15。就像 AlphaGo 下棋，每一步都在累積智慧！</p>
+                        <p class="font-bold text-yellow-400 mb-1" data-en="ELO = decision score" data-zh="ELO = 智慧決策分數" data-es="ELO = puntuación de decisiones">ELO = 智慧決策分數</p>
+                        <p class="text-xs" data-en="Each checkout changes the score: satisfied +30, okay +15, over budget −10." data-zh="每次結帳依結果加減分：滿意 +30，普通 +15，超支 −10。" data-es="Cada compra cambia la puntuación: satisfecho/a +30, regular +15, excede −10.">每次結帳依結果加減分：滿意 +30，普通 +15，超支 −10。</p>
                     </div>
                 </div>
                 <button onclick="toggleMusic()" class="music-btn" id="music-btn">🎵</button>
@@ -740,19 +740,13 @@
                         <p class="text-xs"><span data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: el carrito cabe en los puntos">W = WithinBudget：沒超過點數</span> <span id="sym-W" class="mono logic-true" data-i18n-static="truth-value">T</span></p>
                         <p class="text-xs"><span data-en="C = CanCheckout: checkout is allowed" data-zh="C = CanCheckout：可以結帳" data-es="C = CanCheckout: se puede pagar">C = CanCheckout：可以結帳</span></p>
                         <p class="mono text-xs mt-2 text-purple-800" id="kb-text" data-i18n-static="kb">KB = { H ∧ W ⇒ C, ¬H, W }</p>
-                        <p class="text-xs font-bold mt-2" data-en="Your call: does KB ⊨ C?" data-zh="你判斷：KB ⊨ C 嗎？" data-es="Tu decisión: ¿KB ⊨ C?">你判斷：KB ⊨ C 嗎？</p>
-                        <div class="flex gap-2 mt-1">
-                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(true)" data-en="⊨ Yes, it follows" data-zh="⊨ 推得出" data-es="⊨ Sí, se deduce">⊨ 推得出</button>
-                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(false)" data-en="⊭ No" data-zh="⊭ 推不出" data-es="⊭ No se deduce">⊭ 推不出</button>
-                        </div>
-                        <div id="entail-result" class="text-xs mt-2"></div>
                         <p class="text-xs text-purple-500 mt-2 border-t border-purple-200 pt-2" data-en="⊨ means entailment: whenever KB is true, C must be true too." data-zh="⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。" data-es="⊨ significa consecuencia lógica: siempre que KB es verdadera, C también lo es.">⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。</p>
                     </div>
                 </div>
                 
                 <!-- 🤖 AI 決策可視化 - 核心教育功能！ -->
                 <div class="info-box" style="background: linear-gradient(135deg, rgba(255,250,235,0.95), rgba(254,243,199,0.92)); border: 3px solid #f59e0b; box-shadow: 0 4px 20px rgba(245,158,11,0.3);">
-                    <div class="info-title" style="color: #d97706; font-size: 15px;">🤖 <span data-en="AI Decision" data-zh="AI 決策" data-es="Decisión de IA">AI 決策</span> <span class="text-xs text-amber-600 font-normal">(AlphaGo Style)</span></div>
+                    <div class="info-title" style="color: #d97706; font-size: 15px;">📊 <span data-en="ELO change for three outcomes" data-zh="三種結果的 ELO 變化" data-es="Cambio de ELO en tres resultados">三種結果的 ELO 變化</span></div>
                     <div id="ai-decision-panel" class="text-sm">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="text-2xl">🎯</span>
@@ -781,7 +775,7 @@
                                 <span data-en="Waiting for selection..." data-zh="等待選擇中..." data-es="Esperando selección...">等待選擇中...</span>
                             </div>
                         </div>
-                        <p class="text-xs text-amber-600 mt-2 italic font-medium" data-en="Like AlphaGo evaluating moves!" data-zh="就像 AlphaGo 評估棋步！" data-es="¡Como AlphaGo evaluando movimientos!">就像 AlphaGo 評估棋步！</p>
+                        <p class="text-xs text-amber-700 mt-2" data-en="This panel only compares the scores of three outcomes. Real search that thinks several moves ahead comes in Level 8." data-zh="這裡只比較三種結果的分數。真正往前想好幾步的搜尋，在第八關。" data-es="Este panel solo compara la puntuación de tres resultados. La búsqueda real que piensa varias jugadas por adelantado llega en el Nivel 8.">這裡只比較三種結果的分數。真正往前想好幾步的搜尋，在第八關。</p>
                     </div>
                 </div>
                 
@@ -814,12 +808,36 @@
 <div id="result-overlay" class="result-overlay" style="display: none;">
     <div id="result-card" class="result-card correct slide-up">
         <div id="result-emoji" class="text-7xl mb-4">😊</div>
-        <p id="result-title" class="text-2xl font-bold mb-3 text-green-600">Student Happy!</p>
+        <p id="result-title" class="text-2xl font-bold mb-3 text-green-600"></p>
         <p id="result-message" class="text-base text-gray-600 mb-4"></p>
         <p id="result-logic" class="text-sm text-purple-700 mb-5 p-3 bg-purple-100 rounded-lg mono"></p>
         <div id="result-elo" class="text-xl font-bold text-orange-500 mb-5">+30 ELO</div>
         <button onclick="nextStudent()" class="btn btn-primary text-lg px-8 py-3">
             <span data-en="Next" data-zh="下一位" data-es="Siguiente">下一位</span> →
+        </button>
+    </div>
+</div>
+
+
+<!-- 結帳前先判斷 KB ⊨ C（不給金幣），答完看模型檢查表，再出結果 -->
+<div id="entail-overlay" class="result-overlay" style="display: none;">
+    <div class="result-card ok slide-up" style="max-width: 440px;">
+        <p class="text-xl font-bold text-purple-700 mb-2" data-en="Before checkout: one question" data-zh="結帳前，先判斷一題" data-es="Antes de pagar: una pregunta">結帳前，先判斷一題</p>
+        <div class="text-left text-xs text-gray-700 mb-2">
+            <p data-en="H = HasItems: the cart is not empty" data-zh="H = HasItems：購物車裡有東西" data-es="H = HasItems: el carrito no está vacío">H = HasItems：購物車裡有東西</p>
+            <p data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: el carrito cabe en los puntos">W = WithinBudget：沒超過點數</p>
+            <p data-en="C = CanCheckout: checkout is allowed" data-zh="C = CanCheckout：可以結帳" data-es="C = CanCheckout: se puede pagar">C = CanCheckout：可以結帳</p>
+        </div>
+        <p id="entail-kb" class="mono text-sm text-purple-800 mb-3" data-i18n-static="kb"></p>
+        <p class="font-bold mb-2" data-en="Your call: does KB ⊨ C?" data-zh="你判斷：KB ⊨ C 嗎？" data-es="Tu decisión: ¿KB ⊨ C?">你判斷：KB ⊨ C 嗎？</p>
+        <div id="entail-choices" class="flex gap-2 justify-center mb-3">
+            <button type="button" class="btn btn-secondary px-4 py-2" onclick="guessEntail(true)" data-en="⊨ Yes, it follows" data-zh="⊨ 推得出" data-es="⊨ Sí, se deduce">⊨ 推得出</button>
+            <button type="button" class="btn btn-secondary px-4 py-2" onclick="guessEntail(false)" data-en="⊭ No" data-zh="⊭ 推不出" data-es="⊭ No se deduce">⊭ 推不出</button>
+        </div>
+        <div id="entail-result" class="text-sm text-left mb-3"></div>
+        <p class="text-xs text-purple-500 mb-3" data-en="⊨ means entailment: whenever KB is true, C must be true too." data-zh="⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。" data-es="⊨ significa consecuencia lógica: siempre que KB es verdadera, C también lo es.">⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。</p>
+        <button id="entail-next" type="button" class="btn btn-primary text-lg px-8 py-3" style="display: none;" onclick="finishCheckout()">
+            <span data-en="See the checkout result" data-zh="看結帳結果" data-es="Ver el resultado">看結帳結果</span> →
         </button>
     </div>
 </div>
@@ -852,8 +870,8 @@
     <!-- 下方區域：分數 + 按鈕 (在水面上方) -->
     <div class="text-center fade-in" style="position: relative; z-index: 10;">
         <div class="space-y-2 mb-5" style="background: rgba(255,255,255,0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 1rem 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.08);">
-            <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 Completado!">🎉 Level 2 Complete!</p>
-            <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Score:" data-zh="得分:" data-es="Puntuación:">Score:</span> <span id="final-score">0</span>/6 😊</p>
+            <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 Completado!">🎉 第二關完成！</p>
+            <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Score:" data-zh="得分:" data-es="Puntuación:">得分:</span> <span id="final-score">0</span>/6 😊</p>
             <p class="text-xl font-bold" style="color: #4ade80;">ELO: +<span id="elo-earned">0</span></p>
         </div>
         
@@ -881,6 +899,7 @@ function setLang(lang) {
         const text = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
         el.innerHTML = text;
     });
+    document.querySelectorAll('[data-grade]').forEach(el => { el.textContent = gradeText(el.dataset.grade); });
     if (state.phase === 'shop' && shopStudents[state.shopIndex]) {
         const s = shopStudents[state.shopIndex];
         document.getElementById('student-wish').textContent = '「' + (s.wish[lang] || s.wish.en) + '」';
@@ -1117,7 +1136,7 @@ function loadCeremonyStudent(idx) {
     };
     document.getElementById('ceremony-avatar').textContent = s.avatar;
     document.getElementById('ceremony-name').textContent = s.name;
-    document.getElementById('ceremony-grade').textContent = s.grade;
+    document.getElementById('ceremony-grade').dataset.grade = s.grade; document.getElementById('ceremony-grade').textContent = gradeText(s.grade);
     document.getElementById('ceremony-achievement').textContent = '✓ ' + (texts.perfect[currentLang] || texts.perfect.en);
     document.getElementById('cert-name').textContent = s.name;
     document.getElementById('ceremony-progress').textContent = `${idx + 1} / ${awardStudents.length}`;
@@ -1156,7 +1175,7 @@ function loadShopStudent(idx) {
     const s = shopStudents[idx];
     document.getElementById('student-avatar').textContent = s.avatar;
     document.getElementById('student-name').textContent = s.name;
-    document.getElementById('student-grade').textContent = s.grade;
+    document.getElementById('student-grade').dataset.grade = s.grade; document.getElementById('student-grade').textContent = gradeText(s.grade);
     document.getElementById('student-points').textContent = s.points;
     document.getElementById('student-wish').textContent = '「' + (s.wish[currentLang] || s.wish.en) + '」';
     document.getElementById('hint-text').textContent = s.hint[currentLang] || s.hint.en;
@@ -1269,6 +1288,13 @@ const ENTAIL_TXT = {
 };
 let entailGuess = null, entailKey = null, entailCheck = null;
 
+// "Grade 3" → 三年級 / Grade 3 / 3.er grado
+function gradeText(g) {
+    const n = Number(String(g).replace(/\D/g, ''));
+    const zh = ['', '一', '二', '三', '四', '五', '六'][n] || n;
+    return { en: g, zh: zh + '年級', es: n + '.º grado' }[currentLang] || g;
+}
+
 function renderEntail() {
     const box = document.getElementById('entail-result');
     if (!box || !entailCheck) return;
@@ -1283,7 +1309,30 @@ function renderEntail() {
         + `<p>${r.entails ? t.yes : t.no}</p>`;
 }
 
-function guessEntail(v) { entailGuess = v; renderEntail(); }
+function guessEntail(v) {
+    if (entailGuess !== null) return;
+    entailGuess = v;
+    renderEntail();
+    document.querySelectorAll('#entail-choices button').forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
+    document.getElementById('entail-next').style.display = '';
+}
+
+// 按「結帳」：先在畫面中央問 KB ⊨ C，答完看模型檢查表，再出結果（這一題不給金幣）
+function checkout() {
+    const s = shopStudents[state.shopIndex];
+    updateLogic(s.points);
+    entailGuess = null;
+    document.getElementById('entail-kb').textContent = document.getElementById('kb-text').textContent;
+    document.querySelectorAll('#entail-choices button').forEach(b => { b.disabled = false; b.style.opacity = ''; });
+    document.getElementById('entail-next').style.display = 'none';
+    renderEntail();
+    document.getElementById('entail-overlay').style.display = 'flex';
+}
+
+function finishCheckout() {
+    document.getElementById('entail-overlay').style.display = 'none';
+    showCheckoutResult();
+}
 
 function updateLogic(budget) {
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
@@ -1326,8 +1375,10 @@ function updateAIDecision(budget, cartTotal) {
         great: { en: '🎯 Great choice! Good value!', zh: '🎯 很棒的選擇！物超所值！', es: '🎯 ¡Gran elección! ¡Buen valor!' },
         optimal: { en: 'OPTIMAL - Max ELO +30!', zh: '最佳決策 - ELO +30！', es: '¡ÓPTIMO - ELO máx +30!' },
         addMore: { en: (n) => `💡 OK, but add ${n}+ pts for max ELO!`, zh: (n) => `💡 可以，但再加 ${n}+ 點可得滿分！`, es: (n) => `💡 OK, ¡pero agrega ${n}+ pts para máx ELO!` },
-        good: { en: 'GOOD - ELO +15', zh: '良好 - ELO +15', es: 'BUENO - ELO +15' }
+        good: { en: 'GOOD - ELO +15', zh: '良好 - ELO +15', es: 'BUENO - ELO +15' },
+        lowPoints: { en: 'These points can’t buy what this student wants, so checkout is +15.', zh: '這些點數買不到這位學生想要的東西，結帳是 +15。', es: 'Estos puntos no alcanzan para lo que quiere este estudiante, así que pagar da +15.' }
     };
+    const student = shopStudents[state.shopIndex];
     
     // 重置高亮
     [eloGood, eloOk, eloBad].forEach(el => {
@@ -1352,6 +1403,14 @@ function updateAIDecision(budget, cartTotal) {
         aiStatus.style.color = '#dc2626';
         eloBad.style.transform = 'scale(1.1)';
         eloBad.style.boxShadow = '0 0 15px rgba(239,68,68,0.5)';
+    } else if (student && student.isLowPoints) {
+        aiSuggestion.textContent = aiTexts.lowPoints[currentLang] || aiTexts.lowPoints.en;
+        aiSuggestion.className = 'text-yellow-700 font-bold';
+        aiStatus.innerHTML = `<span class="text-yellow-600">🔶 ${aiTexts.good[currentLang] || aiTexts.good.en}</span>`;
+        aiStatus.style.background = '#fef9c3';
+        aiStatus.style.color = '#ca8a04';
+        eloOk.style.transform = 'scale(1.1)';
+        eloOk.style.boxShadow = '0 0 15px rgba(202,138,4,0.5)';
     } else if (utilizationRate >= 0.5) {
         aiSuggestion.textContent = aiTexts.great[currentLang] || aiTexts.great.en;
         aiSuggestion.className = 'text-green-600 font-bold';
@@ -1373,7 +1432,7 @@ function updateAIDecision(budget, cartTotal) {
     }
 }
 
-function checkout() {
+function showCheckoutResult() {
     const s = shopStudents[state.shopIndex];
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
     const valid = L2PropLogic.check(total, s.points).entails;
@@ -1439,7 +1498,8 @@ function checkout() {
     
     // 簡單的邏輯顯示，不說教
     document.getElementById('result-logic').innerHTML = 
-        `Budget: ${s.points} | Cart: ${total} | ${total <= s.points ? '<span class="text-green-600">✓</span>' : '<span class="text-red-600">✗</span>'}`;
+        ({ en: `Points: ${s.points} | Cart: ${total}`, zh: `點數：${s.points}｜購物車：${total}`, es: `Puntos: ${s.points} | Carrito: ${total}` }[currentLang] || `Points: ${s.points} | Cart: ${total}`)
+        + ` | ${total <= s.points ? '<span class="text-green-600">✓</span>' : '<span class="text-red-600">✗</span>'}`;
     
     document.getElementById('result-elo').textContent = (elo >= 0 ? '+' : '') + elo + ' ELO';
     document.getElementById('result-elo').className = 'text-xl font-bold mb-5 ' + (elo >= 0 ? 'text-orange-500' : 'text-red-500');
