@@ -15,7 +15,7 @@
 ## Music acts
 
 1. Raw-rice narrative only: `rice_incident.mp3`. It starts from the explicit
-   **Start Story** tap, does not loop, and stops/reset at **25 Years Later**.
+   **Start Story** tap, does not loop, and stops/reset at **Years Later**.
 2. FOL Court / 「一念之間」: `funny-suspenseful-cartoon-style-music-336058.mp3`
 3. System misjudgment and bad ending: `bad-day-137530.mp3`
 4. Ataraxy Portico: `ataraxy-music.mp3`
