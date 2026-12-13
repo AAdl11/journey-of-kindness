@@ -1470,6 +1470,7 @@
     
 // 完成旅程，跳轉到許願樹
 function completeJourney() {
+    if (typeof stopBackgroundMusic === 'function') stopBackgroundMusic();
     window.location.href = '../level8/index.html';
 }
 </script>
