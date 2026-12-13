@@ -57,6 +57,9 @@ async function playthrough(browser, viewport, label) {
 
     /* ── Act 1: optimal line with prediction ── */
     await page.click('#btn-start');
+    await page.waitForSelector('#btn-guide-go', { state: 'visible', timeout: 5000 });
+    await noOverflow(page, label + ' guide');
+    await page.click('#btn-guide-go');
     await page.waitForSelector('#tile-1-2.tap-target', { timeout: 5000 });
     await noOverflow(page, label + ' act1 board');
     const act1Art = await page.evaluate(() => ({
