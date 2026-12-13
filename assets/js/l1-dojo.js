@@ -12,7 +12,8 @@ const TEXT={
  cost:['Requires {n} coins','需要 {n} 枚金幣','Requiere {n} monedas'],
  unlocked:['Unlocked','已解鎖','Desbloqueado'],locked:['Locked','尚未解鎖','Bloqueado'],passed:['Passed','已通過','Superado'],
  lockHint:['Pass the previous trial to unlock this mode.','通過上一層的考驗就能解鎖。','Supera la prueba anterior para desbloquear este modo.'],
- economy:['Each trial awards one coin, once. Coins unlock the next mode.','每個考驗首次通過給一枚金幣，用來解鎖下一層。','Cada prueba da una moneda solo la primera vez. Las monedas desbloquean el siguiente modo.'],
+ economy:['Each trial awards one coin, once. Coins unlock the next card.','每個考驗首次通過給一枚金幣，用來解鎖下一張卡。','Cada prueba da una moneda solo la primera vez. Las monedas desbloquean la siguiente tarjeta.'],
+ economyRoute:['Pass Race to reach the Ataraxy Portico and Level 2. Tune it is an optional bonus.','過了「競速」就能進靜心之門、前往第二關。「調參」是加分挑戰，可跳過。','Supera Carrera para llegar al Portal de la Serenidad y al nivel 2. Ajustar es un desafío extra opcional.'],
  tapCard:['Tap a card to start.','點卡片開始。','Toca una tarjeta para empezar.'],
  clear:['Clear my roadblocks','清空我的路障','Borrar mis obstáculos'], cleared:['Your roadblocks have been cleared.','已清空你的路障。','Se borraron tus obstáculos.'],
  demo:['Watch the demo again','再看一次示範','Volver a ver la demostración'],menu:['Dojo menu','道場選單','Menú del dojo'],
@@ -20,7 +21,10 @@ const TEXT={
  demoNext:['Go to your turn','進入你的回合','Ir a tu turno'],
  breakTask:['👉 Tap road cells to add roadblocks (up to 3). Make A*’s route {n} steps or longer to earn a coin. The route recalculates automatically after each roadblock.','👉 點道路放路障（最多 3 個），讓 A* 的路線變成 {n} 步以上，就拿到 1 枚金幣。每放一個，路線會自動重算。','👉 Toca calles para poner obstáculos (hasta 3). Haz que la ruta de A* tenga {n} pasos o más para ganar una moneda. La ruta se recalcula sola después de cada obstáculo.'],
  predictTask:['👉 Tap the cell A* will expand next. Get {n} of {total} right to earn a coin.','👉 點 A* 下一步會展開的格子。{total} 題答對 {n} 題，就拿到 1 枚金幣。','👉 Toca la casilla que A* expandirá. Acierta {n} de {total} para ganar una moneda.'],
- tuneTask:['👉 ⛰ hills cost 3 steps. Read the map, set w, press Run. Clear 2 maps in a row to earn a coin: the same lowest cost as w = 1, with at least 30% fewer cells explored.','👉 ⛰ 上坡一格算 3 步。看懂地圖，設好 w，按「跑 A*」。連續過 2 張圖拿 1 枚金幣：總成本和 w = 1 一樣低，探索格數少三成以上。','👉 ⛰ las colinas cuestan 3 pasos. Lee el mapa, elige w y pulsa Ejecutar. Supera 2 mapas seguidos para ganar una moneda: el mismo costo mínimo que con w = 1 y al menos un 30% menos de casillas exploradas.'],
+ tuneTask:['👉 You tune the weight w. After you press Run A*, watch two numbers: cost C must be as low as with w = 1, and cells explored E must be at least 30% fewer than with w = 1. Do it on 2 maps in a row to pass and earn a coin. ⛰ hills cost 3 steps.','👉 要調的是權重 w。按「跑 A*」後看兩個數字：總成本 C 要和 w = 1 一樣低，探索格數 E 要比 w = 1 少三成以上。連續兩張圖都做到就過關，拿 1 枚金幣。⛰ 上坡一格算 3 步。','👉 Ajustas el peso w. Después de pulsar Ejecutar A*, mira dos números: el costo C debe ser tan bajo como con w = 1, y las casillas exploradas E deben ser al menos un 30% menos que con w = 1. Lógralo en 2 mapas seguidos para superar la prueba y ganar una moneda. ⛰ las colinas cuestan 3 pasos.'],
+ tuneBonus:['Bonus challenge: Tune it (optional)','加分挑戰：調參（可跳過）','Desafío extra: Ajustar (opcional)'],
+ tuneSkip:['Stuck? This is a bonus challenge. Go on to Level 2 and come back later.','卡住了？這一層是加分挑戰，先去第二關，之後再回來。','¿Te atascaste? Este es un desafío extra. Sigue al nivel 2 y vuelve después.'],
+ toLevel2:['Go to Level 2','前往第二關','Ir al nivel 2'],
  demoPlaying:['🎬 The AI shows you first. Your turn starts in a moment.','🎬 AI 先示範一次，馬上換你。','🎬 La IA te muestra primero. Enseguida es tu turno.'],
  breakDemoPick:['🎬 The AI taps a road cell on the route. That drops a roadblock.','🎬 AI 點路線上的一格道路，放下一個路障。','🎬 La IA toca una calle de la ruta y pone un obstáculo.'],
  breakDemoResult:['🎬 A* went around it: {a} steps before, {b} steps now. Find spots that force a longer way around.','🎬 A* 繞過去了：原本 {a} 步，現在 {b} 步。找出逼它繞更遠的位置。','🎬 A* lo rodeó: antes {a} pasos, ahora {b}. Busca lugares que la obliguen a dar más vuelta.'],
@@ -113,7 +117,7 @@ function menu(){
     restoreStats();
     stopView();stopCinematic();searchViz.active=false;gameState.mode='dojo';stopMeditation();
     setView('menu');
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')}</p><p class="dojo-help dojo-tapcard">👆 ${tag('tapCard')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
+    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')} ${tag('economyRoute')}</p><p class="dojo-help dojo-tapcard">👆 ${tag('tapCard')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}${state.passed.race?`<div class="dojo-actions">${button('toLevel2','level2',true)}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
     sticky(false);
     $('dojo-shell').scrollIntoView({block:'start'});
 }
@@ -121,7 +125,7 @@ function hintBlock(id){return `<details class="dojo-hint"><summary>${tag('hint')
 function shell(m,vars={}){
     restoreStats();
     setView(m);gameState.mode='dojo';
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1><p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
+    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>${m==='tune'?`<div class="dojo-hint-box dojo-skip"><p>${tag('tuneSkip')}</p><div class="dojo-actions">${button('toLevel2','level2',true)}</div></div>`:''}<p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
     $('dojo-panelstats').appendChild(statsGroup);
     sticky(true);
     $('dojo-shell').scrollIntoView({block:'start'});
@@ -384,7 +388,8 @@ function resetActive(){if(mode==='race'){enter('race');return true;}if(mode==='m
 window.replayDojo=function(){stopMeditation();menu();};
 window.leavePorticoHome=function(){stopMeditation();window.location.href='../index.html';};
 window.L1Dojo={menu,enter,tuneBoard:()=>tuneBoard,prepareDemo,finishDemo,resetActive,isRaceStarting:()=>startingRace,
-    canEnterPortico:()=>mode==='race'&&gameState.savedGarcia&&gameState.reachedGoal&&gameState.steps<=gameState.raceOptimal,
+    // Tune is an optional bonus; once Race is passed the player may go to the portico from Tune or the menu.
+    canEnterPortico:()=>(mode==='race'&&gameState.savedGarcia&&gameState.reachedGoal&&gameState.steps<=gameState.raceOptimal)||((mode==='tune'||mode==='menu')&&!!state.passed.race),
     breathEpoch:()=>epoch,
     beforePortico(){stopView();sticky(false);mode='portico';document.body.dataset.dojoView='portico';$('dojo-race-compare').hidden=true;}
 };
@@ -408,7 +413,7 @@ showChallengeResult=function(){
     if(passed){
         const first=award('race',{player_steps:gameState.steps,astar_steps:gameState.raceOptimal});
         if(!state.bestRace||gameState.steps<state.bestRace.player){state.bestRace={player:gameState.steps,astar:gameState.raceOptimal};persist();}
-        area.insertAdjacentHTML('beforeend',`<div id="dojo-race-card"><small>L1 · ${esc(map.seed)}</small><strong>${tag(gameState.steps===gameState.raceOptimal?'raceTie':'raceBetter',{n:gameState.steps===gameState.raceOptimal?gameState.steps:gameState.raceOptimal-gameState.steps})}</strong><small>${tag('astarSteps',{n:gameState.raceOptimal})}</small></div><p class="dojo-note">${tag('saveCard')}</p><p class="dojo-help">${tag(first?'racePass':'againPass')}${first?' '+tag('coinEarned',{n:state.coins})+(C.unlocked(state,'tune')?' '+withMode(UNLOCKED,'tune'):''):''}</p><div class="dojo-race-actions">${button('portico','portico',true)}${C.unlocked(state,'tune')?`<button class="dojo-btn" data-dojo-mode="tune">${withMode(NEXT,'tune')}</button>`:''}${button('playAgain','race')}${button('menu','menu')}</div>`);updateCoins();
+        area.insertAdjacentHTML('beforeend',`<div id="dojo-race-card"><small>L1 · ${esc(map.seed)}</small><strong>${tag(gameState.steps===gameState.raceOptimal?'raceTie':'raceBetter',{n:gameState.steps===gameState.raceOptimal?gameState.steps:gameState.raceOptimal-gameState.steps})}</strong><small>${tag('astarSteps',{n:gameState.raceOptimal})}</small></div><p class="dojo-note">${tag('saveCard')}</p><p class="dojo-help">${tag(first?'racePass':'againPass')}${first?' '+tag('coinEarned',{n:state.coins})+(C.unlocked(state,'tune')?' '+withMode(UNLOCKED,'tune'):''):''}</p><div class="dojo-race-actions">${button('portico','portico',true)}${C.unlocked(state,'tune')?`<button class="dojo-btn" data-dojo-mode="tune">${tag('tuneBonus')}</button>`:''}${button('playAgain','race')}${button('menu','menu')}</div>`);updateCoins();
     }else area.insertAdjacentHTML('beforeend',`<div class="dojo-race-actions">${button('retry','race',true)}${button('menu','menu')}</div>`);
 };
 const originalWatch=watchAStar;
@@ -431,6 +436,7 @@ document.addEventListener('click',e=>{
     if(action==='board'){b.closest('details')?.removeAttribute('open');$('dojoboard')?.scrollIntoView({block:'center',behavior:'smooth'});}
     if(action==='race')enter('race');
     if(action==='portico')completeLevel();
+    if(action==='level2'&&(mode==='tune'||mode==='menu'))completeLevel();
     // Only skip ahead while the demo is still playing; after the handoff this would restart it.
     if(action==='demoNext'&&!$('dojo-demo-tools').hidden)aiStepForward();
 });
