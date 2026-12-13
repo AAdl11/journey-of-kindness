@@ -714,7 +714,7 @@ function beginMinTurn() {
 function keepAboveNav(el) {
   /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
      the predict chips or the action bar. Scroll just enough to lift them above it. */
-  if (!el) return;
+  if (!el || typeof requestAnimationFrame !== 'function') return;
   requestAnimationFrame(() => {
     const nav = document.getElementById('bottom-nav');
     if (!nav || nav.style.display === 'none') return;
