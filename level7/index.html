@@ -1440,7 +1440,8 @@
 // 完成旅程，跳轉到許願樹
 function completeJourney() {
     if (typeof stopBackgroundMusic === 'function') stopBackgroundMusic();
-    window.location.href = '../level8/index.html';
+    // 第七關結束先進靜心之門，門內的「第八關 →」按鈕再前往第八關
+    goToMindfulness();
 }
 </script>
 <script>
