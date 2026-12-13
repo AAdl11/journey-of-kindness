@@ -352,7 +352,8 @@
             #game-screen.active { display: block !important; min-height: auto !important; }
             .game-layout { display: block !important; width: 100%; }
             .main-game { width: 100%; }
-            .lang-toggle { top: 6px; left: 50%; transform: translateX(-50%); padding: 2px; }
+            /* 手機上語言鈕只停在頁面最上方（absolute），不跟著捲動，捲動時才不會蓋住統計格 */
+            .lang-toggle { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); padding: 2px; }
             .lang-btn { padding: 4px 10px; font-size: 11px; }
             .header-bar { padding: 8px; gap: 6px; flex-wrap: wrap; }
             .header-bar > div:nth-child(2) { order: 3; flex: 1 0 100%; }
