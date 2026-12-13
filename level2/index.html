@@ -331,6 +331,11 @@
         }
         
         .cart-items { display: flex; flex-wrap: wrap; gap: 8px; min-height: 45px; }
+        /* 手機：購物車和結帳鈕停在畫面底部，挑商品時不用往下捲找結帳 */
+        @media (max-width: 640px) {
+            .cart-area { position: sticky; bottom: 0; z-index: 30; padding: 10px 12px; background: rgba(220, 252, 231, 0.97); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18); }
+            .cart-items { max-height: 84px; overflow-y: auto; }
+        }
         
         .cart-item {
             background: white;
@@ -1539,7 +1544,12 @@ function nextStudent() {
     document.getElementById('result-overlay').style.display = 'none';
     state.shopIndex++;
     if (state.shopIndex >= shopStudents.length) openBucket();
-    else { loadShopStudent(state.shopIndex); renderProducts(); }
+    else {
+        loadShopStudent(state.shopIndex); renderProducts();
+        // 下一位同學：學生卡如果已經捲出畫面，回到最上面
+        const card = document.querySelector('.student-card');
+        if (card && card.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
