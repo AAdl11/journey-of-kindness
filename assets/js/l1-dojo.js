@@ -415,6 +415,8 @@ showChallengeResult=function(){
         if(!state.bestRace||gameState.steps<state.bestRace.player){state.bestRace={player:gameState.steps,astar:gameState.raceOptimal};persist();}
         area.insertAdjacentHTML('beforeend',`<div id="dojo-race-card"><small>L1 · ${esc(map.seed)}</small><strong>${tag(gameState.steps===gameState.raceOptimal?'raceTie':'raceBetter',{n:gameState.steps===gameState.raceOptimal?gameState.steps:gameState.raceOptimal-gameState.steps})}</strong><small>${tag('astarSteps',{n:gameState.raceOptimal})}</small></div><p class="dojo-note">${tag('saveCard')}</p><p class="dojo-help">${tag(first?'racePass':'againPass')}${first?' '+tag('coinEarned',{n:state.coins})+(C.unlocked(state,'tune')?' '+withMode(UNLOCKED,'tune'):''):''}</p><div class="dojo-race-actions">${button('portico','portico',true)}${C.unlocked(state,'tune')?`<button class="dojo-btn" data-dojo-mode="tune">${tag('tuneBonus')}</button>`:''}${button('playAgain','race')}${button('menu','menu')}</div>`);updateCoins();
     }else area.insertAdjacentHTML('beforeend',`<div class="dojo-race-actions">${button('retry','race',true)}${button('menu','menu')}</div>`);
+    // The base result scrolled the story area before these controls existed; bring them into view on phones.
+    area.querySelector('.dojo-race-actions')?.scrollIntoView({behavior:'smooth',block:'center'});
 };
 const originalWatch=watchAStar;
 watchAStar=function(){if(mode==='race'||mode==='demo'){originalWatch();if(mode==='race')clearRouteSoon();}};
