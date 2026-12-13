@@ -86,7 +86,7 @@ for (const lvl of ATTR_LEVELS) {
     ok(gaps.length === 0, 'level6: ' + gaps.length + ' visible text nodes bypass localization: ' + gaps.slice(0, 5).join(' | '));
     ok(/es:\s*\{\s*query:\s*'Consulta',\s*result:\s*'Resultado',\s*analysis:\s*'Análisis',\s*hypothesis:\s*'Hipótesis'\s*\}/.test(html),
        'level6: dynamic FOL engine labels lack complete Spanish');
-    for (const phrase of ['Aprovecha el tiempo y valora el espacio.',
+    for (const phrase of ['Con el tiempo, podemos forjar un gran carácter, alcanzar un gran éxito y cultivar una gran virtud.',
             'Apreciar a los demás es dignificarnos a nosotros mismos.',
             'Maestra Cheng Yen, Aforismos Jing Si']) {
         ok(html.includes(phrase), 'level6: missing Spanish reflective text: ' + phrase);
