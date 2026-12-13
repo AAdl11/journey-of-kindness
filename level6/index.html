@@ -366,7 +366,8 @@
             .card, .card-dark { padding: 20px; margin: 10px; }
             .fol-line { font-size: 0.85rem; padding: 10px 12px; }
             .btn-primary { padding: 14px 28px; font-size: 1rem; }
-            .controls { top: 8px; right: 8px; left: 8px; justify-content: flex-end; }
+            .controls { top: 8px; right: 8px; left: 8px; justify-content: flex-end; pointer-events: none; }
+            .controls > * { pointer-events: auto; }
             .lang-btn { padding: 8px 10px; }
             .welcome-overlay { align-items: center; justify-content: flex-end; padding-top: 42vh; }
         }
@@ -1152,6 +1153,9 @@ function goToScreen(id) {
     if (id === 'screen-ataraxy' && typeof jokAnalytics !== 'undefined') jokAnalytics.complete('ataraxy', { investigation_steps: investigationStep });
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    // On phones the page itself scrolls (see the max-width: 640px rules), so a new
+    // screen would otherwise open at the previous screen's scroll position.
+    window.scrollTo(0, 0);
     
     // 每一幕依故事情緒切換音樂；同一幕群組內不重新從頭播放。
     playMusic(musicForScreen(id));
