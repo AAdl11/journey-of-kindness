@@ -164,8 +164,23 @@ button { min-height: 44px; min-width: 44px; }
       <span>2️⃣ <b data-str="act2Name"></b> — <span data-str="act2Title"></span></span>
       <span>3️⃣ <b data-str="act3Name"></b> — <span data-str="act3Title"></span></span>
     </div>
-    <button class="btn-primary" id="btn-start" onclick="startMission()" data-str="startMission"></button>
+    <button class="btn-primary" id="btn-start" onclick="showGuide()" data-str="startMission"></button>
     <p data-str="musicNone" style="font-size:.75rem; color:#64748b; margin-top:12px;"></p>
+  </div>
+</div>
+
+<!-- ═══ GUIDE (round 2, item 35): 30-second plain-language guide before Act 1 ═══ -->
+<div id="screen-guide" class="screen bg-intro" style="justify-content:center; padding: 70px 12px 90px;">
+  <div class="card-dark fade-in-up">
+    <h2 data-str="guideTitle" style="font-size:1.25rem; color:#fbbf24; margin-bottom:10px; text-align:center;"></h2>
+    <p data-str="guideRole" style="margin-bottom:10px; line-height:1.6;"></p>
+    <ul style="padding-left:18px; margin-bottom:16px; line-height:1.6; display:flex; flex-direction:column; gap:6px;">
+      <li data-str="guideBoard"></li>
+      <li data-str="guideAct1"></li>
+      <li data-str="guideAct2"></li>
+      <li data-str="guideAct3"></li>
+    </ul>
+    <div style="text-align:center;"><button class="btn-primary" id="btn-guide-go" onclick="startMission()" data-str="guideGo"></button></div>
   </div>
 </div>
 
@@ -320,6 +335,10 @@ function setLang(next) {
   document.getElementById('board').setAttribute('aria-label', t('a11yBoard'));
   document.getElementById('tree-scroll').setAttribute('aria-label', t('a11yTree'));
   if (G) renderHud();
+  if (treeData) document.querySelectorAll('.branch-head').forEach(function (b, i) {
+    const c = treeData.root.children[i];
+    if (c) b.textContent = actionGlyph(c.action) + ' ' + actionLabel(c.action);
+  });
 }
 
 /* ── analytics (Step 11) — instrumentation for a planned usability
@@ -392,6 +411,7 @@ function goMenu() {
 }
 
 /* ── mission flow ──────────────────────────────────────────────────────── */
+function showGuide() { showScreen('screen-guide'); }
 function startMission() {
   started = true;
   track('level_start', {});
@@ -823,6 +843,14 @@ function actionGlyph(a) {
   if (a.type === 'MOVE') return { N: '↑', E: '→', S: '↓', W: '←' }[a.dir];
   return { SERVE: '🍚', WAIT: '⏸', ROAD_CLOSE: '🚧', SUPPLY_DELAY: '⏳', FOG: '🌫', PASS: '⏭' }[a.type];
 }
+/* plain-language label for a branch button (round 2, item 35) */
+function actionLabel(a) {
+  if (!a) return '';
+  if (a.type === 'MOVE') return t('move' + a.dir);
+  if (a.type === 'WAIT') return t('actWait');
+  if (a.type === 'SERVE') return t('actServe');
+  return a.type;
+}
 function treeZoom(f) {
   treeScale = Math.max(.4, Math.min(2.5, treeScale * f));
   document.getElementById('tree-svg-wrap').style.transform = 'scale(' + treeScale + ')';
@@ -925,7 +953,7 @@ function startAct2() {
   td.root.children.forEach(function (child, i) {
     const b = document.createElement('button');
     b.className = 'branch-head'; b.id = 'branch-' + i;
-    b.textContent = actionGlyph(child.action) + ' ' + (child.action.type === 'MOVE' ? child.action.dir : child.action.type);
+    b.textContent = actionGlyph(child.action) + ' ' + actionLabel(child.action);
     b.onclick = function () {
       prunePick = i;
       heads.querySelectorAll('.branch-head').forEach((x, j) => x.classList.toggle('picked', j === i));
