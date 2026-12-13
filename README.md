@@ -67,14 +67,11 @@ All levels are grounded in Russell & Norvig, *Artificial Intelligence: A Modern 
 
 ## Jing Si Aphorisms — Sources
 
-Every aphorism attributed to Master Cheng Yen in this game carries a verifiable source, and no translation in this project is our own.
+Every aphorism attributed to Master Cheng Yen in this game carries a source.
 
-- **Eleven** are quoted verbatim — Chinese text and official English translation — from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive.
-- **One** (homepage footer) is from *Tzu Chi Monthly* No. 646, 〈三十一日 最美的語言〉, recording a Dharma talk given to alumni of the Menahel International School.
-- **Two** are drawn from Tzu Chi's widely circulated collections; they were checked against eight chapters (52 aphorisms) of the volume above and are not included in that edition.
-- **Four** aphorisms originally present in this game were **removed or replaced** during verification because no source could be established, or because the circulating text differed from the official record.
-
-A verification script checks every attributed quotation in the codebase before release.
+- **Thirteen** are quoted verbatim, Chinese text and official English translation, from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive. Their Spanish versions are unofficial translations made for this project. In Spanish mode the game shows the official English first, with the Spanish underneath marked *traducción no oficial*.
+- **One** (Level 4) is not in that volume. It is a saying circulated within Tzu Chi; its English and Spanish are unofficial translations, and the game marks both as unofficial in every language mode.
+- Aphorisms that were in earlier versions of this game were **removed or replaced** during verification when no source could be established, or when the circulating text differed from the official record.
 
 ---
 
