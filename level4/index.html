@@ -529,9 +529,9 @@
                 <div class="scroll-box" id="kb-facts-display" style="color:#60a5fa;">Initializing...</div>
             </div>
             
-            <!-- Backward Chaining -->
+            <!-- Safe-cell check：走完一步後，檢查旁邊未走過的格子能不能確定安全。這不是 AIMA 7.5.4 的反向鏈結，所以不用那個名字 -->
             <div class="info-box">
-                <div class="info-title" style="color:#a855f7;">🔍 <span data-en="Backward Chaining" data-zh="反向推理" data-es="Encadenamiento hacia atrás">反向推理</span></div>
+                <div class="info-title" style="color:#a855f7;">🔍 <span data-en="Safe-cell check" data-zh="安全格檢查" data-es="Revisión de casillas seguras">安全格檢查</span></div>
                 <div class="scroll-box" id="bc-display" style="color:#c084fc;"><span data-en="Move to trigger inference" data-zh="移動以觸發推理" data-es="Muévete para activar la inferencia">移動以觸發推理</span></div>
                 <!-- Formula Box -->
                 <div class="formula-box mono">
@@ -556,7 +556,7 @@
                 <div class="info-title" style="color:#ec4899;">📐 Russell & Norvig Ch. 7</div>
                 <div style="font-size:11px;line-height:1.6;">
                     • Forward Chaining 前向推理<br>
-                    • Backward Chaining 反向推理<br>
+                    • Resolution 消解法<br>
                     • Propositional Logic 命題邏輯
                 </div>
             </div>
@@ -1460,10 +1460,10 @@ function movePlayer(dx, dy) {
         const efficiency = Math.round((1 / agent.steps) * 100 * 10) / 10;
         
         const statsMsg = currentLang === 'en' 
-            ? `🎉 Mission Complete!\n\n📊 Stats:\n• Steps: ${agent.steps}\n• Safe cells: ${safeCount}\n• BC proved: ${bcCount}\n• KB facts: ${kbCount}\n• ELO bonus: +${bonus}`
+            ? `🎉 Mission Complete!\n\n📊 Stats:\n• Steps: ${agent.steps}\n• Safe cells: ${safeCount}\n• Checked safe: ${bcCount}\n• KB facts: ${kbCount}\n• ELO bonus: +${bonus}`
             : (currentLang === 'es'
-            ? `🎉 ¡Misión cumplida!\n\n📊 Estadísticas:\n• Pasos: ${agent.steps}\n• Casillas seguras: ${safeCount}\n• Demostradas por BC: ${bcCount}\n• Hechos en la BC: ${kbCount}\n• Bono ELO: +${bonus}`
-            : `🎉 任務完成！\n\n📊 統計:\n• 步數: ${agent.steps}\n• 安全格: ${safeCount}\n• BC證明: ${bcCount}\n• 知識庫: ${kbCount}\n• ELO 加分: +${bonus}`);
+            ? `🎉 ¡Misión cumplida!\n\n📊 Estadísticas:\n• Pasos: ${agent.steps}\n• Casillas seguras: ${safeCount}\n• Seguras por revisión: ${bcCount}\n• Hechos en la BC: ${kbCount}\n• Bono ELO: +${bonus}`
+            : `🎉 任務完成！\n\n📊 統計:\n• 步數: ${agent.steps}\n• 安全格: ${safeCount}\n• 檢查出安全: ${bcCount}\n• 知識庫: ${kbCount}\n• ELO 加分: +${bonus}`);
         
         showStory(statsMsg);
         if (typeof confetti === 'function') confetti({ particleCount: 200, spread: 100 });
@@ -1841,9 +1841,9 @@ function hideStory() {
 // ═══════════════════════════════════════════════════════════════════════════
 function showCompletionMenu(stats) {
     const labels = {
-        en: `Steps: ${stats.steps} · Safe cells: ${stats.safe} · BC proved: ${stats.bc} · KB facts: ${stats.kb} · ELO: +${stats.bonus}`,
-        zh: `步數：${stats.steps} · 安全格：${stats.safe} · BC 證明：${stats.bc} · 知識庫：${stats.kb} · ELO：+${stats.bonus}`,
-        es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Pruebas BC: ${stats.bc} · Hechos BC: ${stats.kb} · ELO: +${stats.bonus}`
+        en: `Steps: ${stats.steps} · Safe cells: ${stats.safe} · Checked safe: ${stats.bc} · KB facts: ${stats.kb} · ELO: +${stats.bonus}`,
+        zh: `步數：${stats.steps} · 安全格：${stats.safe} · 檢查出安全：${stats.bc} · 知識庫：${stats.kb} · ELO：+${stats.bonus}`,
+        es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Seguras por revisión: ${stats.bc} · Hechos BC: ${stats.kb} · ELO: +${stats.bonus}`
     };
     document.getElementById('completion-stats').textContent = labels[currentLang] || labels.en;
     document.getElementById('completion-menu').style.display = 'flex';
