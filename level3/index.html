@@ -503,6 +503,7 @@
         </div>
         
         <div class="info-panel mx-auto mb-6" style="max-width: 500px; background: rgba(0,0,0,0.25);">
+            <p id="ending-stats" class="text-base font-bold text-yellow-200 mb-2 lang-text"></p>
             <p class="text-sm text-white/90 lang-text" data-en="🧠 MDP Insight: The algorithm modeled Maya's decisions, but her real journey was shaped by agency, relationships, and choices no probability can fully capture." data-zh="🧠 MDP 反思：演算法模擬了瑪雅的決策，但她真正的旅程是由主體性、關係和選擇塑造的——這些是機率無法完全捕捉的。" data-es="🧠 Reflexión MDP: El algoritmo modeló las decisiones de Maya, pero su verdadero viaje fue moldeado por la voluntad, las relaciones y las elecciones que ninguna probabilidad puede capturar completamente.">🧠 MDP Insight: The algorithm modeled Maya's decisions, but her real journey was shaped by agency, relationships, and choices no probability can fully capture.</p>
         </div>
         
@@ -999,6 +1000,13 @@ function updateValueDisplay() {
 function openMeditationGate() {
     if (typeof jokAnalytics !== 'undefined') jokAnalytics.complete('ataraxy', { week: gameStats.week, joy: gameStats.joy, impact: gameStats.impact });
     showScreen('meditation-screen');
+    // 第二輪 18：結局加一行週數和喜悅統計（只顯示數字，故事文字不動）
+    const weeksUsed = gameStats.week - 1, joyTotal = gameStats.joy;
+    const statsEl = document.getElementById('ending-stats');
+    statsEl.setAttribute('data-zh', `你用了 ${weeksUsed} 週、累積 ${joyTotal} 喜悅。`);
+    statsEl.setAttribute('data-en', `You took ${weeksUsed} weeks and gathered ${joyTotal} joy.`);
+    statsEl.setAttribute('data-es', `Usaste ${weeksUsed} semanas y acumulaste ${joyTotal} de alegría.`);
+    statsEl.textContent = statsEl.getAttribute('data-' + currentLang) || statsEl.getAttribute('data-en');
     switchToMeditationMusic();
     
     const counter = document.getElementById('breath-counter');
