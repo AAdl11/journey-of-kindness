@@ -671,6 +671,7 @@ function beginMaxTurn() {
   bar.appendChild(w);
   narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t('yourTurn')));
   awaitingPlayer = true;
+  keepAboveNav(bar);
   if (phase === 'act3') rehearse();          /* the act's core teaching loop */
 }
 function onTileTap(r, c) {
@@ -710,6 +711,17 @@ function beginMinTurn() {
   if (phase === 'act1' && nonPass.length > 0) return askPrediction(legal);
   engineReply();
 }
+function keepAboveNav(el) {
+  /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
+     the predict chips or the action bar. Scroll just enough to lift them above it. */
+  if (!el) return;
+  requestAnimationFrame(() => {
+    const nav = document.getElementById('bottom-nav');
+    if (!nav || nav.style.display === 'none') return;
+    const over = el.getBoundingClientRect().bottom - (nav.getBoundingClientRect().top - 8);
+    if (over > 0) window.scrollBy({ top: over, behavior: REDUCED ? 'auto' : 'smooth' });
+  });
+}
 function askPrediction(legal) {
   narrate(t('predictPrompt'));
   pendingPredict = { options: legal };
@@ -738,6 +750,7 @@ function askPrediction(legal) {
   passChip.textContent = '⏭ ' + t('predictPass');
   passChip.onclick = () => resolvePrediction({ type: 'PASS' });
   chips.appendChild(passChip);
+  keepAboveNav(chips);
 }
 function resolvePrediction(predicted) {
   clearPrediction();
@@ -1037,6 +1050,7 @@ function rehearse() {
       f.textContent = t('followBest');
       f.onclick = function () { playerAction(best.action); };
       bar.insertBefore(f, bar.firstChild);
+      keepAboveNav(bar);
     }
   }, REDUCED ? 10 : 350);
 }
