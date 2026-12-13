@@ -1245,7 +1245,7 @@ function renderLevelCell(cell, {x, y}, frame) {
         cellClass += ' garcia';
         content = '👵';
         if (gameState.garciaDimmed) cellClass += ' garcia-dim';
-        if (gameState.garciaHint) { cellClass += ' garcia-hint'; content = '⚠️'; }
+        if (gameState.garciaHint) { cellClass += ' garcia-hint'; } // 同一個阿嬤頭像，紅光提醒；跟說明欄一致
     }
     else if (isObs) { cellClass += ' obstacle'; content = '🏢'; }
     else if (isOnAiPath) { cellClass += ' ai-path'; }
@@ -1253,7 +1253,7 @@ function renderLevelCell(cell, {x, y}, frame) {
     else if (isAdj) { cellClass += ' adjacent'; }
     
     const f = getF(x, y);
-    cell.innerHTML = '<span>' + content + '</span>' + (!isPlayer&&!isGoal&&!isGarcia&&!isObs&&f !== null ? '<span class="f-score mono">' + f + '</span>' : '');
+    cell.innerHTML = '<span>' + content + '</span>' + (!isPlayer&&!isGoal&&!isGarcia&&!isObs&&!gameState.reachedGoal&&f !== null ? '<span class="f-score mono">' + f + '</span>' : '');
     cell.className = cellClass;
 }
 
