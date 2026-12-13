@@ -101,13 +101,18 @@
         .grid-cell.bc-proved { background: rgba(168, 85, 247, 0.5); border-color: rgba(168, 85, 247, 0.8); }
         .grid-cell.danger-cell { background: rgba(239, 68, 68, 0.7); border-color: #ef4444; }
         .grid-cell.barrier-cell { background: rgba(251, 146, 60, 0.7); border-color: #f97316; }
-        .grid-cell.family-found { background: rgba(236, 72, 153, 0.6); border-color: #ec4899; }
+        .grid-cell.mist-cleared { background: rgba(148, 163, 184, 0.45); border-color: #cbd5e1; }
+        .mist-fx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; pointer-events: none; z-index: 3; animation: mistClear 1.4s ease-out forwards; }
+        @keyframes mistClear { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.9); filter: blur(6px); } }
+        @media (prefers-reduced-motion: reduce) { .mist-fx { animation: mistFade 0.8s linear forwards; } @keyframes mistFade { from { opacity: 1; } to { opacity: 0; } } }
         .home-target { box-shadow: 0 0 14px 3px rgba(251,191,36,0.8) inset, 0 0 10px rgba(251,191,36,0.6); animation: homePulse 1.2s ease-in-out infinite; }
         body.tier-master #kb-display { display:none; }
         body.tier-master #bc-display { display:none; }
         @keyframes homePulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
         
         .cell-content { font-size: 1.6rem; z-index: 2; }
+        /* 第二輪 20：危險與謠言源的圖示下方加文字 */
+        .cell-label { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 10px; line-height: 1.1; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9); z-index: 3; pointer-events: none; }
         .cell-percepts { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 0.85rem; display: flex; gap: 1px; }
         
         /* Side Panel */
@@ -409,7 +414,7 @@
                     ← <span data-en="Menu" data-zh="選單" data-es="Menú">選單</span>
                 </button>
                 <div style="text-align:center;">
-                    <div style="font-size:18px;font-weight:bold;">🏕️ Level 4: KB-Agent</div>
+                    <div style="font-size:18px;font-weight:bold;">🏕️ <span data-en="Level 4: KB-Agent" data-zh="第四關：知識庫代理人" data-es="Nivel 4: Agente con base de conocimientos (KB)">第四關：知識庫代理人</span></div>
                     <div style="font-size:12px;color:#fbbf24;margin-top:2px;" data-en="Navigate safely to find displaced families in RV Park" data-zh="安全地探索 RV Park，尋找需要幫助的家庭" data-es="Navega con cuidado para encontrar familias desplazadas en el RV Park">安全地探索 RV Park，尋找需要幫助的家庭</div>
                 </div>
     <div id="mission-bar" style="display:flex;gap:10px;justify-content:center;align-items:center;padding:6px 12px;font-size:0.85rem;">
@@ -499,8 +504,8 @@
                     <div>🗣️ <span data-en="Murmur · barrier" data-zh="雜音・隔閡" data-es="Murmullo · barrera">雜音・隔閡</span></div>
                     <div>👣 <span data-en="Visited" data-zh="已訪" data-es="Visitado">已訪</span></div>
                     <div>✅ <span data-en="Inferred" data-zh="推理" data-es="Inferido">推理</span></div>
-                    <div>👻 <span data-en="Rumor" data-zh="謠言" data-es="Rumor">謠言</span></div>
-                    <div>🎯 <span data-en="Dispelled" data-zh="澄清" data-es="Disipado">澄清</span></div>
+                    <div>👻 <span data-en="Rumor source" data-zh="謠言源" data-es="Fuente del rumor">謠言源</span></div>
+                    <div>🌫️ <span data-en="Dispelled" data-zh="澄清" data-es="Disipado">澄清</span></div>
                 </div>
             </div>
             
@@ -509,12 +514,12 @@
                 <div class="info-title" style="color:#3b82f6;">👆 <span data-en="Tap to Act" data-zh="直接點格行動" data-es="Toca para actuar">直接點格行動</span></div>
                 <div style="font-size:11px;line-height:1.7;opacity:0.9;">
                     <div data-en="• Normal: tap an adjacent cell to move" data-zh="• 一般：點相鄰格移動" data-es="• Normal: toca una casilla adyacente para moverte">• 一般：點相鄰格移動</div>
-                    <div data-en="• Clarity Treasure: select it, then tap one adjacent cell" data-zh="• 澄清寶物：先選工具，再點一個相鄰格" data-es="• Tesoro de claridad: selecciónalo y toca una casilla adyacente">• 澄清寶物：先選工具，再點一個相鄰格</div>
-                    <div data-en="• Resolution: select it, then tap any cell to ask the KB" data-zh="• 消解法：先選模式，再點任一格詢問知識庫" data-es="• Resolución: selecciónala y toca cualquier casilla para consultar la BC">• 消解法：先選模式，再點任一格詢問知識庫</div>
+                    <div data-en="• Clarity Treasure (an action): select it, then tap one adjacent cell. It uses one Clarity." data-zh="• 澄清寶物（行動）：先選工具，再點一個相鄰格。會用掉一次澄清力。" data-es="• Tesoro de claridad (una acción): selecciónalo y toca una casilla adyacente. Esta acción consume una carga de claridad.">• 澄清寶物（行動）：先選工具，再點一個相鄰格。會用掉一次澄清力。</div>
+                    <div data-en="• Resolution (a question): select it, then tap any cell to ask the KB. You don't move and the map doesn't change." data-zh="• 消解法（詢問）：先選模式，再點任一格問知識庫。不會移動，也不會改變地圖。" data-es="• Resolución (una pregunta): selecciónala y toca cualquier casilla para consultar la KB. No te mueves y el mapa no cambia.">• 消解法（詢問）：先選模式，再點任一格問知識庫。不會移動，也不會改變地圖。</div>
                     <div style="opacity:0.65;margin-top:4px;" data-en="Desktop also supports WASD / arrow keys." data-zh="電腦亦保留 WASD／鍵盤方向鍵。" data-es="En computadora también funcionan WASD y las flechas.">電腦亦保留 WASD／鍵盤方向鍵。</div>
                 </div>
                 <div class="jingsi-note" style="margin-top:10px;padding:8px 10px;border-left:3px solid #fbbf24;background:rgba(251,191,36,0.08);border-radius:4px;font-size:10.5px;line-height:1.65;">
-                    <div style="color:#fbbf24;" data-en="「Be clear and complete when you talk and listen. Do not pick one sentence here, and another one there, or you may intensely hurt someone by accident.」" data-zh="「聽話、說話要完整，不要只撿前一句、後一句，合起來剛剛好尖尖地刺進人心。」" data-es="「Sé claro y completo al hablar y al escuchar. No tomes una frase de aquí y otra de allá, o podrías herir profundamente a alguien sin querer.」">「聽話、說話要完整，不要只撿前一句、後一句，合起來剛剛好尖尖地刺進人心。」</div>
+                    <div style="color:#fbbf24;white-space:pre-line;" data-en="「Be clear and complete when you talk and listen. Do not pick one sentence here, and another one there, or you may intensely hurt someone by accident.」 (unofficial translation)" data-zh="「聽話、說話要完整，不要只撿前一句、後一句，合起來剛剛好尖尖地刺進人心。」" data-es="「Be clear and complete when you talk and listen. Do not pick one sentence here, and another one there, or you may intensely hurt someone by accident.」 (unofficial translation)&#10;「Al hablar y al escuchar, hazlo con claridad y de forma completa. No tomes una frase de aquí y otra de allá, o podrías herir profundamente a alguien sin querer.」 (traducción no oficial)">「聽話、說話要完整，不要只撿前一句、後一句，合起來剛剛好尖尖地刺進人心。」</div>
                     <div style="color:rgba(255,255,255,0.55);margin-top:3px;font-size:9.5px;">— <span data-en="Master Cheng Yen" data-zh="證嚴上人" data-es="Maestra Cheng Yen">證嚴上人</span></div>
                 </div>
             </div>
@@ -522,7 +527,7 @@
             <!-- Percepts -->
             <div class="info-box">
                 <div class="info-title" style="color:#f59e0b;">👃 <span data-en="Percepts" data-zh="感知" data-es="Percepciones">感知</span></div>
-                <div class="scroll-box" id="percepts-display" style="color:#fbbf24;font-size:13px;">[None, None, None, None]</div>
+                <div class="scroll-box" id="percepts-display" style="color:#fbbf24;font-size:13px;line-height:1.6;"></div>
             </div>
             
             <!-- Knowledge Base -->
@@ -548,18 +553,18 @@
                 <div style="font-size:12px;line-height:1.8;">
                     <div><span data-en="Position" data-zh="位置" data-es="Posición">位置</span>: <span id="pos-display" style="color:#60a5fa;">(1,1)</span></div>
                     <div><span data-en="Found" data-zh="找到" data-es="Encontrado">找到</span>: <span id="found-display">❌</span></div>
-                    <div><span data-en="Clarity" data-zh="澄清力" data-es="Claridad">澄清力</span>: <span id="arrows-display" style="color:#fbbf24;">1</span></div>
-                    <div><span data-en="Status" data-zh="狀態" data-es="Estado">狀態</span>: <span id="status-display" style="color:#4ade80;">🟢 Active</span></div>
+                    <div><span data-en="Clarity" data-zh="澄清力" data-es="Claridad">澄清力</span>: <span id="clarity-display" style="color:#fbbf24;">1</span></div>
+                    <div><span data-en="Status" data-zh="狀態" data-es="Estado">狀態</span>: <span id="status-display" style="color:#4ade80;">🟢 進行中</span></div>
                 </div>
             </div>
             
             <!-- Algorithm Reference -->
             <div class="info-box" style="background:rgba(236, 72, 153, 0.1);border-color:rgba(236, 72, 153, 0.3);">
-                <div class="info-title" style="color:#ec4899;">📐 Russell & Norvig Ch. 7</div>
+                <div class="info-title" style="color:#ec4899;">📐 <span data-en="Russell & Norvig Ch. 7" data-zh="Russell & Norvig 第 7 章" data-es="Russell & Norvig, cap. 7">Russell & Norvig 第 7 章</span></div>
                 <div style="font-size:11px;line-height:1.6;">
-                    • Forward Chaining 前向推理<br>
-                    • Resolution 消解法<br>
-                    • Propositional Logic 命題邏輯
+                    • <span data-en="Forward chaining" data-zh="前向鏈結" data-es="Encadenamiento hacia adelante">前向鏈結</span><br>
+                    • <span data-en="Resolution" data-zh="消解法" data-es="Resolución">消解法</span><br>
+                    • <span data-en="Propositional logic" data-zh="命題邏輯" data-es="Lógica proposicional">命題邏輯</span>
                 </div>
             </div>
         </div>
@@ -609,8 +614,8 @@
     
     <div class="relative z-10 flex flex-col items-center" style="margin-bottom: 18%;">
         <div class="jingsi-card fade-in breathing-card">
-            <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「There is no one on earth I cannot love, trust, and forgive」" data-zh="「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」" data-es="「No hay nadie en la tierra a quien no pueda amar, en quien no pueda confiar y a quien no pueda perdonar」">「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」</p>
-            <p class="text-sm text-white/90 italic">There is no one on earth I cannot love, trust, and forgive.</p>
+            <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「There is no one on earth I cannot love, trust, and forgive」" data-zh="「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」" data-es="「There is no one on earth I cannot love, trust, and forgive」">「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」</p>
+            <p class="text-sm text-white/90 italic" data-en="There is no one on earth I cannot love, trust, and forgive." data-zh="There is no one on earth I cannot love, trust, and forgive." data-es="No hay nadie en la tierra a quien no pueda amar, en quien no pueda confiar y a quien no pueda perdonar. (traducción no oficial)">There is no one on earth I cannot love, trust, and forgive.</p>
             <p class="text-xs text-purple-200 mt-2" data-en="— Master Cheng Yen" data-zh="— 證嚴上人" data-es="— Maestra Cheng Yen">— 證嚴上人</p>
         </div>
     </div>
@@ -650,7 +655,7 @@ let world = {
     hasFamily: false,
     escaped: false,
     trail: null,
-    arrows: 1
+    clarity: 1
 };
 
 let agent = {
@@ -722,37 +727,46 @@ function playDangerSound() {
     } catch(e) { console.log('Audio error:', e); }
 }
 
-function playArrowSound() {
+function playMistSound() {
+    // 輕柔的「咻」：一小段白噪音經低通濾波，音量很小
     try {
         const ctx = initAudio();
-        const osc = ctx.createOscillator();
+        const len = Math.floor(ctx.sampleRate * 0.6);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1800, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.6);
         const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(800, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start(ctx.currentTime);
+        src.stop(ctx.currentTime + 0.6);
     } catch(e) { console.log('Audio error:', e); }
 }
 
-function playWumpusDeathSound() {
+function playMistClearSound() {
+    // 霧散開時一聲輕鈴：兩個正弦泛音慢慢淡出
     try {
         const ctx = initAudio();
-        [400, 300, 200, 100].forEach((freq, i) => {
+        [[880, 0.10], [1320, 0.05]].forEach(([freq, vol]) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
-            gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.15);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.15);
-            osc.start(ctx.currentTime + i * 0.15);
-            osc.stop(ctx.currentTime + i * 0.15 + 0.15);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.0001, ctx.currentTime + 0.25);
+            gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.6);
+            osc.start(ctx.currentTime + 0.25);
+            osc.stop(ctx.currentTime + 1.6);
         });
     } catch(e) { console.log('Audio error:', e); }
 }
@@ -769,6 +783,9 @@ function setLang(lang) {
         el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
     });
     updateInteractionUI();
+    renderPercepts();
+    // 切換語言時，格子標籤和狀態也跟著換
+    try { if (typeof world !== 'undefined' && world && world.agentPos) updateDisplays(); } catch (e) {}
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -896,6 +913,7 @@ function getPercepts(x, y) {
 // ═══════════════════════════════════════════════════════════════════════════
 let resolutionMode = false;
 let clarityMode = false;
+let mistFx = null; // { x, y, t }：澄清寶物用在哪一格，畫面在那格播霧氣散開
 const RES_MAX_STEPS = 4000;
 
 const resNeg    = L => L.startsWith('-') ? L.slice(1) : '-' + L;
@@ -995,7 +1013,7 @@ function resBuildKB() {
         if (p.murmur) push(resClause(...ns.map(n => 'L' + n.x + ',' + n.y)));
         else          ns.forEach(n => push(resClause('-L' + n.x + ',' + n.y)));
     }
-    // 澄清寶物命中謠言源之後，全圖都沒有謠言源了（和 shootArrow 加入的 NotRumor 一致）
+    // 澄清寶物命中謠言源之後，全圖都沒有謠言源了（和 useClarity 加入的 NotRumor 一致）
     if ([...agent.kb].some(f => f.startsWith('RumorCleared('))) {
         for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) push(resClause('-W' + cx + ',' + cy));
     }
@@ -1013,39 +1031,39 @@ function resProveSafe(kb, x, y) {
 
 // ── 三語文案 ────────────────────────────────────────────────────────────────
 const RT = {
-  en: { title:'Resolution · AIMA §7.5', on:'Resolution: ON — click any cell to ask',
+  en: { title:'Resolution · AIMA §7.5', on:'Resolution is on: tap any cell to ask. This is only a question: you don\'t move and the map doesn\'t change.',
         off:'Resolution mode off', q:'Is this cell safe?', kb:'KB clauses',
         horn:'Horn forward chaining', res:'Resolution (refutation)',
-        yes:'PROVED', no:'CANNOT PROVE', skip:'non-Horn clauses skipped',
-        steps:'resolution steps', cap:'step cap reached — complete but exponential',
+        yes:'PROVED', no:'CANNOT PROVE', skip:n => `Forward chaining skipped ${n} non-Horn ${n === 1 ? 'clause' : 'clauses'}, so it is not complete here: some conclusions that do follow, it cannot reach.`,
+        steps:'resolution steps', cap:'Stopped at the step limit. This does not mean it cannot be proved, only that the search did not finish.',
         lesson:'Forward chaining is complete only for Horn clauses. A breeze gives P∨P∨…, which has two positive literals — not Horn. That is why it fails here and resolution does not.',
         same:'Both methods prove it. This cell is inside Horn range — no disjunction needed.',
         need:'Walk around first. The KB is built only from cells you have actually visited.',
-        close:'Close', trace:'Proof trace',
+        close:'Close', trace:'Proof trace', tryTrace:'Attempt: no empty clause was derived',
         rule:'Safe ⇔ ¬P ∧ ¬W ∧ ¬L (P = danger, W = rumor source, L = language barrier; L, not B, because the textbook uses B for Breeze). Each part needs its own proof.',
         hP:'¬P no danger', hW:'¬W no rumor source', hL:'¬L no language barrier',
         safe:'All three proved: this cell is SAFE.', unsafe:'Not all three proved, so we cannot say this cell is safe.' },
-  zh: { title:'Resolution 消解法 · AIMA §7.5', on:'Resolution 已開啟 — 點任一格提問',
-        off:'Resolution 模式關閉', q:'這一格安全嗎？', kb:'知識庫子句數',
-        horn:'Horn 前向鏈結', res:'Resolution 反證法',
-        yes:'證明成立', no:'無法證明', skip:'個非 Horn 子句被略過',
-        steps:'消解步數', cap:'觸及步數上限 — 完備但指數',
+  zh: { title:'消解法 · AIMA §7.5', on:'消解法已開啟：點任一格提問。這只是詢問，你不會移動，地圖也不會改變。',
+        off:'消解法已關閉', q:'這一格安全嗎？', kb:'知識庫子句數',
+        horn:'Horn 前向鏈結', res:'消解法（反證）',
+        yes:'證明成立', no:'無法證明', skip:n => `前向鏈結略過了 ${n} 個非 Horn 子句，所以它在這裡不完備：有些推得出來的結論，它推不到。`,
+        steps:'消解步數', cap:'到了步數上限就先停下來。這不代表證不出來，只是還沒算完。',
         lesson:'前向鏈結只對 Horn 子句完備。一個 breeze 產生 P∨P∨…，有兩個以上正文字，不是 Horn 子句。這就是它在這裡失效、而 Resolution 不會的原因。',
         same:'兩個方法都證得出來。這一格落在 Horn 範圍內，不需要 disjunction。',
         need:'先走幾步。知識庫只用你真正走過的格子建立，不偷看世界真相。',
-        close:'關閉', trace:'證明過程',
+        close:'關閉', trace:'證明過程', tryTrace:'嘗試過程，沒有推出空子句',
         rule:'安全 ⇔ ¬P ∧ ¬W ∧ ¬L（P 危險、W 謠言源、L 語言障礙；課本的 B 是微風，所以這裡用 L）。三個都要各自證明。',
         hP:'¬P 沒有危險', hW:'¬W 沒有謠言源', hL:'¬L 沒有語言障礙',
         safe:'三個都證明了：這一格安全。', unsafe:'三個沒有都證明，所以不能說這一格安全。' },
-  es: { title:'Resolución · AIMA §7.5', on:'Resolución activada — pulsa una casilla',
-        off:'Modo resolución desactivado', q:'¿Es segura esta casilla?', kb:'cláusulas en la BC',
+  es: { title:'Resolución · AIMA §7.5', on:'Resolución activada: toca una casilla para preguntar. Es solo una pregunta: no te mueves y el mapa no cambia.',
+        off:'Modo resolución desactivado', q:'¿Es segura esta casilla?', kb:'cláusulas en la KB',
         horn:'Encadenamiento hacia adelante (Horn)', res:'Resolución (refutación)',
-        yes:'DEMOSTRADO', no:'NO SE PUEDE DEMOSTRAR', skip:'cláusulas no-Horn omitidas',
-        steps:'pasos de resolución', cap:'límite de pasos alcanzado — completo pero exponencial',
+        yes:'DEMOSTRADO', no:'NO SE PUEDE DEMOSTRAR', skip:n => `El encadenamiento hacia adelante omitió ${n} ${n === 1 ? 'cláusula' : 'cláusulas'} no Horn, así que aquí no es completo: hay conclusiones que sí se siguen y no las alcanza.`,
+        steps:'pasos de resolución', cap:'Se detuvo en el límite de pasos. Esto no significa que no se pueda demostrar, solo que la búsqueda no terminó.',
         lesson:'El encadenamiento hacia adelante solo es completo para cláusulas de Horn. Una brisa produce P∨P∨…, con dos literales positivos — no es Horn. Por eso falla aquí y la resolución no.',
         same:'Ambos métodos lo demuestran. Esta casilla está dentro del alcance de Horn.',
         need:'Camina primero. La base de conocimiento se construye solo con las casillas que has visitado.',
-        close:'Cerrar', trace:'Traza de la demostración',
+        close:'Cerrar', trace:'Traza de la demostración', tryTrace:'Intento: no se derivó la cláusula vacía',
         rule:'Segura ⇔ ¬P ∧ ¬W ∧ ¬L (P = peligro, W = fuente de rumores, L = barrera de idioma; L y no B, porque el libro usa B para la brisa). Cada parte necesita su propia demostración.',
         hP:'¬P sin peligro', hW:'¬W sin fuente de rumores', hL:'¬L sin barrera de idioma',
         safe:'Las tres demostradas: esta casilla es SEGURA.', unsafe:'No se demostraron las tres, así que no podemos decir que esta casilla sea segura.' }
@@ -1059,14 +1077,14 @@ const INTERACTION_TEXT = {
     es: 'Toca una casilla adyacente resaltada para moverte.'
   },
   clarity: {
-    en: 'Clarity Treasure selected — tap one adjacent cell to test the rumor.',
-    zh: '已選澄清寶物——點一個相鄰格，驗證那裡是否為謠言源。',
-    es: 'Tesoro de claridad seleccionado: toca una casilla adyacente para comprobar el rumor.'
+    en: 'Clarity Treasure selected: tap one adjacent cell to test whether it is the rumor source. This is an action and uses one Clarity.',
+    zh: '已選澄清寶物：點一個相鄰格，驗證那裡是不是謠言源。這是行動，會用掉一次澄清力。',
+    es: 'Tesoro de claridad seleccionado: toca una casilla adyacente para comprobar si es la fuente del rumor. Es una acción y gasta una carga de claridad.'
   },
   resolution: {
-    en: 'Resolution selected — tap any cell to ask whether the KB can prove it safe.',
-    zh: '已開啟消解法——點任一格，詢問知識庫能否證明安全。',
-    es: 'Resolución seleccionada: toca cualquier casilla para preguntar si la BC demuestra que es segura.'
+    en: 'Resolution selected: tap any cell to ask whether the KB can prove it safe. This is only a question. You don\'t move and the map doesn\'t change.',
+    zh: '已開啟消解法：點任一格，詢問知識庫能不能證明那格安全。這只是詢問，你不會移動，地圖也不會改變。',
+    es: 'Resolución seleccionada: toca cualquier casilla para preguntar si la KB puede demostrar que es segura. Es solo una pregunta: no te mueves y el mapa no cambia.'
   }
 };
 
@@ -1078,7 +1096,7 @@ function updateInteractionUI() {
     if (clarityBtn) {
         clarityBtn.classList.toggle('mode-active', clarityMode);
         clarityBtn.setAttribute('aria-pressed', String(clarityMode));
-        clarityBtn.disabled = !world.alive || world.escaped || world.arrows <= 0;
+        clarityBtn.disabled = !world.alive || world.escaped || world.clarity <= 0;
     }
     if (resolutionBtn) {
         resolutionBtn.classList.toggle('mode-active', resolutionMode);
@@ -1095,7 +1113,7 @@ function resetInteractionModes() {
 
 function toggleClarityTool() {
     if (!world.alive || world.escaped) return;
-    if (world.arrows <= 0) {
+    if (world.clarity <= 0) {
         showStory('💭 ' + (currentLang === 'en' ? 'No Clarity Treasure remains.' : (currentLang === 'es' ? 'No queda ningún Tesoro de claridad.' : '澄清寶物已經用完了。')));
         return;
     }
@@ -1116,7 +1134,7 @@ function toggleResolution() {
 function cellAction(x, y) {
     if (!world.alive || world.escaped) return;
     if (clarityMode) {
-        if (shootArrow(x, y)) clarityMode = false;
+        if (useClarity(x, y)) clarityMode = false;
         updateInteractionUI();
         renderGrid();
         return;
@@ -1177,10 +1195,10 @@ function cellQuery(x, y) {
     + rows
     + '<div style="margin:8px 0 12px">' + badge(q.safe, q.safe ? T.safe : T.unsafe)
     + '<span style="opacity:.6;font-size:12px"> — ' + steps + ' ' + T.steps + '</span>'
-    + (skipped ? '<span style="opacity:.6;font-size:12px"> — ' + skipped + ' ' + T.skip + '</span>' : '')
+    + (skipped ? '<div style="opacity:.8;font-size:12px;margin-top:4px">' + T.skip(skipped) + '</div>' : '')
     + (exhausted ? '<div style="color:#fbbf24;font-size:12px">⚠️ ' + T.cap + '</div>' : '') + '</div>'
     + (lesson ? '<div style="background:rgba(139,92,246,.18);border-left:3px solid #8b5cf6;padding:10px;border-radius:6px;font-size:13px;line-height:1.6;margin-bottom:12px">' + lesson + '</div>' : '')
-    + '<div style="font-size:11px;opacity:.55;margin-bottom:4px">' + T.trace + '（' + label[shown.h] + '）</div>'
+    + '<div style="font-size:11px;opacity:.7;margin-bottom:4px">' + (shown.res.proved ? T.trace : T.tryTrace) + ({ zh: '（' + label[shown.h] + '）', en: ' (' + label[shown.h] + ')', es: ' (' + label[shown.h] + ')' }[currentLang] || ' (' + label[shown.h] + ')') + '</div>'
     + '<div style="font-family:monospace;font-size:11px;line-height:1.7;opacity:.8;max-height:170px;overflow:auto">' + tr + '</div>';
 
     document.getElementById('res-close').textContent = T.close;
@@ -1237,10 +1255,34 @@ function updateKB(x, y) {
     }
 
     // Update percepts display
-    const perceptStr = `[${percepts.stench ? 'Stench' : 'None'}, ${percepts.murmur ? 'Murmur' : 'None'}, ${percepts.breeze ? 'Breeze' : 'None'}, ${percepts.glitter ? 'Glitter' : 'None'}]`;
-    document.getElementById('percepts-display').textContent = perceptStr;
+    lastPercepts = { x, y, p: percepts };
+    renderPercepts();
     
     return percepts;
+}
+
+// 第二輪 22：感知面板改成看得懂的句子
+var lastPercepts = null;
+const PERCEPT_TEXT = {
+  zh: { at: (x, y) => `在 (${x},${y}) 感覺到：`, stench: '😰 緊張：旁邊可能有謠言源', breeze: '💨 不安：旁邊可能有危險',
+        murmur: '🗣️ 雜音：旁邊可能有語言隔閡', glitter: '✨ 家庭就在這一格',
+        none: '什麼都沒感覺到：這一格旁邊沒有危險、謠言源，也沒有語言隔閡。' },
+  en: { at: (x, y) => `At (${x},${y}) you sense:`, stench: '😰 Stench: a rumor source may be next to you', breeze: '💨 Breeze: there may be danger next to you',
+        murmur: '🗣️ Murmur: a language barrier may be next to you', glitter: '✨ The family is in this cell',
+        none: 'Nothing: no danger, rumor source or language barrier is next to this cell.' },
+  es: { at: (x, y) => `En (${x},${y}) percibes:`, stench: '😰 Hedor: puede haber una fuente de rumores al lado', breeze: '💨 Brisa: puede haber peligro al lado',
+        murmur: '🗣️ Murmullo: puede haber una barrera de idioma al lado', glitter: '✨ La familia está en esta casilla',
+        none: 'Nada: no hay peligro, fuente de rumores ni barrera de idioma junto a esta casilla.' }
+};
+function renderPercepts() {
+    const el = document.getElementById('percepts-display');
+    if (!el) return;
+    if (!lastPercepts) { el.textContent = ''; return; }
+    const T = PERCEPT_TEXT[currentLang] || PERCEPT_TEXT.en;
+    const p = lastPercepts.p;
+    const items = ['stench', 'breeze', 'murmur', 'glitter'].filter(k => p[k]).map(k => T[k]);
+    el.innerHTML = '<div>' + T.at(lastPercepts.x, lastPercepts.y) + '</div>'
+        + (items.length ? items.map(t => '<div>' + t + '</div>').join('') : '<div>' + T.none + '</div>');
 }
 
 function backwardChain(x, y) {
@@ -1272,14 +1314,14 @@ function backwardChain(x, y) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DISPEL RUMORS (replaces shooting Wumpus - story-friendly)
+// CLARITY TREASURE · 霧氣散開（第二輪：取代射箭的程式、音效與靶心圖示）
 // ═══════════════════════════════════════════════════════════════════════════
 // FIX-4/6 · 澄清行動改為「指定目標格」。
 // 決策層（AI）傳入由知識庫推得的座標；世界只負責解析命中與否，
 // 結果以 percept 形式回到 KB，世界座標不再直接寫入知識庫。
 // 註：一次性、相鄰作用，屬 JOK 自訂 action model，非 AIMA 原版具方向性的長距 Shoot。
-function shootArrow(tx, ty) {
-    if (world.arrows <= 0) {
+function useClarity(tx, ty) {
+    if (world.clarity <= 0) {
         showStory('💭 ' + (currentLang === 'en' ? 'No clarity power left.' : (currentLang === 'es' ? 'Sin poder de aclaración.' : '澄清力已經用完了。')));
         return false;
     }
@@ -1306,8 +1348,9 @@ function shootArrow(tx, ty) {
         return false;
     }
 
-    playArrowSound();
-    world.arrows--;
+    playMistSound();
+    world.clarity--;
+    mistFx = { x: target.x, y: target.y, t: Date.now() };
 
     // 物理層：世界解析命中（世界知道自己的真相，這一層合法）
     const hit = !!(world.wumpusPos && world.wumpusAlive
@@ -1317,12 +1360,12 @@ function shootArrow(tx, ty) {
 
     if (hit) {
         world.wumpusAlive = false;
-        playWumpusDeathSound();
+        playMistClearSound();
         // 撤回過期事實：謠言源已散，舊的氣息不再蘊涵任何事
         for (const f of Array.from(agent.kb)) if (/^Stench\(/.test(f)) agent.kb.delete(f);
         addFact(`RumorCleared(${target.x},${target.y})`);
         for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) addFact(`NotRumor(${cx},${cy})`);
-        showStory('👻🎯 ' + (currentLang === 'en'
+        showStory('👻🌫️ ' + (currentLang === 'en'
             ? `Truth revealed at (${target.x},${target.y}) — the rumor is dispelled.`
             : (currentLang === 'es'
                 ? `Verdad revelada en (${target.x},${target.y}) — el rumor se disipa.`
@@ -1410,9 +1453,9 @@ function movePlayer(dx, dy) {
         showStory(_icon + ' ' + (currentLang === 'en'
           ? `${_cause.en} — the reasoning still stands: ${_proved} cells proven safe · ${_walked} steps taken · ${_kb} KB facts. Inference evidence ≠ mission complete. Press "New World".`
           : (currentLang === 'es'
-            ? `${_cause.es} — el razonamiento queda: ${_proved} casillas demostradas · ${_walked} pasos · ${_kb} hechos en la BC. Evidencia de inferencia ≠ misión cumplida. Pulsa «Nuevo mundo».`
+            ? `${_cause.es} — el razonamiento queda: ${_proved} casillas demostradas · ${_walked} pasos · ${_kb} hechos en la KB. Evidencia de inferencia ≠ misión cumplida. Pulsa «Nuevo mundo».`
             : `${_cause.zh}——推理成果留下了：證明安全 ${_proved} 格・走過 ${_walked} 步・知識庫 ${_kb} 條。推理足跡 ≠ 完整救援，按「新世界」帶著經驗再來。`)));
-        document.getElementById('status-display').innerHTML = '<span style="color:#ef4444;">🔴 Game Over</span>';
+        document.getElementById('status-display').innerHTML = '<span style="color:#ef4444;">🔴 ' + ({ en: 'Game over', zh: '遊戲結束', es: 'Fin del juego' }[currentLang] || 'Game over') + '</span>';
         updateDisplays();
         return;
     }
@@ -1462,10 +1505,10 @@ function movePlayer(dx, dy) {
         const efficiency = Math.round((1 / agent.steps) * 100 * 10) / 10;
         
         const statsMsg = currentLang === 'en' 
-            ? `🎉 Mission Complete!\n\n📊 Stats:\n• Steps: ${agent.steps}\n• Safe cells: ${safeCount}\n• Checked safe: ${bcCount}\n• KB facts: ${kbCount}\n• ELO bonus: +${bonus}`
+            ? `🎉 Mission Complete!\n\n📊 Stats:\n• Steps: ${agent.steps}\n• Safe cells: ${safeCount}\n• KB facts: ${kbCount}\n• ELO bonus: +${bonus}`
             : (currentLang === 'es'
-            ? `🎉 ¡Misión cumplida!\n\n📊 Estadísticas:\n• Pasos: ${agent.steps}\n• Casillas seguras: ${safeCount}\n• Seguras por revisión: ${bcCount}\n• Hechos en la BC: ${kbCount}\n• Bono ELO: +${bonus}`
-            : `🎉 任務完成！\n\n📊 統計:\n• 步數: ${agent.steps}\n• 安全格: ${safeCount}\n• 檢查出安全: ${bcCount}\n• 知識庫: ${kbCount}\n• ELO 加分: +${bonus}`);
+            ? `🎉 ¡Misión cumplida!\n\n📊 Estadísticas:\n• Pasos: ${agent.steps}\n• Casillas seguras: ${safeCount}\n• Hechos en la KB: ${kbCount}\n• Bono ELO: +${bonus}`
+            : `🎉 任務完成！\n\n📊 統計:\n• 步數: ${agent.steps}\n• 安全格: ${safeCount}\n• 知識庫: ${kbCount}\n• ELO 加分: +${bonus}`);
         
         showStory(statsMsg);
         if (typeof confetti === 'function') confetti({ particleCount: 200, spread: 100 });
@@ -1568,11 +1611,11 @@ function aiStep() {
     }
     
     // FIX-5 · 決策層只讀知識庫與自己的資源，世界真相一概不看
-    if (world.arrows > 0) {
+    if (world.clarity > 0) {
         const cand = inferRumorCandidates();
         if (cand.length === 1 && Math.abs(cand[0].x - x) + Math.abs(cand[0].y - y) === 1) {
-            showStory('🎯 ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}) — dispelling.` : (currentLang === 'es' ? `La BC infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
-            shootArrow(cand[0].x, cand[0].y); return;
+            showStory('🌫️ ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}) — dispelling.` : (currentLang === 'es' ? `La KB infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
+            useClarity(cand[0].x, cand[0].y); return;
         }
     }
 
@@ -1672,7 +1715,7 @@ function newRandomWorld() {
         hasFamily: false,
         escaped: false,
     trail: null,
-        arrows: (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0
+        clarity: (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0
     };
     
     agent = {
@@ -1716,7 +1759,7 @@ function resetGame() {
     world.escaped = false;
     world.wumpusAlive = world.wumpusPos !== null;
     // FIX-3 · 與 newRandomWorld 對齊：4×4 challenge/master 同樣配一次澄清力
-    world.arrows = (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0;
+    world.clarity = (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0;
 
     agent.visited = new Set();
     agent.safe = new Set();
@@ -1744,9 +1787,11 @@ function updateDisplays() {
     document.getElementById('elo-display').textContent = agent.elo;
     document.getElementById('pos-display').textContent = `(${world.agentPos.x},${world.agentPos.y})`;
     document.getElementById('found-display').textContent = world.hasFamily ? '✅' : '❌';
-    document.getElementById('arrows-display').textContent = world.arrows;
-    document.getElementById('clarity-count').textContent = world.arrows;
-    document.getElementById('status-display').textContent = world.alive ? '🟢 Active' : '🔴 Dead';
+    document.getElementById('clarity-display').textContent = world.clarity;
+    document.getElementById('clarity-count').textContent = world.clarity;
+    document.getElementById('status-display').textContent = world.alive
+        ? '🟢 ' + ({ en: 'Active', zh: '進行中', es: 'En curso' }[currentLang] || 'Active')
+        : '🔴 ' + ({ en: 'Game over', zh: '遊戲結束', es: 'Fin del juego' }[currentLang] || 'Game over');
     document.getElementById('status-display').style.color = world.alive ? '#4ade80' : '#ef4444';
     
     // KB Facts
@@ -1790,7 +1835,7 @@ function renderGrid() {
             const adjacentVisited = getNeighbors(x, y).some(n => agent.visited.has(posKey(n.x, n.y)));
             if (isDanger && adjacentVisited) cls += ' danger-cell';
             if (isBarrier && adjacentVisited) cls += ' barrier-cell';
-            if (isWumpus && !world.wumpusAlive) cls += ' family-found';
+            if (isWumpus && !world.wumpusAlive) cls += ' mist-cleared';
             if (world.hasFamily && x === 1 && y === 1 && !isAgent) cls += ' home-target'; // Show killed wumpus
             
             // Percepts
@@ -1799,6 +1844,7 @@ function renderGrid() {
             if (isVisited || isAgent) {
                 if (percepts.breeze) perceptHTML += '💨';
                 if (percepts.stench) perceptHTML += '😰';
+                if (percepts.murmur) perceptHTML += '🗣️';
                 if (percepts.glitter && !world.hasFamily) perceptHTML += '✨';
             }
             
@@ -1808,7 +1854,7 @@ function renderGrid() {
             else if (isFamily && !world.hasFamily) content = '🏠';
             else if (isFamily && world.hasFamily && isVisited) content = '✅';
             else if (isWumpus && world.wumpusAlive && adjacentVisited) content = '👻';
-            else if (isWumpus && !world.wumpusAlive) content = '🎯';
+            else if (isWumpus && !world.wumpusAlive) content = '🌫️';
             else if (isDanger && adjacentVisited) content = '⚠️';
             else if (isBarrier && adjacentVisited) content = '🚧';
             else if (world.hasFamily && world.trail && world.trail.x === x && world.trail.y === y) content = '👨‍👩‍👧';
@@ -1816,9 +1862,15 @@ function renderGrid() {
             else if (world.hasFamily && x === 1 && y === 1) content = '🏡';
             else if (isBCProved) content = '✅';
             
-            html += `<button type="button" class="${cls}" aria-label="(${x},${y})" onclick="cellAction(${x},${y})">
+            const CELL_LABEL = { '⚠️': { zh: '危險', en: 'Danger', es: 'Peligro' }, '👻': { zh: '謠言源', en: 'Rumor source', es: 'Fuente del rumor' } };
+            const mistAge = (mistFx && mistFx.x === x && mistFx.y === y) ? Date.now() - mistFx.t : Infinity;
+            const mistHTML = mistAge < 1400 ? `<div class="mist-fx" aria-hidden="true" style="animation-delay:-${mistAge}ms">🌫️</div>` : '';
+            const cellLabel = CELL_LABEL[content] ? (CELL_LABEL[content][currentLang] || CELL_LABEL[content].en) : '';
+            html += `<button type="button" class="${cls}" aria-label="(${x},${y})${cellLabel ? ' ' + cellLabel : ''}" onclick="cellAction(${x},${y})">
                 ${perceptHTML ? `<div class="cell-percepts">${perceptHTML}</div>` : ''}
                 <div class="cell-content">${content}</div>
+                ${mistHTML}
+                ${cellLabel ? `<div class="cell-label">${cellLabel}</div>` : ''}
             </button>`;
         }
     }
@@ -1843,9 +1895,9 @@ function hideStory() {
 // ═══════════════════════════════════════════════════════════════════════════
 function showCompletionMenu(stats) {
     const labels = {
-        en: `Steps: ${stats.steps} · Safe cells: ${stats.safe} · Checked safe: ${stats.bc} · KB facts: ${stats.kb} · ELO: +${stats.bonus}`,
-        zh: `步數：${stats.steps} · 安全格：${stats.safe} · 檢查出安全：${stats.bc} · 知識庫：${stats.kb} · ELO：+${stats.bonus}`,
-        es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Seguras por revisión: ${stats.bc} · Hechos BC: ${stats.kb} · ELO: +${stats.bonus}`
+        en: `Steps: ${stats.steps} · Safe cells: ${stats.safe} · KB facts: ${stats.kb} · ELO: +${stats.bonus}`,
+        zh: `步數：${stats.steps} · 安全格：${stats.safe} · 知識庫：${stats.kb} · ELO：+${stats.bonus}`,
+        es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Hechos KB: ${stats.kb} · ELO: +${stats.bonus}`
     };
     document.getElementById('completion-stats').textContent = labels[currentLang] || labels.en;
     document.getElementById('completion-menu').style.display = 'flex';
@@ -1921,7 +1973,7 @@ function goBack() {
 document.addEventListener('DOMContentLoaded', () => {
     newRandomWorld();
     console.log('Level 4 KB-Agent Final Version loaded!');
-    console.log('Use WASD/Arrows to move, SPACE to shoot');
+    console.log('Use WASD/Arrows to move, SPACE to select the Clarity Treasure');
 });
 
 // level_abandon：中途離開（未死、未救援、走過至少一步）才記，transport 用 beacon

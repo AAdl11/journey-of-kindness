@@ -28,7 +28,7 @@ const mobileContract = [
   ['single-column narrow layout', '.game-layout { display: block !important; width: 100%; }'],
   ['grid tap routes through interaction modes', 'onclick="cellAction(${x},${y})"'],
   ['clarity treasure is in toolbar', 'id="clarity-btn"'],
-  ['clarity uses an explicit target cell', 'shootArrow(x, y)']
+  ['clarity uses an explicit target cell', 'useClarity(x, y)']
 ];
 
 for (const [rule, snippet] of mobileContract) {
