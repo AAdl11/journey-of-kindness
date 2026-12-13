@@ -78,10 +78,28 @@ check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && 
 { const page = fs.readFileSync(path.join(__dirname, '..', 'level5', 'index.html'), 'utf8');
   const m = page.match(/const MAX_VISITS = (\d+);/);
   check('有 MAX_VISITS', !!m);
-  check('開場人數 = MAX_VISITS', !!m && page.includes('拜訪 <strong>' + m[1] + ' 位</strong>') && page.includes('can visit ' + m[1] + ' neighbors'));
+  check('開場人數 = MAX_VISITS', !!m && page.includes('最多可以拜訪 <strong>' + m[1] + ' 位</strong>') && page.includes('can visit up to ' + m[1] + ' neighbors'));
   check('選擇上限用 MAX_VISITS，不再寫死 3', page.includes('state.selected.length < MAX_VISITS') && page.includes('state.selected.length >= MAX_VISITS') && !/state\.selected\.length (<|>=) 3/.test(page));
   // 第二輪 25：計數改成完整句子，上限仍由 MAX_VISITS 帶入
   check('計數顯示 n 與 MAX_VISITS', page.includes('id="selected-max"') && page.includes('(state.selected.length, MAX_VISITS)') && !page.includes('</span>/3</p>'));
+}
+// 第二輪：拜訪後把新證據寫回，再用貝氏網路重算
+{ const ups = [...html.matchAll(/\{ id: '(\w+)', afterVisit: \{ (\w+): '(\w+)' \}/g)];
+  check('五位鄰居都有拜訪後的新證據', ups.length === 5);
+  const after = {};
+  ups.forEach(m => {
+    check(`${m[1]} 拜訪後 ${m[2]}=${m[3]} 在網路裡`, !!net.nodes[m[2]] && net.nodes[m[2]].values.includes(m[3]));
+    const i = names.indexOf(m[1]);
+    const e = { Stress: evs[i][1], Connection: evs[i][2], Interaction: evs[i][3], Behavior: evs[i][4] };
+    check(`${m[1]} 的新證據真的不同`, e[m[2]] !== m[3]);
+    e[m[2]] = m[3];
+    after[m[1]] = Math.round(100 * bruteForce(e));
+    check(`${m[1]} 拜訪後機率有變`, after[m[1]] !== shown[m[1]]);
+  });
+  console.log('拜訪後（獨立實作算出）', JSON.stringify(after));
+  check('Johnson 拜訪後上升（看見隱藏的悲傷）', after.johnson > shown.johnson);
+  check('頁面重算也用 enumerationAsk', /function applyVisitEvidence[\s\S]*?L5BayesNet\.enumerationAsk\('NeedsCare', c\.bayesian\.evidence\)/.test(html));
+  check('Override 加分用拜訪前的機率', /const override = c\.bayesian\.probability < 30;[^\n]*\n\s*applyVisitEvidence\(c\)/.test(html));
 }
 console.log(`l5-bayes-net: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
