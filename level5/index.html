@@ -332,7 +332,7 @@
     <div class="game-layout mx-4 mt-4">
         <div class="game-section">
             <div class="dialogue-box-clear mb-4">
-                <p class="text-lg text-gray-700" data-en="You are a Bayview community volunteer. This afternoon you can visit up to 2 neighbors. Based on Bayesian Network analysis, who needs the most care?" data-zh="你是 Bayview 社區的關懷志工。今天下午你最多可以拜訪 2 位鄰居。根據貝氏網路的分析，誰最需要被關心呢？" data-es="Eres voluntario de cuidado de la comunidad de Bayview. Esta tarde puedes visitar hasta 2 vecinos. Según el análisis de la red bayesiana, ¿quién necesita más cuidado?">你是 Bayview 社區的關懷志工。今天下午你最多可以拜訪 <strong>2 位</strong>鄰居。根據貝氏網路的分析，誰最需要被關心呢？</p>
+                <p class="text-lg text-gray-700" data-en="You are a Bayview community volunteer. This afternoon you can visit up to 2 neighbors. Based on Bayesian Network analysis, who needs the most care?" data-zh="你是 Bayview 社區的關懷志工。今天下午你最多可以拜訪 2 位鄰居。根據貝氏網路的分析，誰最需要被關心呢？" data-es="Formas parte del equipo de voluntariado de la comunidad de Bayview. Esta tarde puedes visitar hasta 2 vecinos. Según el análisis de la red bayesiana, ¿quién necesita más atención?">你是 Bayview 社區的關懷志工。今天下午你最多可以拜訪 <strong>2 位</strong>鄰居。根據貝氏網路的分析，誰最需要被關心呢？</p>
             </div>
             <div class="grid grid-cols-5 gap-3 mb-4" id="characters-grid"></div>
             <div class="glass-card p-4 text-center">
@@ -341,7 +341,7 @@
                     <button onclick="clearSelection()" class="nav-btn-home px-4 py-2 text-sm">🔄 <span data-en="Clear" data-zh="重選" data-es="Borrar">重選</span></button>
                     <button id="visit-btn" onclick="confirmVisit()" class="btn-primary" disabled>🚪 <span data-en="Visit Selected" data-zh="拜訪選中的鄰居" data-es="Visitar seleccionados">拜訪選中的鄰居</span></button>
                 </div>
-                <p class="text-sm text-gray-500" data-en="Or tap &quot;Visit anyway&quot; on someone the data says is fine" data-zh="或對「數據顯示沒事」的人按「還是要拜訪」" data-es="O pulsa «Visitar de todos modos» en alguien que según los datos está bien">或對「數據顯示沒事」的人按「還是要拜訪」</p>
+                <p class="text-sm text-gray-500" data-en="Or tap &quot;Visit anyway&quot; on someone the data says is fine" data-zh="或對「數據顯示沒事」的人按「還是要拜訪」" data-es="O elige a alguien que, según los datos, está bien y pulsa «Visitar de todos modos».">或對「數據顯示沒事」的人按「還是要拜訪」</p>
             </div>
         </div>
         
@@ -350,7 +350,7 @@
             <div class="bg-white rounded-xl p-4 mb-4 border-2 border-purple-200">
                 <p class="text-sm text-gray-500 mb-2" data-en="Tap or hover to see details:" data-zh="點選角色即可查看：" data-es="Toca un personaje para ver detalles:">點選角色即可查看：</p>
                 <div class="space-y-3">
-                    <div class="flex justify-between"><span class="text-gray-600" data-en="Life Stress" data-zh="生活壓力" data-es="Estrés de vida">生活壓力</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Stress</span><span class="font-bold text-pink-600" id="bn-stress">-</span></div>
+                    <div class="flex justify-between"><span class="text-gray-600" data-en="Life Stress" data-zh="生活壓力" data-es="Estrés vital">生活壓力</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Stress</span><span class="font-bold text-pink-600" id="bn-stress">-</span></div>
                     <div class="flex justify-between"><span class="text-gray-600" data-en="Connection" data-zh="社區連結" data-es="Conexión comunitaria">社區連結</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Connection</span><span class="font-bold text-purple-600" id="bn-connection">-</span></div>
                     <div class="flex justify-between"><span class="text-gray-600" data-en="Interaction" data-zh="最近互動" data-es="Interacción reciente">最近互動</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Interaction</span><span class="font-bold text-blue-600" id="bn-interaction">-</span></div>
                     <div class="flex justify-between"><span class="text-gray-600" data-en="Behavior" data-zh="外顯行為" data-es="Comportamiento">外顯行為</span><span class="text-xs text-gray-400 font-mono ml-1 mr-auto" data-i18n-static="bn-node">Behavior</span><span class="font-bold text-yellow-600" id="bn-behavior">-</span></div>
@@ -488,7 +488,7 @@ const characters = [
       resultTitle: { en: 'Things Are Looking Up', zh: '事情在好轉', es: 'Las cosas van mejorando' }, resultMessage: { en: 'She was already on her way up.', zh: '她已經在好轉的路上。', es: 'Ella ya iba camino a mejorar.' }, insight: { en: 'High probability ≠ intervention always needed.', zh: '高機率 ≠ 一定要介入。', es: 'Probabilidad alta ≠ intervención siempre necesaria.' } },
     { id: 'tane', afterVisit: { Connection: 'high' }, name: { en: 'Tane', zh: 'Tane', es: 'Tane' }, avatar: 'assets/images/p3_Tane.png', location: { en: 'Basketball Court', zh: '籃球場', es: 'Cancha de baloncesto' }, scene: 'assets/images/p8_籃球場場景_cleaned.png', scenePosition: '24% center',
       bayesian: { stress: { en: 'Medium', zh: '中', es: 'Medio' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Withdrawn', zh: '退縮', es: 'Retraído' }, evidence: { Stress: 'medium', Connection: 'low', Interaction: 'rare', Behavior: 'withdrawn' } },
-      truth: 'surprise', dialogues: { zh: ['（Tane 一個人坐在球場邊）', '「...」', '「你是社區的志工？」', '「...其實我每週都偷偷去幫 Johnson 先生倒垃圾。」', '「我想幫忙，怎麼正式加入你們？」'], en: ['(Tane sits alone by the court)', '"..."', '"You\'re a community volunteer?"', '"Actually, I secretly help Mr. Johnson every week."', '"I want to help. How can I join?"'], es: ['(Tane está sentado solo junto a la cancha)', '«...»', '«¿Eres voluntario de la comunidad?»', '«...Cada semana ayudo en secreto al Sr. Johnson con la basura.»', '«Quiero ayudar. ¿Cómo puedo unirme?»'] },
+      truth: 'surprise', dialogues: { zh: ['（Tane 一個人坐在球場邊）', '「...」', '「你是社區的志工？」', '「...其實我每週都偷偷去幫 Johnson 先生倒垃圾。」', '「我想幫忙，怎麼正式加入你們？」'], en: ['(Tane sits alone by the court)', '"..."', '"You\'re a community volunteer?"', '"Actually, I secretly help Mr. Johnson every week."', '"I want to help. How can I join?"'], es: ['(Tane está sentado solo junto a la cancha)', '«...»', '«¿Haces voluntariado en la comunidad?»', '«...Cada semana ayudo en secreto al Sr. Johnson con la basura.»', '«Quiero ayudar. ¿Cómo puedo unirme?»'] },
       resultTitle: { en: 'A Hidden Helper', zh: '隱藏的幫手', es: 'Un ayudante oculto' }, resultMessage: { en: 'You found someone who wanted TO help!', zh: '你找到了想要幫助別人的人！', es: '¡Encontraste a alguien que quería AYUDAR!' }, insight: { en: 'He was already caring for others!', zh: '他已經在關心別人了！', es: '¡Él ya estaba cuidando de otros!' } },
     { id: 'chen', afterVisit: { Interaction: 'rare' }, name: { en: 'Mrs. Chen', zh: '陳奶奶', es: 'Sra. Chen' }, avatar: 'assets/images/p4_陳奶奶.png', location: { en: 'Garden', zh: '社區菜園', es: 'Huerto comunitario' }, scene: 'assets/images/p9_社區菜園場景_cleaned.png', scenePosition: '66% center',
       bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Happy', zh: '開心', es: 'Feliz' }, evidence: { Stress: 'low', Connection: 'high', Interaction: 'daily', Behavior: 'happy' } },
@@ -497,7 +497,7 @@ const characters = [
     { id: 'devon', afterVisit: { Connection: 'low' }, name: { en: 'Devon', zh: 'Devon', es: 'Devon' }, avatar: 'assets/images/p5_Devon.png', location: { en: 'Moving Truck', zh: '搬家卡車旁', es: 'Camión de mudanza' }, scene: 'assets/images/p10_搬家場景_cleaned.png', scenePosition: '70% center',
       bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'None', zh: '無', es: 'Ninguna' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, evidence: { Stress: 'high', Connection: 'none', Interaction: 'new', Behavior: 'busy' } },
       truth: 'touching', dialogues: { zh: ['（Devon 搬著箱子，滿頭大汗）', '「嘿！需要幫忙嗎？」', '「真的可以嗎？」', '（你幫他搬了幾個箱子）', '「謝謝！我們剛搬來。」', '「這個社區感覺很溫暖。謝謝你！」'], en: ['(Devon carries boxes, sweating)', '"Hey! Need help?"', '"Really?"', '(You help with boxes)', '"Thanks! We just moved here."', '"This community feels warm. Thank you!"'], es: ['(Devon carga cajas, sudando)', '«¡Hola! ¿Necesitas ayuda?»', '«¿En serio?»', '(Lo ayudas con unas cajas)', '«¡Gracias! Acabamos de mudarnos.»', '«Esta comunidad se siente cálida. ¡Gracias!»'] },
-      resultTitle: { en: 'Welcome Home', zh: '歡迎回家', es: 'Bienvenido a casa' }, resultMessage: { en: 'You were the first to offer.', zh: '你是第一個伸出手的人。', es: 'Fuiste el primero en ofrecerte.' }, insight: { en: 'This time the data was correct!', zh: '這次數據是對的！', es: '¡Esta vez los datos acertaron!' } }
+      resultTitle: { en: 'Welcome Home', zh: '歡迎回家', es: 'Bienvenido a casa' }, resultMessage: { en: 'You were the first to offer.', zh: '你是第一個伸出手的人。', es: '¡Te ofreciste antes que nadie!' }, insight: { en: 'This time the data was correct!', zh: '這次數據是對的！', es: '¡Esta vez los datos acertaron!' } }
 ];
 
 // 每個人的需關懷機率由貝氏網路現場算出（列舉推論），不是寫死的數字
@@ -509,7 +509,7 @@ let lastBayesId = null;
 
 // 第二輪：拜訪看到的新證據寫回 evidence，再用貝氏網路重算（不是寫死的數字）
 const BN_NODE = {
-    Stress: { en: 'Life Stress', zh: '生活壓力', es: 'Estrés de vida' },
+    Stress: { en: 'Life Stress', zh: '生活壓力', es: 'Estrés vital' },
     Connection: { en: 'Connection', zh: '社區連結', es: 'Conexión comunitaria' },
     Interaction: { en: 'Interaction', zh: '最近互動', es: 'Interacción reciente' },
     Behavior: { en: 'Behavior', zh: '外顯行為', es: 'Comportamiento' }
@@ -539,7 +539,7 @@ function applyVisitEvidence(c) {
 const UPDATE_TXT = {
     zh: { ev: '拜訪帶來新證據：', recalc: (a, b) => `貝氏網路重算：拜訪前 ${a}% → 拜訪後 ${b}%。`, none: p => `這次拜訪沒有新證據，機率維持 ${p}%。`, tag: '已依拜訪更新' },
     en: { ev: 'The visit brought new evidence: ', recalc: (a, b) => `The Bayesian network recalculated: ${a}% before the visit → ${b}% after.`, none: p => `This visit brought no new evidence, so the probability stays at ${p}%.`, tag: 'Updated after visit' },
-    es: { ev: 'La visita aportó nueva evidencia: ', recalc: (a, b) => `La red bayesiana recalculó: ${a}% antes de la visita → ${b}% después.`, none: p => `Esta visita no aportó evidencia nueva, así que la probabilidad sigue en ${p}%.`, tag: 'Actualizado tras la visita' }
+    es: { ev: 'La visita aportó nueva evidencia: ', recalc: (a, b) => `La red bayesiana recalculó la probabilidad: ${a}% antes de la visita → ${b}% después.`, none: p => `Esta visita no aportó evidencia nueva, así que la probabilidad sigue en ${p}%.`, tag: 'Actualizado tras la visita' }
 };
 function updateText(u) {
     const t = UPDATE_TXT[currentLang] || UPDATE_TXT.en;
