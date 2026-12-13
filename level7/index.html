@@ -783,8 +783,8 @@
             
             <button class="share-btn" onclick="shareResult()">
                 <span>📤</span>
-                <span class="text-en-inline">Share: "I taught AI compassion!"</span>
-                <span class="text-zh-inline">分享：「我教會 AI 慈悲！」</span><span class="text-es-inline">Compartir: «¡Le enseñé compasión a la IA!»</span>
+                <span class="text-en-inline">Share: "I chose to stop and ask first."</span>
+                <span class="text-zh-inline">分享：「我選擇先停下來，問清楚。」</span><span class="text-es-inline">Compartir: «¡Le enseñé compasión a la IA!»</span>
             </button>
             
             <div class="cta-box"><div class="cta-main"><span class="text-en">One kindness. One hope. One change.</span><span class="text-zh">一人之善，一城之望，一世之變。</span><span class="text-es">Un acto de bondad. Una esperanza. Un cambio.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
@@ -1314,10 +1314,10 @@
         
         function shareResult() {
             const text = currentLang === 'en' 
-                ? "I just trained AI to choose compassion over calculation! 🚂✨ Can you find the Third Way? #ThirdWayAI2026 #JourneyOfKindness"
+                ? "A trolley is coming. Do you have to pick a side? I chose to stop and ask first. 🚂 It's Level 7 of Journey of Kindness, an online game. Your turn? #ThirdWayAI2026 #JourneyOfKindness"
                 : (currentLang === 'es'
                 ? "¡Acabo de enseñarle a la IA a elegir la compasión sobre el cálculo! 🚂✨ ¿Puedes encontrar la Tercera Vía? #ThirdWayAI2026 #JourneyOfKindness"
-                : "我剛教會 AI 選擇慈悲而非計算！🚂✨ 你能找到第三條路嗎？#ThirdWayAI2026 #善的旅程");
+                : "火車衝過來，只能選一邊嗎？我選擇先停下來，問清楚。🚂 這是線上遊戲《善的旅程》第七關，換你試試？#ThirdWayAI2026 #JourneyOfKindness");
             
             if (navigator.share) {
                 navigator.share({ title: 'Journey of Kindness - Level 7', text: text }).catch(e => {});
