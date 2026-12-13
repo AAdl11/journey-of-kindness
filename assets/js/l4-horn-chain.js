@@ -31,7 +31,8 @@
   }
 
   // visited: [{x, y, breeze, stench, murmur}]，只用玩家真的走過、真的感覺到的東西
-  function buildHornKB(visited, n, rumorCleared) {
+  // ruledOutRumor: 用澄清寶物試過、確定不是謠言源的格子 [{x, y}]
+  function buildHornKB(visited, n, rumorCleared, ruledOutRumor) {
     const facts = new Set();
     const rules = [];
     for (const v of visited) {
@@ -41,18 +42,19 @@
       if (!v.murmur) facts.add(S.noMurmur(v.x, v.y));
     }
     if (rumorCleared) facts.add(S.cleared);
+    for (const c of ruledOutRumor || []) facts.add(S.notRumor(c.x, c.y));
     // 規則是整張地圖都適用的公理，跟玩家走到哪裡無關
     for (let x = 1; x <= n; x++) for (let y = 1; y <= n; y++) {
-      // 站過的格子就沒有三種危害
-      rules.push({ body: [S.visited(x, y)], head: S.notDanger(x, y),  kind: 'visited' });
-      rules.push({ body: [S.visited(x, y)], head: S.notRumor(x, y),   kind: 'visited' });
-      rules.push({ body: [S.visited(x, y)], head: S.notBarrier(x, y), kind: 'visited' });
       // 旁邊一格沒有微風、謠言氣息、雜音 ⇒ 這一格沒有那種危害
       for (const [i, j] of neighborsOf(x, y, n)) {
         rules.push({ body: [S.noBreeze(i, j)], head: S.notDanger(x, y),  kind: 'percept' });
         rules.push({ body: [S.noStench(i, j)], head: S.notRumor(x, y),   kind: 'percept' });
         rules.push({ body: [S.noMurmur(i, j)], head: S.notBarrier(x, y), kind: 'percept' });
       }
+      // 站過的格子就沒有三種危害
+      rules.push({ body: [S.visited(x, y)], head: S.notDanger(x, y),  kind: 'visited' });
+      rules.push({ body: [S.visited(x, y)], head: S.notRumor(x, y),   kind: 'visited' });
+      rules.push({ body: [S.visited(x, y)], head: S.notBarrier(x, y), kind: 'visited' });
       // 謠言源被澄清寶物清掉之後，全圖都沒有謠言源
       rules.push({ body: [S.cleared], head: S.notRumor(x, y), kind: 'cleared' });
       // 三種危害都排除了才安全
@@ -106,25 +108,39 @@
     let goals = 0;
     function prove(g, depth, path) {
       goals++;
+      const node = { sym: g, ok: false, fact: false, rule: null, children: [], failedRules: 0, again: false, loop: false };
       steps.push({ t: 'goal', sym: g, depth });
-      if (kb.facts.has(g)) { steps.push({ t: 'fact', sym: g, depth }); return true; }
-      if (proved.has(g)) { steps.push({ t: proved.get(g) ? 'again-yes' : 'again-no', sym: g, depth }); return proved.get(g); }
-      if (path.has(g)) { steps.push({ t: 'loop', sym: g, depth }); return false; }
+      if (kb.facts.has(g)) { steps.push({ t: 'fact', sym: g, depth }); node.ok = node.fact = true; return node; }
+      if (proved.has(g)) {
+        steps.push({ t: proved.get(g) ? 'again-yes' : 'again-no', sym: g, depth });
+        node.ok = proved.get(g); node.again = true; return node;
+      }
+      if (path.has(g)) { steps.push({ t: 'loop', sym: g, depth }); node.loop = true; return node; }
       path.add(g);
       const rules = byHead.get(g) || [];
-      let ok = false;
       for (const r of rules) {
         steps.push({ t: 'rule', sym: g, rule: r, depth });
-        if (r.body.every(b => prove(b, depth + 1, path))) { ok = true; break; }
+        const kids = [];
+        let all = true;
+        for (const b of r.body) {          // AND：一個前提證不出就換下一條規則
+          const k = prove(b, depth + 1, path);
+          kids.push(k);
+          if (!k.ok) { all = false; break; }
+        }
+        if (all) { node.ok = true; node.rule = r; node.children = kids; break; }
+        node.failedRules++;
+        node.lastFail = { rule: r, children: kids };
+        (node.fails || (node.fails = [])).push({ rule: r, children: kids });
         steps.push({ t: 'rule-fail', sym: g, rule: r, depth });
       }
       path.delete(g);
-      proved.set(g, ok);
-      steps.push({ t: ok ? 'yes' : 'no', sym: g, depth, norule: rules.length === 0 });
-      return ok;
+      proved.set(g, node.ok);
+      node.norule = rules.length === 0;
+      steps.push({ t: node.ok ? 'yes' : 'no', sym: g, depth, norule: node.norule });
+      return node;
     }
-    const entailed = prove(q, 0, new Set());
-    return { entailed, steps, goals };
+    const tree = prove(q, 0, new Set());
+    return { entailed: tree.ok, tree, steps, goals };
   }
 
   // 同一個 Horn 知識庫寫成子句（給消解法用）：A ∧ B ⇒ C  →  ¬A ∨ ¬B ∨ C
