@@ -226,7 +226,8 @@
             .astar-grid { gap: 3px; padding: 0.4rem; }
             .f-score { display: none; }
             /* 語言鈕移到最頂端置中、縮小,不再壓到標題 */
-            .lang-toggle { top: 6px; left: 50%; right: auto; transform: translateX(-50%); padding: 2px; }
+            /* 手機上語言鈕只停在頁面最上方（absolute），不跟著捲動，捲動時才不會蓋住內文 */
+            .lang-toggle { position: absolute; top: 6px; left: 50%; right: auto; transform: translateX(-50%); padding: 2px; }
             .lang-btn { padding: 0.2rem 0.55rem; font-size: 0.72rem; }
             /* 遊戲畫面頂部讓出空間給語言鈕 */
             #game-screen { padding-top: 40px !important; overflow-x: hidden; }

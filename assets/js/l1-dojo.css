@@ -45,7 +45,7 @@ body[data-dojo-view="race"] .elo-badge{display:none}
 #dojo-race-card{width:300px;height:190px;max-width:100%;margin:14px auto;padding:18px;border:2px solid #f5d16e;border-radius:16px;background:#183d30;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px;box-sizing:border-box;text-align:center}
 #dojo-race-card strong{font-size:22px;line-height:1.4}
 #dojo-race-card small{font-size:13px}
-.dojo-race-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dojo-race-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0;scroll-margin-bottom:96px}
 @media(max-width:600px){
  .dojo-shell{padding:60px 10px 20px}.dojo-panel{padding:13px}.dojo-title{font-size:24px}
  .dojo-cards{gap:8px}.dojo-card{padding:12px 10px}.dojo-card strong{font-size:18px}
