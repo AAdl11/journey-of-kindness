@@ -72,7 +72,7 @@ assert.deepStrictEqual(unmarkedVisibleText, [], `player-visible text bypasses lo
 for (const spanish of [
   'Lógica de primer orden', 'JUICIO DEL SISTEMA', 'Verificación final de elegibilidad',
   'INVESTIGACIÓN FOL', 'Paso 1: Consultar Registered(Marcus)',
-  'HOJA DE ASISTENCIA A LA ORIENTACIÓN', 'Aprovecha el tiempo y valora el espacio.',
+  'HOJA DE ASISTENCIA A LA ORIENTACIÓN', 'Con el tiempo, podemos forjar un gran carácter',
   'Apreciar a los demás es dignificarnos a nosotros mismos.',
   'Maestra Cheng Yen, Aforismos Jing Si'
 ]) assert(html.includes(spanish), `Spanish player-facing text missing: ${spanish}`);
