@@ -90,7 +90,7 @@ No framework, no build step, no runtime dependencies. Every level is a single se
 
 **Professor An Lam** — who taught CS4: Introduction to AI at Las Positas College, where this project first took shape.
 
-**Roxanne Buchwitz 黃淑雲師姊 (法號慈昂)** — My mentor. The handful of raw rice you witnessed at John Muir Elementary in 2006 became the seed of all this.
+**Roxanne Buchwitz 黃淑雲師姊 (法號慈昂)** — My mentor. The handful of raw rice you witnessed at an elementary school in 2006 became the seed of all this.
 
 **Sacramento Tzu Chi Volunteers Chou & Joe** — Who drove my family home from UC Davis Medical Center after my 2015 surgery, though we had never met. We were strangers connected only as Tzu Chi dharma family (法親).
 
