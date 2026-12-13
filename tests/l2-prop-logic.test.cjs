@@ -32,6 +32,27 @@ for (let budget = 0; budget <= 120; budget += 5) for (let cart = 0; cart <= 140;
   n++; if (L.check(cart, budget).entails === (cart > 0 && cart <= budget)) same++;
 }
 check(`結帳結果和原本規則一致（${n} 組）`, same === n);
+// 愛心桶：加 G 之前推不出 C，加 G 和 G ⇒ F 之後 KB ⊨ C
+const b0 = L.bucketCheck(false), b1 = L.bucketCheck(true);
+check('愛心桶：加 G 之前有 3 個模型', b0.models.length === 3);
+check('愛心桶：加 G 之前 KB ⊭ C', !b0.entails && b0.models.some(m => !m.C));
+check('愛心桶：加 G 之後只剩 1 個模型', b1.models.length === 1);
+check('愛心桶：加 G 之後 KB ⊨ C', b1.entails && b1.models[0].C && b1.models[0].F);
+// 獨立實作：把規則寫成子句 (¬H ∨ ¬W ∨ C) ∧ (¬H ∨ ¬F ∨ C)
+function bucketIndependent(withG) {
+  let n = 0, all = true;
+  for (let bits = 0; bits < 32; bits++) {
+    const h = !!(bits & 1), w = !!(bits & 2), f = !!(bits & 4), g = !!(bits & 8), c = !!(bits & 16);
+    if (!withG && g) continue;
+    let ok = (!h || !w || c) && (!h || !f || c) && h && !w;
+    if (withG) ok = ok && g && (!g || f);
+    if (ok) { n++; if (!c) all = false; }
+  }
+  return { n, entails: n > 0 && all };
+}
+check('愛心桶：和獨立實作一致（加 G 前）', bucketIndependent(false).n === 3 && !bucketIndependent(false).entails);
+check('愛心桶：和獨立實作一致（加 G 後）', bucketIndependent(true).n === 1 && bucketIndependent(true).entails);
+check('頁面用 bucketCheck', html.includes('L2PropLogic.bucketCheck('));
 // 頁面
 check('頁面載入 l2-prop-logic.js', html.includes('<script src="../assets/js/l2-prop-logic.js"></script>'));
 check('updateLogic 用 KB ⊨ C', html.includes('const check = L2PropLogic.check(total, budget);'));
