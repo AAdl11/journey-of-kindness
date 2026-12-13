@@ -170,6 +170,8 @@
             * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         }
 
+        /* 641 px 以上：語言鈕固定在角落，遊戲畫面往下讓出空間，才不會壓到標題列和按鈕（640 以下由手機規則處理） */
+        @media (min-width: 641px) { #game-screen { padding-top: 56px; } }
         /* Mobile portrait: normal document flow keeps the entire level scrollable. */
         @media (max-width: 640px) {
             .screen { min-height: 100dvh; }

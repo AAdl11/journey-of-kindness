@@ -4,7 +4,7 @@
 
 - Entry point: `index.html`
 - Algorithm: First-Order Logic and the Closed-World Assumption (AIMA Chapters 8–9)
-- Story opening and Level 5-to-6 transition: the 2006 raw-rice incident at John Muir Elementary
+- Story opening and Level 5-to-6 transition: the 2006 raw-rice incident at an elementary school
 - Canonical transition: **Ataraxy Portico（靜心之門）**
 - Owner assets: 8 approved story images and 4 audio tracks
 - Mobile behavior: follows the protected `level1_STABLE_手機OK.html` contract
