@@ -10,7 +10,7 @@ An AI education game — learning algorithms through real community stories.
 
 This project bridges **computational thinking** with **compassionate action** — demonstrating how classical AI algorithms can serve humanitarian purposes.
 
-Built as a capstone project for CS4: Introduction to AI at Las Positas College, the game draws from twenty years of Tzu Chi volunteer service across San Francisco — beginning in 2006, and reaching Bayview–Hunters Point in 2009.
+Built as a capstone project for CS4: Introduction to AI at Las Positas College, the game draws from Tzu Chi volunteer service in San Francisco, including service in Bayview–Hunters Point since 2004.
 
 ---
 
