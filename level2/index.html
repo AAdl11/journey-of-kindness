@@ -610,7 +610,7 @@
                 <div class="elo-info">
                     <div class="elo-badge">⭐ <span id="elo-ceremony">1200</span></div>
                     <div class="elo-tooltip">
-                        <p class="font-bold text-yellow-400 mb-1">ELO Rating System</p>
+                        <p class="font-bold text-yellow-400 mb-1" data-en="ELO Rating System" data-zh="ELO 積分系統" data-es="Sistema de puntuación ELO">ELO 積分系統</p>
                         <p class="text-xs">源自國際象棋，被 AlphaGo 採用。代表 AI 與人類智慧決策能力的評分標準。</p>
                     </div>
                 </div>
@@ -663,8 +663,8 @@
                 <div class="elo-info">
                     <div class="elo-badge">⭐ <span id="elo-display">1200</span></div>
                     <div class="elo-tooltip">
-                        <p class="font-bold text-yellow-400 mb-1">ELO = 智慧決策分數</p>
-                        <p class="text-xs">做對決定 +30，普通 +15。就像 AlphaGo 下棋，每一步都在累積智慧！</p>
+                        <p class="font-bold text-yellow-400 mb-1" data-en="ELO = decision score" data-zh="ELO = 智慧決策分數" data-es="ELO = puntuación de decisiones">ELO = 智慧決策分數</p>
+                        <p class="text-xs" data-en="Each checkout changes the score: satisfied +30, okay +15, over budget −10." data-zh="每次結帳依結果加減分：滿意 +30，普通 +15，超支 −10。" data-es="Cada compra cambia la puntuación: compra satisfactoria +30, compra regular +15, compra fuera del presupuesto −10.">每次結帳依結果加減分：滿意 +30，普通 +15，超支 −10。</p>
                     </div>
                 </div>
                 <button onclick="toggleMusic()" class="music-btn" id="music-btn">🎵</button>
@@ -739,22 +739,16 @@
                     <div class="mt-3 p-3 bg-purple-100 rounded-lg text-sm">
                         <p class="text-purple-700 font-bold" data-en="Propositional symbols" data-zh="命題符號" data-es="Símbolos proposicionales">命題符號</p>
                         <p class="text-xs mt-1"><span data-en="H = HasItems: the cart is not empty" data-zh="H = HasItems：購物車裡有東西" data-es="H = HasItems: el carrito no está vacío">H = HasItems：購物車裡有東西</span> <span id="sym-H" class="mono logic-false" data-i18n-static="truth-value">F</span></p>
-                        <p class="text-xs"><span data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: el carrito cabe en los puntos">W = WithinBudget：沒超過點數</span> <span id="sym-W" class="mono logic-true" data-i18n-static="truth-value">T</span></p>
+                        <p class="text-xs"><span data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: los puntos disponibles alcanzan para pagar el contenido del carrito">W = WithinBudget：沒超過點數</span> <span id="sym-W" class="mono logic-true" data-i18n-static="truth-value">T</span></p>
                         <p class="text-xs"><span data-en="C = CanCheckout: checkout is allowed" data-zh="C = CanCheckout：可以結帳" data-es="C = CanCheckout: se puede pagar">C = CanCheckout：可以結帳</span></p>
                         <p class="mono text-xs mt-2 text-purple-800" id="kb-text" data-i18n-static="kb">KB = { H ∧ W ⇒ C, ¬H, W }</p>
-                        <p class="text-xs font-bold mt-2" data-en="Your call: does KB ⊨ C?" data-zh="你判斷：KB ⊨ C 嗎？" data-es="Tu decisión: ¿KB ⊨ C?">你判斷：KB ⊨ C 嗎？</p>
-                        <div class="flex gap-2 mt-1">
-                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(true)" data-en="⊨ Yes, it follows" data-zh="⊨ 推得出" data-es="⊨ Sí, se deduce">⊨ 推得出</button>
-                            <button type="button" class="px-2 py-1 rounded bg-white border border-purple-300 text-xs" onclick="guessEntail(false)" data-en="⊭ No" data-zh="⊭ 推不出" data-es="⊭ No se deduce">⊭ 推不出</button>
-                        </div>
-                        <div id="entail-result" class="text-xs mt-2"></div>
                         <p class="text-xs text-purple-500 mt-2 border-t border-purple-200 pt-2" data-en="⊨ means entailment: whenever KB is true, C must be true too." data-zh="⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。" data-es="⊨ significa consecuencia lógica: siempre que KB es verdadera, C también lo es.">⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。</p>
                     </div>
                 </div>
                 
                 <!-- 🤖 AI 決策可視化 - 核心教育功能！ -->
                 <div class="info-box" style="background: linear-gradient(135deg, rgba(255,250,235,0.95), rgba(254,243,199,0.92)); border: 3px solid #f59e0b; box-shadow: 0 4px 20px rgba(245,158,11,0.3);">
-                    <div class="info-title" style="color: #d97706; font-size: 15px;">🤖 <span data-en="AI Decision" data-zh="AI 決策" data-es="Decisión de IA">AI 決策</span> <span class="text-xs text-amber-600 font-normal">(AlphaGo Style)</span></div>
+                    <div class="info-title" style="color: #d97706; font-size: 15px;">📊 <span data-en="ELO change for three outcomes" data-zh="三種結果的 ELO 變化" data-es="Cambio de ELO según el resultado">三種結果的 ELO 變化</span></div>
                     <div id="ai-decision-panel" class="text-sm">
                         <div class="flex items-center gap-2 mb-2">
                             <span class="text-2xl">🎯</span>
@@ -783,7 +777,7 @@
                                 <span data-en="Waiting for selection..." data-zh="等待選擇中..." data-es="Esperando selección...">等待選擇中...</span>
                             </div>
                         </div>
-                        <p class="text-xs text-amber-600 mt-2 italic font-medium" data-en="Like AlphaGo evaluating moves!" data-zh="就像 AlphaGo 評估棋步！" data-es="¡Como AlphaGo evaluando movimientos!">就像 AlphaGo 評估棋步！</p>
+                        <p class="text-xs text-amber-700 mt-2" data-en="This panel only compares the scores of three outcomes. Real search that thinks several moves ahead comes in Level 8." data-zh="這裡只比較三種結果的分數。真正往前想好幾步的搜尋，在第八關。" data-es="Este panel solo compara las puntuaciones de tres resultados. En el nivel 8 verás cómo funciona una búsqueda que evalúa varias jugadas por adelantado.">這裡只比較三種結果的分數。真正往前想好幾步的搜尋，在第八關。</p>
                     </div>
                 </div>
                 
@@ -816,13 +810,45 @@
 <div id="result-overlay" class="result-overlay" style="display: none;">
     <div id="result-card" class="result-card correct slide-up">
         <div id="result-emoji" class="text-7xl mb-4">😊</div>
-        <p id="result-title" class="text-2xl font-bold mb-3 text-green-600">Student Happy!</p>
+        <p id="result-title" class="text-2xl font-bold mb-3 text-green-600"></p>
         <p id="result-message" class="text-base text-gray-600 mb-4"></p>
         <p id="result-logic" class="text-sm text-purple-700 mb-5 p-3 bg-purple-100 rounded-lg mono"></p>
         <div id="result-elo" class="text-xl font-bold text-orange-500 mb-5">+30 ELO</div>
+        <div id="donate-box" class="mb-4" style="display: none;"></div>
         <button onclick="nextStudent()" class="btn btn-primary text-lg px-8 py-3">
             <span data-en="Next" data-zh="下一位" data-es="Siguiente">下一位</span> →
         </button>
+    </div>
+</div>
+
+
+<!-- 結帳前先判斷 KB ⊨ C（不給金幣），答完看模型檢查表，再出結果 -->
+<div id="entail-overlay" class="result-overlay" style="display: none;">
+    <div class="result-card ok slide-up" style="max-width: 440px;">
+        <p class="text-xl font-bold text-purple-700 mb-2" data-en="Before checkout: one question" data-zh="結帳前，先判斷一題" data-es="Antes de pagar: una pregunta">結帳前，先判斷一題</p>
+        <div class="text-left text-xs text-gray-700 mb-2">
+            <p data-en="H = HasItems: the cart is not empty" data-zh="H = HasItems：購物車裡有東西" data-es="H = HasItems: el carrito no está vacío">H = HasItems：購物車裡有東西</p>
+            <p data-en="W = WithinBudget: the cart fits the points" data-zh="W = WithinBudget：沒超過點數" data-es="W = WithinBudget: los puntos disponibles alcanzan para pagar el contenido del carrito">W = WithinBudget：沒超過點數</p>
+            <p data-en="C = CanCheckout: checkout is allowed" data-zh="C = CanCheckout：可以結帳" data-es="C = CanCheckout: se puede pagar">C = CanCheckout：可以結帳</p>
+        </div>
+        <p id="entail-kb" class="mono text-sm text-purple-800 mb-3" data-i18n-static="kb"></p>
+        <p class="font-bold mb-2" data-en="Your call: does KB ⊨ C?" data-zh="你判斷：KB ⊨ C 嗎？" data-es="Tu decisión: ¿KB ⊨ C?">你判斷：KB ⊨ C 嗎？</p>
+        <div id="entail-choices" class="flex gap-2 justify-center mb-3">
+            <button type="button" class="btn btn-secondary px-4 py-2" onclick="guessEntail(true)" data-en="⊨ Yes, it follows" data-zh="⊨ 推得出" data-es="⊨ Sí, se deduce">⊨ 推得出</button>
+            <button type="button" class="btn btn-secondary px-4 py-2" onclick="guessEntail(false)" data-en="⊭ No" data-zh="⊭ 推不出" data-es="⊭ No se deduce">⊭ 推不出</button>
+        </div>
+        <div id="entail-result" class="text-sm text-left mb-3"></div>
+        <p class="text-xs text-purple-500 mb-3" data-en="⊨ means entailment: whenever KB is true, C must be true too." data-zh="⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。" data-es="⊨ significa consecuencia lógica: siempre que KB es verdadera, C también lo es.">⊨ 讀作「蘊涵」：只要 KB 為真，C 就一定為真。</p>
+        <button id="entail-next" type="button" class="btn btn-primary text-lg px-8 py-3" style="display: none;" onclick="finishCheckout()">
+            <span data-en="See the checkout result" data-zh="看結帳結果" data-es="Ver el resultado">看結帳結果</span> →
+        </button>
+    </div>
+</div>
+
+<!-- 愛心桶：六位都買完以後，老師從桶裡撥 Tiger Bucks，不夠的由老師的班級基金補足 -->
+<div id="bucket-overlay" class="result-overlay" style="display: none;">
+    <div class="result-card ok slide-up" style="max-width: 460px; max-height: 92vh; overflow-y: auto;">
+        <div id="bucket-body" class="text-sm text-left"></div>
     </div>
 </div>
 
@@ -854,9 +880,10 @@
     <!-- 下方區域：分數 + 按鈕 (在水面上方) -->
     <div class="text-center fade-in" style="position: relative; z-index: 10;">
         <div class="space-y-2 mb-5" style="background: rgba(255,255,255,0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 1rem 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.08);">
-            <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 Completado!">🎉 Level 2 Complete!</p>
-            <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Score:" data-zh="得分:" data-es="Puntuación:">Score:</span> <span id="final-score">0</span>/6 😊</p>
+            <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 completado!">🎉 第二關完成！</p>
+            <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Score:" data-zh="得分:" data-es="Puntuación:">得分:</span> <span id="final-score">0</span>/6 😊</p>
             <p class="text-xl font-bold" style="color: #4ade80;">ELO: +<span id="elo-earned">0</span></p>
+            <p class="text-lg font-bold" style="color: #fef3c7; text-shadow: 0 1px 6px rgba(0,0,0,0.5);" data-en="Good deeds count, any day." data-zh="做好事，隨時都算數。" data-es="Las buenas acciones cuentan en cualquier momento.">做好事，隨時都算數。</p>
         </div>
         
         <div class="nav-buttons">
@@ -883,6 +910,7 @@ function setLang(lang) {
         const text = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
         el.innerHTML = text;
     });
+    document.querySelectorAll('[data-grade]').forEach(el => { el.textContent = gradeText(el.dataset.grade); });
     if (state.phase === 'shop' && shopStudents[state.shopIndex]) {
         const s = shopStudents[state.shopIndex];
         document.getElementById('student-wish').textContent = '「' + (s.wish[lang] || s.wish.en) + '」';
@@ -891,6 +919,8 @@ function setLang(lang) {
     }
     renderProducts();
     renderPriceList();
+    if (document.getElementById('bucket-overlay').style.display === 'flex') renderBucket();
+    if (document.getElementById('donate-box').style.display !== 'none') renderDonate();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1032,7 +1062,7 @@ const shopStudents = [
     
     // 👦🏻 Wei-Lin - 全勤 +20，平時超棒（幫同學、友愛）→ 共 85 點
     { name: "Wei-Lin 偉琳", avatar: "👦🏻", grade: "Grade 4", points: 85, 
-      wish: { en: "I want a basketball!", zh: "我想要籃球！", es: "¡Quiero un baloncesto!" }, 
+      wish: { en: "I want a basketball!", zh: "我想要籃球！", es: "¡Quiero un balón de baloncesto!" }, 
       hint: { en: "🎉 Perfect attendance! He's always kind to everyone.", zh: "🎉 全勤獎！他對大家都很友善。", es: "🎉 ¡Asistencia perfecta! Siempre es amable con todos." },
       isLowPoints: false,
       isHelpful: true },
@@ -1040,9 +1070,10 @@ const shopStudents = [
     // 👦🏿 Marcus - 全勤 +20，但就只有這樣 → 共 20 點
     // 想要籃球(60點)但買不起 → 真實的失落感
     { name: "Marcus", avatar: "👦🏿", grade: "Grade 5", points: 20, 
-      wish: { en: "I really want that basketball... 🏀", zh: "我好想要那個籃球... 🏀", es: "Realmente quiero ese baloncesto... 🏀" }, 
+      wish: { en: "I really want that basketball... 🏀", zh: "我好想要那個籃球... 🏀", es: "Realmente quiero ese balón de baloncesto... 🏀" }, 
       hint: { en: "🎉 Perfect attendance! He loves playing at recess.", zh: "🎉 全勤獎！他最愛下課時間。", es: "🎉 ¡Asistencia perfecta! Le encanta jugar en el recreo." },
-      isLowPoints: true },
+      isLowPoints: true, wishItem: 7,
+      deed: { zh: "Marcus 平常主動幫老師和同學做事。", en: "Marcus helps the teacher and classmates without being asked.", es: "Marcus ayuda a su docente y a sus compañeros sin que se lo pidan." } },
     
     // 👧🏽 Sofia - 全勤 +20，平時表現OK → 共 42 點
     { name: "Sofia", avatar: "👧🏽", grade: "Grade 2", points: 42, 
@@ -1055,7 +1086,8 @@ const shopStudents = [
     { name: "Mai", avatar: "👧🏻", grade: "Grade 3", points: 20, 
       wish: { en: "I wish I could get the paint set... 🎨", zh: "好希望能買到顏料組... 🎨", es: "Ojalá pudiera obtener el set de pintura... 🎨" }, 
       hint: { en: "🎉 Perfect attendance! She comes to see her best friend.", zh: "🎉 全勤獎！她每天來找好朋友。", es: "🎉 ¡Asistencia perfecta! Viene a ver a su mejor amiga." },
-      isLowPoints: true },
+      isLowPoints: true, wishItem: 5,
+      deed: { zh: "Mai 在班上守規矩，也照顧同學。", en: "Mai follows the class rules and looks out for classmates.", es: "Mai respeta las reglas de la clase y cuida a sus compañeros." } },
     
     // 👦🏾 Tane - 全勤 +20，平時超棒（幫助、友愛、不欺負人、行為良好）→ 共 95 點
     { name: "Tane", avatar: "👦🏾", grade: "Grade 4", points: 95, 
@@ -1073,7 +1105,7 @@ const products = [
     { emoji: "📒", name: { en: "Notebook", zh: "筆記本", es: "Cuaderno" }, price: 15 },
     { emoji: "🎨", name: { en: "Paint Set", zh: "顏料組", es: "Set de Pintura" }, price: 35 },
     { emoji: "⚽", name: { en: "Ball", zh: "足球", es: "Pelota" }, price: 40 },
-    { emoji: "🏀", name: { en: "Basketball", zh: "籃球", es: "Baloncesto" }, price: 60 },
+    { emoji: "🏀", name: { en: "Basketball", zh: "籃球", es: "Balón de baloncesto" }, price: 60 },
     { emoji: "🪀", name: { en: "Jump Rope", zh: "跳繩", es: "Cuerda" }, price: 25 },
     { emoji: "🔮", name: { en: "Marbles", zh: "彈珠", es: "Canicas" }, price: 10 },
     { emoji: "🎀", name: { en: "Hair Clips", zh: "髮夾", es: "Ganchos" }, price: 8 },
@@ -1096,7 +1128,11 @@ const state = {
     elo: 1200,
     eloEarned: 0,
     happyCount: 0,
-    sadCount: 0
+    sadCount: 0,
+    bucket: 0,          // 愛心桶：同學捐的點數
+    lowLeft: {},        // 點數不夠的同學，結帳後還剩幾點
+    donated: false,
+    bucketStage: 0
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1119,7 +1155,7 @@ function loadCeremonyStudent(idx) {
     };
     document.getElementById('ceremony-avatar').textContent = s.avatar;
     document.getElementById('ceremony-name').textContent = s.name;
-    document.getElementById('ceremony-grade').textContent = s.grade;
+    document.getElementById('ceremony-grade').dataset.grade = s.grade; document.getElementById('ceremony-grade').textContent = gradeText(s.grade);
     document.getElementById('ceremony-achievement').textContent = '✓ ' + (texts.perfect[currentLang] || texts.perfect.en);
     document.getElementById('cert-name').textContent = s.name;
     document.getElementById('ceremony-progress').textContent = `${idx + 1} / ${awardStudents.length}`;
@@ -1158,7 +1194,7 @@ function loadShopStudent(idx) {
     const s = shopStudents[idx];
     document.getElementById('student-avatar').textContent = s.avatar;
     document.getElementById('student-name').textContent = s.name;
-    document.getElementById('student-grade').textContent = s.grade;
+    document.getElementById('student-grade').dataset.grade = s.grade; document.getElementById('student-grade').textContent = gradeText(s.grade);
     document.getElementById('student-points').textContent = s.points;
     document.getElementById('student-wish').textContent = '「' + (s.wish[currentLang] || s.wish.en) + '」';
     document.getElementById('hint-text').textContent = s.hint[currentLang] || s.hint.en;
@@ -1271,6 +1307,13 @@ const ENTAIL_TXT = {
 };
 let entailGuess = null, entailKey = null, entailCheck = null;
 
+// "Grade 3" → 三年級 / Grade 3 / 3.er grado
+function gradeText(g) {
+    const n = Number(String(g).replace(/\D/g, ''));
+    const zh = ['', '一', '二', '三', '四', '五', '六'][n] || n;
+    return { en: g, zh: zh + '年級', es: n + '.º grado' }[currentLang] || g;
+}
+
 function renderEntail() {
     const box = document.getElementById('entail-result');
     if (!box || !entailCheck) return;
@@ -1285,7 +1328,30 @@ function renderEntail() {
         + `<p>${r.entails ? t.yes : t.no}</p>`;
 }
 
-function guessEntail(v) { entailGuess = v; renderEntail(); }
+function guessEntail(v) {
+    if (entailGuess !== null) return;
+    entailGuess = v;
+    renderEntail();
+    document.querySelectorAll('#entail-choices button').forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
+    document.getElementById('entail-next').style.display = '';
+}
+
+// 按「結帳」：先在畫面中央問 KB ⊨ C，答完看模型檢查表，再出結果（這一題不給金幣）
+function checkout() {
+    const s = shopStudents[state.shopIndex];
+    updateLogic(s.points);
+    entailGuess = null;
+    document.getElementById('entail-kb').textContent = document.getElementById('kb-text').textContent;
+    document.querySelectorAll('#entail-choices button').forEach(b => { b.disabled = false; b.style.opacity = ''; });
+    document.getElementById('entail-next').style.display = 'none';
+    renderEntail();
+    document.getElementById('entail-overlay').style.display = 'flex';
+}
+
+function finishCheckout() {
+    document.getElementById('entail-overlay').style.display = 'none';
+    showCheckoutResult();
+}
 
 function updateLogic(budget) {
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
@@ -1328,8 +1394,10 @@ function updateAIDecision(budget, cartTotal) {
         great: { en: '🎯 Great choice! Good value!', zh: '🎯 很棒的選擇！物超所值！', es: '🎯 ¡Gran elección! ¡Buen valor!' },
         optimal: { en: 'OPTIMAL - Max ELO +30!', zh: '最佳決策 - ELO +30！', es: '¡ÓPTIMO - ELO máx +30!' },
         addMore: { en: (n) => `💡 OK, but add ${n}+ pts for max ELO!`, zh: (n) => `💡 可以，但再加 ${n}+ 點可得滿分！`, es: (n) => `💡 OK, ¡pero agrega ${n}+ pts para máx ELO!` },
-        good: { en: 'GOOD - ELO +15', zh: '良好 - ELO +15', es: 'BUENO - ELO +15' }
+        good: { en: 'GOOD - ELO +15', zh: '良好 - ELO +15', es: 'BUENO - ELO +15' },
+        lowPoints: { en: 'These points can’t buy what this student wants, so checkout is +15.', zh: '這些點數買不到這位學生想要的東西，結帳是 +15。', es: 'Los puntos no alcanzan para comprar lo que quiere este estudiante. Al pagar, ganas 15 puntos.' }
     };
+    const student = shopStudents[state.shopIndex];
     
     // 重置高亮
     [eloGood, eloOk, eloBad].forEach(el => {
@@ -1354,6 +1422,14 @@ function updateAIDecision(budget, cartTotal) {
         aiStatus.style.color = '#dc2626';
         eloBad.style.transform = 'scale(1.1)';
         eloBad.style.boxShadow = '0 0 15px rgba(239,68,68,0.5)';
+    } else if (student && student.isLowPoints) {
+        aiSuggestion.textContent = aiTexts.lowPoints[currentLang] || aiTexts.lowPoints.en;
+        aiSuggestion.className = 'text-yellow-700 font-bold';
+        aiStatus.innerHTML = `<span class="text-yellow-600">🔶 ${aiTexts.good[currentLang] || aiTexts.good.en}</span>`;
+        aiStatus.style.background = '#fef9c3';
+        aiStatus.style.color = '#ca8a04';
+        eloOk.style.transform = 'scale(1.1)';
+        eloOk.style.boxShadow = '0 0 15px rgba(202,138,4,0.5)';
     } else if (utilizationRate >= 0.5) {
         aiSuggestion.textContent = aiTexts.great[currentLang] || aiTexts.great.en;
         aiSuggestion.className = 'text-green-600 font-bold';
@@ -1375,7 +1451,7 @@ function updateAIDecision(budget, cartTotal) {
     }
 }
 
-function checkout() {
+function showCheckoutResult() {
     const s = shopStudents[state.shopIndex];
     const total = state.cart.reduce((sum, i) => sum + products[i].price, 0);
     const valid = L2PropLogic.check(total, s.points).entails;
@@ -1428,6 +1504,12 @@ function checkout() {
     
     state.elo += elo;
     state.eloEarned += Math.max(0, elo);
+    // 愛心桶：點數不夠的同學記下剩幾點；其他同學有剩點數就問要不要捐
+    const left = s.points - total;
+    if (s.isLowPoints) state.lowLeft[s.name] = Math.max(0, left);
+    state.donateLeft = (valid && !s.isLowPoints && left > 0) ? left : 0;
+    state.donated = false;
+    renderDonate();
     document.getElementById('happy-count').textContent = state.happyCount;
     document.getElementById('sad-count').textContent = state.sadCount;
     
@@ -1441,7 +1523,8 @@ function checkout() {
     
     // 簡單的邏輯顯示，不說教
     document.getElementById('result-logic').innerHTML = 
-        `Budget: ${s.points} | Cart: ${total} | ${total <= s.points ? '<span class="text-green-600">✓</span>' : '<span class="text-red-600">✗</span>'}`;
+        ({ en: `Points: ${s.points} | Cart: ${total}`, zh: `點數：${s.points}｜購物車：${total}`, es: `Puntos: ${s.points} | Carrito: ${total}` }[currentLang] || `Points: ${s.points} | Cart: ${total}`)
+        + ` | ${total <= s.points ? '<span class="text-green-600">✓</span>' : '<span class="text-red-600">✗</span>'}`;
     
     document.getElementById('result-elo').textContent = (elo >= 0 ? '+' : '') + elo + ' ELO';
     document.getElementById('result-elo').className = 'text-xl font-bold mb-5 ' + (elo >= 0 ? 'text-orange-500' : 'text-red-500');
@@ -1455,8 +1538,144 @@ function checkout() {
 function nextStudent() {
     document.getElementById('result-overlay').style.display = 'none';
     state.shopIndex++;
-    if (state.shopIndex >= shopStudents.length) completeLevel();
+    if (state.shopIndex >= shopStudents.length) openBucket();
     else { loadShopStudent(state.shopIndex); renderProducts(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 愛心桶（故事授權）：同學捐剩下的點數，老師撥給平常有好表現的同學；
+// 桶裡不夠，由老師的班級基金補足。結局一律 6/6。
+// ═══════════════════════════════════════════════════════════════════════════
+const BUCKET_TXT = {
+    zh: {
+        ask: (name, n) => `${name} 還剩 ${n} 點。要把剩下的點數捐進愛心桶嗎？`, give: '捐進愛心桶', keep: '留著',
+        count: n => `🪣 愛心桶：${n} 點`,
+        title: '🪣 愛心桶',
+        intro: n => `愛心桶裡現在有 ${n} 點。老師可以從桶裡撥 Tiger Bucks，給平常有好表現的同學，不夠的由老師的班級基金補足。`,
+        gap: (name, item, n) => `${name} 買${item}還差 ${n} 點。`,
+        sym: ['H = HasItems：購物車裡有東西', 'W = WithinBudget：沒超過點數', 'F = 差額補上（愛心桶加上老師的班級基金）', 'G = 老師確認平常有好表現', 'C = CanCheckout：可以結帳'],
+        before: names => `現在的 KB 推不出 ${names} 可以結帳：還有一種情況是差額沒補上，C 是假的。`,
+        addG: '加上新事實 G',
+        after: '加上新事實 G 和規則 G ⇒ F，只剩一種情況，C 一定是真的。KB ⊨ C。',
+        split: (d, t, g) => `同學捐了 ${d} 點，老師的班級基金補了 ${t} 點，一共 ${g} 點。`,
+        enough: (d, g) => `同學捐了 ${d} 點，差額 ${g} 點已經夠了，老師的班級基金這次不用補。`,
+        and: ' 和 ', end: '看結局'
+    },
+    en: {
+        ask: (name, n) => `${name} has ${n} points left. Put them into the Kindness Bucket?`, give: 'Put them in', keep: 'Keep them',
+        count: n => `🪣 Kindness Bucket: ${n} points`,
+        title: '🪣 Kindness Bucket',
+        intro: n => `The Kindness Bucket now holds ${n} points. The teacher can give Tiger Bucks from the bucket to students who do good things every day, and the teacher's class fund covers whatever the bucket can't.`,
+        gap: (name, item, n) => `${name} needs ${n} more points for the ${item.toLowerCase()}.`,
+        sym: ['H = HasItems: the cart is not empty', 'W = WithinBudget: the cart fits the points', 'F = the gap is covered (the Kindness Bucket plus the teacher\'s class fund)', 'G = the teacher confirms everyday good deeds', 'C = CanCheckout: checkout is allowed'],
+        before: names => `The KB can't yet show that ${names} can check out: in one case the gap isn't covered, and C is false.`,
+        addG: 'Add the new fact G',
+        after: 'With the new fact G and the rule G ⇒ F, only one case is left, and C must be true. KB ⊨ C.',
+        split: (d, t, g) => `Classmates gave ${d} points and the teacher's class fund added ${t}, ${g} in all.`,
+        enough: (d, g) => `Classmates gave ${d} points, enough for the ${g}-point gap, so the teacher's class fund wasn't needed this time.`,
+        and: ' and ', end: 'See the ending'
+    },
+    es: {
+        ask: (name, n) => `A ${name} le quedan ${n} puntos. ¿Quieres ponerlos en el Bote de Bondad?`, give: 'Ponerlos', keep: 'Guardarlos',
+        count: n => `🪣 Bote de Bondad: ${n} puntos`,
+        title: '🪣 Bote de Bondad',
+        intro: n => `El Bote de Bondad tiene ahora ${n} puntos. Su docente puede usar los Tiger Bucks del bote para reconocer las buenas acciones de cada día. Si no alcanzan, el fondo de la clase cubre la diferencia.`,
+        gap: (name, item, n) => `A ${name} le faltan ${n} puntos para comprar este artículo: ${item.toLowerCase()}.`,
+        sym: ['H = HasItems: el carrito no está vacío', 'W = WithinBudget: los puntos disponibles alcanzan para pagar el contenido del carrito', 'F = se cubre la diferencia (el Bote de Bondad más el fondo de clase de su docente)', 'G = su docente confirma buenas acciones de cada día', 'C = CanCheckout: se puede pagar'],
+        before: names => `La KB todavía no demuestra que ${names} puedan pagar. En uno de los casos, la diferencia no se cubre y C es falsa.`,
+        addG: 'Agregar el nuevo hecho G',
+        after: 'Con el nuevo hecho G y la regla G ⇒ F, queda un solo caso y C tiene que ser verdadera. KB ⊨ C.',
+        split: (d, t, g) => `Los compañeros donaron ${d} puntos y el fondo de la clase aportó ${t}: ${g} en total.`,
+        enough: (d, g) => `Los compañeros donaron ${d} puntos, suficientes para cubrir la diferencia de ${g} puntos. Esta vez no hizo falta recurrir al fondo de la clase.`,
+        and: ' y ', end: 'Ver el final'
+    }
+};
+function bucketT() { return BUCKET_TXT[currentLang] || BUCKET_TXT.en; }
+
+function renderDonate() {
+    const box = document.getElementById('donate-box');
+    const s = shopStudents[state.shopIndex];
+    const t = bucketT();
+    if (!s || (!state.donateLeft && !state.donated)) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = '';
+    if (state.donated) { box.innerHTML = `<p class="font-bold text-pink-600">${t.count(state.bucket)}</p>`; return; }
+    box.innerHTML = `<p class="text-sm text-gray-700 mb-2">${t.ask(s.name, state.donateLeft)}</p>`
+        + `<div class="flex gap-2 justify-center"><button type="button" class="btn btn-secondary px-4 py-2" onclick="donate(true)">${t.give}</button>`
+        + `<button type="button" class="btn btn-secondary px-4 py-2" onclick="donate(false)">${t.keep}</button></div>`;
+}
+
+function donate(yes) {
+    if (yes) { state.bucket += state.donateLeft; state.donated = true; playSound('add'); }
+    state.donateLeft = 0;
+    renderDonate();
+}
+
+function bucketPlan() {
+    const lows = shopStudents.filter(x => x.isLowPoints).map(x => {
+        const left = state.lowLeft[x.name] ?? x.points;
+        return { s: x, item: products[x.wishItem], gap: Math.max(0, products[x.wishItem].price - left) };
+    });
+    const gap = lows.reduce((a, x) => a + x.gap, 0);
+    const fromBucket = Math.min(state.bucket, gap);
+    return { lows, gap, fromBucket, fromFund: gap - fromBucket };
+}
+
+function modelTable(r) {
+    const tf = v => v ? 'T' : 'F';
+    const pad = ' style="padding: 0 8px;"';
+    const head = r.symbols.map(x => `<th${pad}>${x}</th>`).join('');
+    const rows = r.models.map(m => `<tr${m.C ? '' : ' style="background:#fee2e2"'}>` + r.symbols.map(x => `<td${pad}${x === 'C' ? ' class="font-bold"' : ''}>${tf(m[x])}</td>`).join('') + '</tr>').join('');
+    return `<p class="mono text-purple-800 my-1">KB = { ${r.kbText.join(', ')} }</p><table class="mono my-1 border border-purple-200 mx-auto"><tr>${head}</tr>${rows}</table>`;
+}
+
+function renderBucket() {
+    const t = bucketT();
+    const plan = bucketPlan();
+    const names = plan.lows.map(x => x.s.name).join(t.and);
+    const symbols = state.bucketStage ? t.sym : t.sym.filter((_, i) => i !== 3);
+    let html = `<p class="text-xl font-bold text-purple-700 mb-2 text-center">${t.title}</p>`
+        + `<p class="mb-2">${t.intro(state.bucket)}</p>`
+        + plan.lows.map(x => `<p class="mb-1">${x.s.avatar} ${x.s.deed[currentLang] || x.s.deed.en}</p>`).join('')
+        + plan.lows.map(x => `<p class="mb-1">${x.item.emoji} ${t.gap(x.s.name, x.item.name[currentLang] || x.item.name.en, x.gap)}</p>`).join('')
+        + `<div class="text-xs text-gray-700 my-2">${symbols.map(x => `<p>${x}</p>`).join('')}</div>`
+        + modelTable(L2PropLogic.bucketCheck(false))
+        + `<p class="mb-2">${t.before(names)}</p>`;
+    if (!state.bucketStage) {
+        html += `<div class="text-center"><button type="button" class="btn btn-primary px-6 py-2" onclick="bucketAddG()">${t.addG}</button></div>`;
+    } else {
+        const gotFn = { en: n => `${n} got what they wanted!`, zh: n => `${n} 買到想要的了！`, es: n => `¡${n} consiguió lo que quería!` };
+        const got = gotFn[currentLang] || gotFn.en;
+        html += modelTable(L2PropLogic.bucketCheck(true))
+            + `<p class="mb-2 font-bold text-green-700">${t.after}</p>`
+            + `<p class="mb-2">${plan.fromFund > 0 ? t.split(plan.fromBucket, plan.fromFund, plan.gap) : t.enough(plan.fromBucket, plan.gap)}</p>`
+            + plan.lows.map(x => `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${got(x.s.name)}</p>`).join('')
+            + `<div class="text-center mt-3"><button type="button" class="btn btn-primary text-lg px-8 py-3" onclick="finishBucket()">${t.end} →</button></div>`;
+    }
+    document.getElementById('bucket-body').innerHTML = html;
+}
+
+function openBucket() {
+    state.bucketStage = 0;
+    renderBucket();
+    document.getElementById('bucket-overlay').style.display = 'flex';
+}
+
+function bucketAddG() {
+    state.bucketStage = 1;
+    playSound('correct');
+    renderBucket();
+    if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+}
+
+function finishBucket() {
+    document.getElementById('bucket-overlay').style.display = 'none';
+    // Marcus 和 Mai 買到想要的東西：從失望改算開心，結局一律 6/6
+    const lows = shopStudents.filter(x => x.isLowPoints).length;
+    state.sadCount = Math.max(0, state.sadCount - lows);
+    state.happyCount += lows;
+    document.getElementById('happy-count').textContent = state.happyCount;
+    document.getElementById('sad-count').textContent = state.sadCount;
+    completeLevel();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1536,6 +1755,11 @@ function resetState() {
     state.cart = [];
     state.happyCount = 0;
     state.sadCount = 0;
+    state.bucket = 0;
+    state.lowLeft = {};
+    state.donateLeft = 0;
+    state.donated = false;
+    state.bucketStage = 0;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
