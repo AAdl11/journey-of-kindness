@@ -659,7 +659,7 @@ const gameState = {
     player: { x: 0, y: 0 }, goal: { x: 7, y: 5 }, garcia: { x: 5, y: 3 },
     obstacles: [{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:4,y:4},{x:4,y:5},{x:6,y:2},{x:6,y:3}],
     visited: [], steps: 0, aiPath: [], aiPathIndex: 0, aiAutoRunning: false, mode: 'player',
-    nearGarcia: false, madeChoice: null, reachedGoal: false, garciaDimmed: false, garciaHint: false, savedGarcia: false, challengeMode: false, hardMode: false
+    nearGarcia: false, madeChoice: null, reachedGoal: false, garciaDimmed: false, garciaHint: false, savedGarcia: false, challengeMode: false, hardMode: false, hintUsed: false
 };
 
 // 地圖配置:平常用 NORMAL,大師挑戰換 MASTER
@@ -838,6 +838,7 @@ function enterChallenge(hard) {
     applyMap(!!hard);   // 大師換難地圖,中階用原圖
     gameState.mode = 'player';
     gameState.challengeMode = true;
+    gameState.hintUsed = false;
     gameState.hardMode = !!hard;
     gameState.stepBudget = hard ? MAP_MASTER.saveOptimal : 12;
     gameState.player = {x: 0, y: 0};
@@ -1170,6 +1171,8 @@ function watchAStar() {
     }
     // A single waypoint hint never moves the player or touches scoring/story flags.
     const target = gameState.savedGarcia ? gameState.goal : gameState.garcia;
+    // 挑戰中用過提示按鈕，這一趟最高只給 2 星（重來或重新挑戰就歸零）；第一次的示範不算
+    if (gameState.challengeMode) gameState.hintUsed = true;
     hintPlayback.active = true;
     hintPlayback.path = null;
     document.getElementById('astar-think-btn').disabled = true;
@@ -1337,9 +1340,8 @@ function showHardFail() {
 function getStars(steps, saved) {
     if (!saved) return 0;
     const best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
-    if (steps <= best) return 3;
-    if (steps <= best + 2) return 2;
-    return 1;
+    const raw = steps <= best ? 3 : (steps <= best + 2 ? 2 : 1);
+    return gameState.hintUsed ? Math.min(raw, 2) : raw;
 }
 function loadBestStars() {
     try { return parseInt(localStorage.getItem('jok_l1_beststars') || '0', 10) || 0; } catch(e) { return 0; }
@@ -1353,12 +1355,14 @@ function renderStars(steps, saved) {
     const best = loadBestStars();
     const filled = '⭐'.repeat(s), empty = '☆'.repeat(3 - s);
     const T = {
-        zh: { got:'本次評星', best:'最佳', tip3:'滿星!你的路跟 A* 找到的最短路一樣短。A* 每次從所有候選格裡挑 f 最小的,不只看身邊那幾格。', tip2:'兩星!離最短只差一點,想想哪一段可以少繞?', tip1:'一星!你救了人。下次試著找出跟 A* 一樣短的路。' },
-        en: { got:'Stars', best:'Best', tip3:'Full stars! Your route is as short as the one A* finds. A* always picks the lowest f among all candidates, not only the cells next to it.', tip2:'Two stars! Almost the shortest. Which part of the route could skip a detour?', tip1:'One star! You saved her. Next time, look for a route as short as the one A* finds.' },
-        es: { got:'Estrellas', best:'Mejor', tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.' }
+        zh: { got:'本次評星', best:'最佳', tip3:'滿星!你的路跟 A* 找到的最短路一樣短。A* 每次從所有候選格裡挑 f 最小的,不只看身邊那幾格。', tip2:'兩星!離最短只差一點,想想哪一段可以少繞?', tip1:'一星!你救了人。下次試著找出跟 A* 一樣短的路。', tipHint:'兩星。你的路跟 A* 一樣短，但這一趟用了提示，最高兩星。不用提示再走一次，就能拿滿星。' },
+        en: { got:'Stars', best:'Best', tip3:'Full stars! Your route is as short as the one A* finds. A* always picks the lowest f among all candidates, not only the cells next to it.', tip2:'Two stars! Almost the shortest. Which part of the route could skip a detour?', tip1:'One star! You saved her. Next time, look for a route as short as the one A* finds.', tipHint:'Two stars. Your route is as short as the one A* finds, but you used a hint this time, so two stars is the most. Walk it again without the hint for full stars.' },
+        es: { got:'Estrellas', best:'Mejor', tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.', tipHint:'Dos estrellas. Tu ruta es tan corta como la de A*, pero esta vez usaste una pista, así que el máximo es dos. Recórrela otra vez sin la pista para ganar todas las estrellas.' }
     };
     const t = T[currentLang] || T.en;
-    const tip = s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1);
+    const best0 = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
+    const capped = gameState.hintUsed && saved && steps <= best0;
+    const tip = capped ? t.tipHint : (s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1));
     return '<div class="star-box">'
         + '<div class="star-row"><span class="star-big">'+filled+'<span class="star-empty">'+empty+'</span></span></div>'
         + '<div class="star-meta">'+t.got+': '+s+'/3　·　'+t.best+': '+ '⭐'.repeat(best) + (best<3?'☆'.repeat(3-best):'') +'</div>'
@@ -1582,6 +1586,7 @@ function makeChoice(choice) {
 // LEVEL COMPLETION
 // ═══════════════════════════════════════════════════════════════════════════
 function resetLevel() {
+    gameState.hintUsed = false;
     if (window.L1Dojo && L1Dojo.resetActive()) return;
     gameState.player = {x:0, y:0};
     gameState.visited = [{x:0, y:0}];
