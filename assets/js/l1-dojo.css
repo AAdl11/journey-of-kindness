@@ -78,5 +78,5 @@ body[data-dojo-view="race"]:has(#dojo-sticky:not([hidden])) #game-screen{padding
 body:has(#dojo-sticky:not([hidden])) .jok-astar-cell{scroll-margin-bottom:90px}
 
 .jok-astar-cell.dojo-slow{background:#f3e3c3;color:#7a4e12}
-.dojo-hint-box{border:1px solid #e5c07b;background:#fff8e6;border-radius:12px;padding:12px;margin:10px 0}
+.dojo-hint-box{border:1px solid #e5c07b;background:#fff8e6;color:#24352a;border-radius:12px;padding:12px;margin:10px 0}
 .dojo-hint-box p{margin:0 0 10px}
