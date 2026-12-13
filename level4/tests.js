@@ -92,7 +92,7 @@ function resetSafeFixture() {
     world = {
       agentPos:{x:1,y:1}, familyPos:{x:4,y:4}, barrierPos:{x:4,y:3},
       dangerZones:[{x:3,y:4}], wumpusPos:{x:3,y:3}, wumpusAlive:true,
-      alive:true, hasFamily:false, escaped:false, trail:null, arrows:1
+      alive:true, hasFamily:false, escaped:false, trail:null, clarity:1
     };
     agent = {visited:new Set(), safe:new Set(), bcProved:new Set(), kb:new Set(), steps:0, elo:1200};
     resolutionMode = false; clarityMode = false; updateKB(1,1); updateDisplays();
@@ -110,7 +110,7 @@ assert.strictEqual(run('agent.steps'), 0, 'tapping a non-adjacent cell must not 
 
 resetSafeFixture();
 run('world.wumpusPos={x:2,y:1}; clarityMode=true; cellAction(2,1)');
-assert.strictEqual(run('world.arrows'), 0, 'Clarity Treasure must be single-use');
+assert.strictEqual(run('world.clarity'), 0, 'Clarity Treasure must be single-use');
 assert.strictEqual(run('world.wumpusAlive'), false, 'explicit adjacent target must dispel the rumor source');
 assert.strictEqual(run('clarityMode'), false, 'Clarity mode must exit after use');
 assert.strictEqual(run('agent.steps'), 0, 'using Clarity Treasure must not move the player');

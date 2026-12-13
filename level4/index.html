@@ -101,7 +101,10 @@
         .grid-cell.bc-proved { background: rgba(168, 85, 247, 0.5); border-color: rgba(168, 85, 247, 0.8); }
         .grid-cell.danger-cell { background: rgba(239, 68, 68, 0.7); border-color: #ef4444; }
         .grid-cell.barrier-cell { background: rgba(251, 146, 60, 0.7); border-color: #f97316; }
-        .grid-cell.family-found { background: rgba(236, 72, 153, 0.6); border-color: #ec4899; }
+        .grid-cell.mist-cleared { background: rgba(148, 163, 184, 0.45); border-color: #cbd5e1; }
+        .mist-fx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; pointer-events: none; z-index: 3; animation: mistClear 1.4s ease-out forwards; }
+        @keyframes mistClear { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.9); filter: blur(6px); } }
+        @media (prefers-reduced-motion: reduce) { .mist-fx { animation: mistFade 0.8s linear forwards; } @keyframes mistFade { from { opacity: 1; } to { opacity: 0; } } }
         .home-target { box-shadow: 0 0 14px 3px rgba(251,191,36,0.8) inset, 0 0 10px rgba(251,191,36,0.6); animation: homePulse 1.2s ease-in-out infinite; }
         body.tier-master #kb-display { display:none; }
         body.tier-master #bc-display { display:none; }
@@ -500,7 +503,7 @@
                     <div>👣 <span data-en="Visited" data-zh="已訪" data-es="Visitado">已訪</span></div>
                     <div>✅ <span data-en="Inferred" data-zh="推理" data-es="Inferido">推理</span></div>
                     <div>👻 <span data-en="Rumor source" data-zh="謠言源" data-es="Fuente del rumor">謠言源</span></div>
-                    <div>🎯 <span data-en="Dispelled" data-zh="澄清" data-es="Disipado">澄清</span></div>
+                    <div>🌫️ <span data-en="Dispelled" data-zh="澄清" data-es="Disipado">澄清</span></div>
                 </div>
             </div>
             
@@ -548,7 +551,7 @@
                 <div style="font-size:12px;line-height:1.8;">
                     <div><span data-en="Position" data-zh="位置" data-es="Posición">位置</span>: <span id="pos-display" style="color:#60a5fa;">(1,1)</span></div>
                     <div><span data-en="Found" data-zh="找到" data-es="Encontrado">找到</span>: <span id="found-display">❌</span></div>
-                    <div><span data-en="Clarity" data-zh="澄清力" data-es="Claridad">澄清力</span>: <span id="arrows-display" style="color:#fbbf24;">1</span></div>
+                    <div><span data-en="Clarity" data-zh="澄清力" data-es="Claridad">澄清力</span>: <span id="clarity-display" style="color:#fbbf24;">1</span></div>
                     <div><span data-en="Status" data-zh="狀態" data-es="Estado">狀態</span>: <span id="status-display" style="color:#4ade80;">🟢 進行中</span></div>
                 </div>
             </div>
@@ -650,7 +653,7 @@ let world = {
     hasFamily: false,
     escaped: false,
     trail: null,
-    arrows: 1
+    clarity: 1
 };
 
 let agent = {
@@ -722,37 +725,46 @@ function playDangerSound() {
     } catch(e) { console.log('Audio error:', e); }
 }
 
-function playArrowSound() {
+function playMistSound() {
+    // 輕柔的「咻」：一小段白噪音經低通濾波，音量很小
     try {
         const ctx = initAudio();
-        const osc = ctx.createOscillator();
+        const len = Math.floor(ctx.sampleRate * 0.6);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1800, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.6);
         const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(800, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start(ctx.currentTime);
+        src.stop(ctx.currentTime + 0.6);
     } catch(e) { console.log('Audio error:', e); }
 }
 
-function playWumpusDeathSound() {
+function playMistClearSound() {
+    // 霧散開時一聲輕鈴：兩個正弦泛音慢慢淡出
     try {
         const ctx = initAudio();
-        [400, 300, 200, 100].forEach((freq, i) => {
+        [[880, 0.10], [1320, 0.05]].forEach(([freq, vol]) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
-            gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.15);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.15);
-            osc.start(ctx.currentTime + i * 0.15);
-            osc.stop(ctx.currentTime + i * 0.15 + 0.15);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.0001, ctx.currentTime + 0.25);
+            gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.6);
+            osc.start(ctx.currentTime + 0.25);
+            osc.stop(ctx.currentTime + 1.6);
         });
     } catch(e) { console.log('Audio error:', e); }
 }
@@ -899,6 +911,7 @@ function getPercepts(x, y) {
 // ═══════════════════════════════════════════════════════════════════════════
 let resolutionMode = false;
 let clarityMode = false;
+let mistFx = null; // { x, y, t }：澄清寶物用在哪一格，畫面在那格播霧氣散開
 const RES_MAX_STEPS = 4000;
 
 const resNeg    = L => L.startsWith('-') ? L.slice(1) : '-' + L;
@@ -998,7 +1011,7 @@ function resBuildKB() {
         if (p.murmur) push(resClause(...ns.map(n => 'L' + n.x + ',' + n.y)));
         else          ns.forEach(n => push(resClause('-L' + n.x + ',' + n.y)));
     }
-    // 澄清寶物命中謠言源之後，全圖都沒有謠言源了（和 shootArrow 加入的 NotRumor 一致）
+    // 澄清寶物命中謠言源之後，全圖都沒有謠言源了（和 useClarity 加入的 NotRumor 一致）
     if ([...agent.kb].some(f => f.startsWith('RumorCleared('))) {
         for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) push(resClause('-W' + cx + ',' + cy));
     }
@@ -1081,7 +1094,7 @@ function updateInteractionUI() {
     if (clarityBtn) {
         clarityBtn.classList.toggle('mode-active', clarityMode);
         clarityBtn.setAttribute('aria-pressed', String(clarityMode));
-        clarityBtn.disabled = !world.alive || world.escaped || world.arrows <= 0;
+        clarityBtn.disabled = !world.alive || world.escaped || world.clarity <= 0;
     }
     if (resolutionBtn) {
         resolutionBtn.classList.toggle('mode-active', resolutionMode);
@@ -1098,7 +1111,7 @@ function resetInteractionModes() {
 
 function toggleClarityTool() {
     if (!world.alive || world.escaped) return;
-    if (world.arrows <= 0) {
+    if (world.clarity <= 0) {
         showStory('💭 ' + (currentLang === 'en' ? 'No Clarity Treasure remains.' : (currentLang === 'es' ? 'No queda ningún Tesoro de claridad.' : '澄清寶物已經用完了。')));
         return;
     }
@@ -1119,7 +1132,7 @@ function toggleResolution() {
 function cellAction(x, y) {
     if (!world.alive || world.escaped) return;
     if (clarityMode) {
-        if (shootArrow(x, y)) clarityMode = false;
+        if (useClarity(x, y)) clarityMode = false;
         updateInteractionUI();
         renderGrid();
         return;
@@ -1299,14 +1312,14 @@ function backwardChain(x, y) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DISPEL RUMORS (replaces shooting Wumpus - story-friendly)
+// CLARITY TREASURE · 霧氣散開（第二輪：取代射箭的程式、音效與靶心圖示）
 // ═══════════════════════════════════════════════════════════════════════════
 // FIX-4/6 · 澄清行動改為「指定目標格」。
 // 決策層（AI）傳入由知識庫推得的座標；世界只負責解析命中與否，
 // 結果以 percept 形式回到 KB，世界座標不再直接寫入知識庫。
 // 註：一次性、相鄰作用，屬 JOK 自訂 action model，非 AIMA 原版具方向性的長距 Shoot。
-function shootArrow(tx, ty) {
-    if (world.arrows <= 0) {
+function useClarity(tx, ty) {
+    if (world.clarity <= 0) {
         showStory('💭 ' + (currentLang === 'en' ? 'No clarity power left.' : (currentLang === 'es' ? 'Sin poder de aclaración.' : '澄清力已經用完了。')));
         return false;
     }
@@ -1333,8 +1346,9 @@ function shootArrow(tx, ty) {
         return false;
     }
 
-    playArrowSound();
-    world.arrows--;
+    playMistSound();
+    world.clarity--;
+    mistFx = { x: target.x, y: target.y, t: Date.now() };
 
     // 物理層：世界解析命中（世界知道自己的真相，這一層合法）
     const hit = !!(world.wumpusPos && world.wumpusAlive
@@ -1344,12 +1358,12 @@ function shootArrow(tx, ty) {
 
     if (hit) {
         world.wumpusAlive = false;
-        playWumpusDeathSound();
+        playMistClearSound();
         // 撤回過期事實：謠言源已散，舊的氣息不再蘊涵任何事
         for (const f of Array.from(agent.kb)) if (/^Stench\(/.test(f)) agent.kb.delete(f);
         addFact(`RumorCleared(${target.x},${target.y})`);
         for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) addFact(`NotRumor(${cx},${cy})`);
-        showStory('👻🎯 ' + (currentLang === 'en'
+        showStory('👻🌫️ ' + (currentLang === 'en'
             ? `Truth revealed at (${target.x},${target.y}) — the rumor is dispelled.`
             : (currentLang === 'es'
                 ? `Verdad revelada en (${target.x},${target.y}) — el rumor se disipa.`
@@ -1595,11 +1609,11 @@ function aiStep() {
     }
     
     // FIX-5 · 決策層只讀知識庫與自己的資源，世界真相一概不看
-    if (world.arrows > 0) {
+    if (world.clarity > 0) {
         const cand = inferRumorCandidates();
         if (cand.length === 1 && Math.abs(cand[0].x - x) + Math.abs(cand[0].y - y) === 1) {
-            showStory('🎯 ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}) — dispelling.` : (currentLang === 'es' ? `La BC infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
-            shootArrow(cand[0].x, cand[0].y); return;
+            showStory('🌫️ ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}) — dispelling.` : (currentLang === 'es' ? `La BC infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
+            useClarity(cand[0].x, cand[0].y); return;
         }
     }
 
@@ -1699,7 +1713,7 @@ function newRandomWorld() {
         hasFamily: false,
         escaped: false,
     trail: null,
-        arrows: (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0
+        clarity: (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0
     };
     
     agent = {
@@ -1743,7 +1757,7 @@ function resetGame() {
     world.escaped = false;
     world.wumpusAlive = world.wumpusPos !== null;
     // FIX-3 · 與 newRandomWorld 對齊：4×4 challenge/master 同樣配一次澄清力
-    world.arrows = (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0;
+    world.clarity = (GRID_SIZE >= 5 || TIER !== 'basic') ? 1 : 0;
 
     agent.visited = new Set();
     agent.safe = new Set();
@@ -1771,8 +1785,8 @@ function updateDisplays() {
     document.getElementById('elo-display').textContent = agent.elo;
     document.getElementById('pos-display').textContent = `(${world.agentPos.x},${world.agentPos.y})`;
     document.getElementById('found-display').textContent = world.hasFamily ? '✅' : '❌';
-    document.getElementById('arrows-display').textContent = world.arrows;
-    document.getElementById('clarity-count').textContent = world.arrows;
+    document.getElementById('clarity-display').textContent = world.clarity;
+    document.getElementById('clarity-count').textContent = world.clarity;
     document.getElementById('status-display').textContent = world.alive
         ? '🟢 ' + ({ en: 'Active', zh: '進行中', es: 'En curso' }[currentLang] || 'Active')
         : '🔴 ' + ({ en: 'Game over', zh: '遊戲結束', es: 'Fin del juego' }[currentLang] || 'Game over');
@@ -1819,7 +1833,7 @@ function renderGrid() {
             const adjacentVisited = getNeighbors(x, y).some(n => agent.visited.has(posKey(n.x, n.y)));
             if (isDanger && adjacentVisited) cls += ' danger-cell';
             if (isBarrier && adjacentVisited) cls += ' barrier-cell';
-            if (isWumpus && !world.wumpusAlive) cls += ' family-found';
+            if (isWumpus && !world.wumpusAlive) cls += ' mist-cleared';
             if (world.hasFamily && x === 1 && y === 1 && !isAgent) cls += ' home-target'; // Show killed wumpus
             
             // Percepts
@@ -1838,7 +1852,7 @@ function renderGrid() {
             else if (isFamily && !world.hasFamily) content = '🏠';
             else if (isFamily && world.hasFamily && isVisited) content = '✅';
             else if (isWumpus && world.wumpusAlive && adjacentVisited) content = '👻';
-            else if (isWumpus && !world.wumpusAlive) content = '🎯';
+            else if (isWumpus && !world.wumpusAlive) content = '🌫️';
             else if (isDanger && adjacentVisited) content = '⚠️';
             else if (isBarrier && adjacentVisited) content = '🚧';
             else if (world.hasFamily && world.trail && world.trail.x === x && world.trail.y === y) content = '👨‍👩‍👧';
@@ -1847,10 +1861,13 @@ function renderGrid() {
             else if (isBCProved) content = '✅';
             
             const CELL_LABEL = { '⚠️': { zh: '危險', en: 'Danger', es: 'Peligro' }, '👻': { zh: '謠言源', en: 'Rumor source', es: 'Fuente del rumor' } };
+            const mistAge = (mistFx && mistFx.x === x && mistFx.y === y) ? Date.now() - mistFx.t : Infinity;
+            const mistHTML = mistAge < 1400 ? `<div class="mist-fx" aria-hidden="true" style="animation-delay:-${mistAge}ms">🌫️</div>` : '';
             const cellLabel = CELL_LABEL[content] ? (CELL_LABEL[content][currentLang] || CELL_LABEL[content].en) : '';
             html += `<button type="button" class="${cls}" aria-label="(${x},${y})${cellLabel ? ' ' + cellLabel : ''}" onclick="cellAction(${x},${y})">
                 ${perceptHTML ? `<div class="cell-percepts">${perceptHTML}</div>` : ''}
                 <div class="cell-content">${content}</div>
+                ${mistHTML}
                 ${cellLabel ? `<div class="cell-label">${cellLabel}</div>` : ''}
             </button>`;
         }
@@ -1954,7 +1971,7 @@ function goBack() {
 document.addEventListener('DOMContentLoaded', () => {
     newRandomWorld();
     console.log('Level 4 KB-Agent Final Version loaded!');
-    console.log('Use WASD/Arrows to move, SPACE to shoot');
+    console.log('Use WASD/Arrows to move, SPACE to select the Clarity Treasure');
 });
 
 // level_abandon：中途離開（未死、未救援、走過至少一步）才記，transport 用 beacon
