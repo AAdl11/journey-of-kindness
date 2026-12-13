@@ -401,15 +401,24 @@
             <h1 class="text-8xl font-black text-white mb-8" style="text-shadow: 0 6px 40px rgba(0,0,0,0.9);">2006</h1>
             
             <div class="mb-8" style="background: rgba(0,0,0,0.35); backdrop-filter: blur(5px); border-radius: 24px; padding: 28px;">
-                <p class="text-xl text-gray-300 mb-4 leading-relaxed" data-zh="一所小學。一個孩子蹲在走廊的角落..." data-en="An elementary school. A child crouches in the hallway corner..." data-es="Una escuela primaria. En el rincón del pasillo, un niño o una niña se agacha...">
-                    一所小學。一個孩子蹲在走廊的角落...
+                <p class="text-xl text-gray-300 mb-4 leading-relaxed" data-zh="一所小學。一個孩子蹲在角落..." data-en="An elementary school. A child crouches in a corner..." data-es="Una escuela primaria. En un rincón, un niño o una niña se agacha...">
+                    一所小學。一個孩子蹲在角落...
                 </p>
                 <p class="text-3xl font-black text-white" data-zh="把生米往嘴裡塞。" data-en="Putting raw rice into their mouth." data-es="Metiéndose arroz crudo en la boca.">
                     把生米往嘴裡塞。
                 </p>
             </div>
             
-            <p class="text-amber-400 text-2xl font-bold mb-10" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);" data-zh="直到有人決定走進來。" data-en="Until someone decided to walk in." data-es="Hasta que alguien decidió entrar.">直到有人決定走進來。</p>
+            <!-- 待明暺審（12/12 定案換句，草稿）：原句「直到有人決定走進來。」時間順序與事實相反，志工當時已在發放現場。 -->
+            <p class="text-amber-400 text-2xl font-bold mb-10" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);" data-zh="穿著藍天白雲的志工看見了，決定留下來。" data-en="Tzu Chi volunteers in blue and white saw it, and decided to stay." data-es="El voluntariado de Tzu Chi, de azul y blanco, lo vio y decidió quedarse.">穿著藍天白雲的志工看見了，決定留下來。</p>
+
+            <!-- 生米故事四行（故事授權，待明暺審）。按「開始故事」後出現。第 3 行「一兩天」待明暺向黃淑雲師姊確認。 -->
+            <div id="riceStory" class="mb-8 text-left" style="display: none; background: rgba(0,0,0,0.65); backdrop-filter: blur(5px); border-radius: 20px; padding: 20px 24px;">
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="慈濟志工和食物銀行合作，把食物袋送到學校，給造冊的孩子，放學帶回家。" data-en="Tzu Chi volunteers worked with a food bank to bring food bags to a school, for the children on the list to take home after school." data-es="Voluntarios de Tzu Chi trabajaron con un banco de alimentos para llevar bolsas de comida a una escuela, para el alumnado de la lista, que las llevaba a casa después de clases.">慈濟志工和食物銀行合作，把食物袋送到學校，給造冊的孩子，放學帶回家。</p>
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="有一天，在發放現場的角落，一個孩子拿起生米就吃。" data-en="One day, in a corner of the distribution site, a child picked up raw rice and ate it." data-es="Un día, en un rincón del lugar de la entrega, alguien de la lista tomó arroz crudo y se lo comió.">有一天，在發放現場的角落，一個孩子拿起生米就吃。</p>
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="黃淑雲師姊問孩子幾天沒吃了，孩子說一兩天。" data-en="Sister Roxanne asked the child how many days since they had last eaten. The child said one or two days." data-es="La Hermana Roxanne le preguntó cuántos días llevaba sin comer. La respuesta fue: uno o dos días.">黃淑雲師姊問孩子幾天沒吃了，孩子說一兩天。</p>
+                <p class="text-base text-gray-300 leading-relaxed" data-zh="這段經過，是黃淑雲師姊親口告訴作者的。" data-en="Sister Roxanne told this to the author herself." data-es="La Hermana Roxanne se lo contó a la autora en persona.">這段經過，是黃淑雲師姊親口告訴作者的。</p>
+            </div>
             
             <button id="openingStartBtn" class="btn-primary glow text-xl" onclick="startOpeningStory()">
                 ▶ <span data-zh="開始故事" data-en="Start Story" data-es="Comenzar la historia">開始故事</span>
@@ -1138,6 +1147,8 @@ function startOpeningStory() {
     document.getElementById('musicBtn').textContent = '🔊';
     playMusic('music-opening');
     document.getElementById('openingStartBtn').style.display = 'none';
+    const riceStory = document.getElementById('riceStory');
+    if (riceStory) riceStory.style.display = 'block';
     document.getElementById('openingContinueBtn').style.display = 'inline-flex';
 }
 
