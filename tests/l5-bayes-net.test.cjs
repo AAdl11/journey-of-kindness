@@ -80,7 +80,8 @@ check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && 
   check('有 MAX_VISITS', !!m);
   check('開場人數 = MAX_VISITS', !!m && page.includes('拜訪 <strong>' + m[1] + ' 位</strong>') && page.includes('can visit ' + m[1] + ' neighbors'));
   check('選擇上限用 MAX_VISITS，不再寫死 3', page.includes('state.selected.length < MAX_VISITS') && page.includes('state.selected.length >= MAX_VISITS') && !/state\.selected\.length (<|>=) 3/.test(page));
-  check('計數顯示 n/MAX_VISITS', page.includes('id="selected-max"') && page.includes("getElementById('selected-max').textContent = MAX_VISITS") && !page.includes('</span>/3</p>'));
+  // 第二輪 25：計數改成完整句子，上限仍由 MAX_VISITS 帶入
+  check('計數顯示 n 與 MAX_VISITS', page.includes('id="selected-max"') && page.includes('(state.selected.length, MAX_VISITS)') && !page.includes('</span>/3</p>'));
 }
 console.log(`l5-bayes-net: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
