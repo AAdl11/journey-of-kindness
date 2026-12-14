@@ -339,13 +339,13 @@
                 <div id="story-area" class="story-box hidden"></div>
                 
                 <div class="controls-bar">
-                    <button id="ai-auto-btn" onclick="aiAutoDemo()" class="ctrl-btn ai-auto" title="AI 示範"><span class="ci">🤖</span></button>
-                    <button onclick="switchToPlayer()" class="ctrl-btn player-mode" title="自己玩"><span class="ci">🎮</span></button>
-                    <button id="ai-back-btn" onclick="aiStepBack()" class="ctrl-btn backward mini" title="退一步"><span class="ci">⏮</span></button>
-                    <button id="ai-forward-btn" onclick="aiStepForward()" class="ctrl-btn forward hero" title="下一步"><span class="ci">▶</span></button>
-                    <button onclick="resetLevel()" class="ctrl-btn reset" title="重來"><span class="ci">↻</span></button>
-                    <button id="complete-btn" onclick="completeLevel()" class="ctrl-btn complete hidden" title="完成"><span class="ci">✓</span></button>
-                    <button id="sound-btn" onclick="toggleAllSound()" class="ctrl-btn sound" title="聲音開關"><span class="ci">🔊</span></button>
+                    <button id="ai-auto-btn" onclick="aiAutoDemo()" class="ctrl-btn ai-auto" title="AI 示範" data-title-en="AI demo" data-title-zh="AI 示範" data-title-es="Demo de IA"><span class="ci">🤖</span></button>
+                    <button onclick="switchToPlayer()" class="ctrl-btn player-mode" title="自己玩" data-title-en="Play it myself" data-title-zh="自己玩" data-title-es="Jugar yo"><span class="ci">🎮</span></button>
+                    <button id="ai-back-btn" onclick="aiStepBack()" class="ctrl-btn backward mini" title="退一步" data-title-en="Step back" data-title-zh="退一步" data-title-es="Paso atrás"><span class="ci">⏮</span></button>
+                    <button id="ai-forward-btn" onclick="aiStepForward()" class="ctrl-btn forward hero" title="下一步" data-title-en="Next step" data-title-zh="下一步" data-title-es="Siguiente paso"><span class="ci">▶</span></button>
+                    <button onclick="resetLevel()" class="ctrl-btn reset" title="重來" data-title-en="Restart" data-title-zh="重來" data-title-es="Reiniciar"><span class="ci">↻</span></button>
+                    <button id="complete-btn" onclick="completeLevel()" class="ctrl-btn complete hidden" title="完成" data-title-en="Finish" data-title-zh="完成" data-title-es="Terminar"><span class="ci">✓</span></button>
+                    <button id="sound-btn" onclick="toggleAllSound()" class="ctrl-btn sound" title="聲音開關" data-title-en="Sound on/off" data-title-zh="聲音開關" data-title-es="Sonido sí/no"><span class="ci">🔊</span></button>
                 </div>
             </div>
             
@@ -456,6 +456,10 @@ function setLang(lang) {
     document.querySelectorAll('[data-en][data-zh]').forEach(el => {
         const text = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
         el.textContent = text;
+    });
+    // hover tooltips on the control buttons (12/13 wording)
+    document.querySelectorAll('[data-title-en]').forEach(el => {
+        el.title = el.getAttribute('data-title-' + lang) || el.getAttribute('data-title-en');
     });
     if (typeof searchViz !== 'undefined' && searchViz.active) updateSubtitle();
 }

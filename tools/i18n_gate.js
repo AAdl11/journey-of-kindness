@@ -105,7 +105,10 @@ for (const lvl of ATTR_LEVELS) {
      · a title / aria-label / placeholder / alt with Chinese and no English;
      · an inline-script  .innerHTML / .textContent / .innerText = '…中文…';
    Known items are listed below by exact text with a reason. Anything new
-   fails the gate. PENDING items wait for owner wording and print a warning.
+   fails the gate. PENDING items wait for owner wording and print a warning
+   (none left after the 12/13 evening wording). A title / aria-label /
+   placeholder / alt counts as translated when the element also carries
+   data-<attr>-es (Level 1's control tooltips use data-title-en/zh/es).
    RUNTIME items are placeholders that script replaces before they show in
    EN/ES (checked by an EN/ES browser walk on 12/13). */
 const CJK_PAGES = ['index.html', 'gallery.html', 'outro.html', 'level1/index.html', 'level2/index.html',
@@ -116,21 +119,12 @@ const CJK_KNOWN = {
         'text: Happy Campus 幸福校園': 'DESIGN bilingual place tag',
         'text: Happy Community 幸福社區': 'DESIGN bilingual place tag',
         'text: Happy Family 幸福家庭': 'DESIGN bilingual place tag',
-        'text: Level 4 原型': 'PENDING 原型 has no existing EN/ES word',
-        'text: Level 2 原型': 'PENDING 原型 has no existing EN/ES word',
     },
     'outro.html': {
         'text: © 2026 Mei Hsien Hsu 許美嫻 · AI Certificate, Las Positas College': 'DESIGN credit, name',
         'text: Journey of Kindness 善的旅程': 'DESIGN bilingual title',
     },
     'level1/index.html': {
-        '@title: AI 示範': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 自己玩': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 退一步': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 下一步': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 重來': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 完成': 'PENDING hover tooltip, no existing EN/ES word',
-        '@title: 聲音開關': 'PENDING hover tooltip, no existing EN/ES word',
         'text: 準備...': 'RUNTIME breath counter',
     },
     'level2/index.html': {
@@ -146,12 +140,10 @@ const CJK_KNOWN = {
         'text: — 證嚴法師靜思語': 'DESIGN credit, not touched',
     },
     'level3/index.html': {
-        'text: 準備...': 'PENDING breath counter shows in EN/ES, no existing word',
         'text: 跟隨呼吸...': 'RUNTIME breath label',
     },
     'level4/index.html': {
         'text: 🟢 進行中': 'RUNTIME status',
-        'script innerHTML= ⏹️ <span>停止</span>': 'PENDING Stop label, no existing EN/ES word',
     },
     'level5/index.html': {
         'text: 第': 'RUNTIME round counter',
@@ -184,7 +176,8 @@ function findHardcodedChinese(src) {
             || /\bclass="[^"]*\b(text-zh|text-zh-inline|chinese)\b/.test(tok) || /\blang="zh/.test(tok);
         for (const a of ['title', 'aria-label', 'placeholder', 'alt']) {
             const m = tok.match(new RegExp('\\b' + a + '="([^"]*)"'));
-            if (m && CJK.test(m[1]) && !/[A-Za-z]{3}/.test(m[1]) && !/\bdata-i18n-static="/.test(tok)) gaps.push('@' + a + ': ' + m[1]);
+            if (m && CJK.test(m[1]) && !/[A-Za-z]{3}/.test(m[1]) && !/\bdata-i18n-static="/.test(tok)
+                && !new RegExp('\\bdata-' + a + '-es="[^"]+"').test(tok)) gaps.push('@' + a + ': ' + m[1]);
         }
         if (!voidTags.has(tag) && !/\/>$/.test(tok)) stack.push({ tag, marked });
     }

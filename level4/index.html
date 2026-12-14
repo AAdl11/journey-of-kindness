@@ -1683,7 +1683,8 @@ function runAIDemo() {
     progressSave(L => { L.aiDemos++; });
     
     aiDemoRunning = true;
-    document.getElementById('demo-btn').innerHTML = '⏹️ <span>停止</span>';
+    const stopLabel = { en: 'Stop', zh: '停止', es: 'Detener' };
+    document.getElementById('demo-btn').innerHTML = '⏹️ <span data-en="Stop" data-zh="停止" data-es="Detener">' + (stopLabel[currentLang] || stopLabel.en) + '</span>';
     
     aiDemoInterval = setInterval(() => {
         if (!world.alive || world.escaped) {

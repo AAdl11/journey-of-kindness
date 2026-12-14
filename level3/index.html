@@ -491,7 +491,7 @@
         <h2 class="text-3xl font-bold text-white mb-8 lang-text" style="text-shadow: 0 0 30px rgba(251, 191, 36, 0.8);" data-en="Ataraxy Portico" data-zh="靜心之門" data-es="Portal de la Serenidad">靜心之門</h2>
         
         <div class="breath-ring mx-auto mb-6">
-            <span id="breath-counter" class="text-2xl font-bold mono" style="color: #fbbf24; text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.8); transition: transform 0.5s ease-in-out;">準備...</span>
+            <span id="breath-counter" class="text-2xl font-bold mono" style="color: #fbbf24; text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.8); transition: transform 0.5s ease-in-out;" data-en="Get ready..." data-zh="準備..." data-es="Prepárate...">準備...</span>
         </div>
         
         <p id="breath-instruction" class="text-xl mb-8 font-bold" style="color: #fcd34d; text-shadow: 0 0 10px #000, 0 0 20px #000;">跟隨呼吸...</p>
@@ -1015,11 +1015,14 @@ function openMeditationGate() {
     const breathTexts = {
         inhale: { en: 'Inhale...', zh: '深呼吸...', es: 'Inhala...' },
         exhale: { en: 'Exhale...', zh: '吐氣...', es: 'Exhala...' },
+        ready: { en: 'Get ready...', zh: '準備...', es: 'Prepárate...' },
         follow: { en: 'Follow the breathing...', zh: '跟隨呼吸...', es: 'Sigue la respiración...' },
         complete: { en: 'Breathe completed ✨', zh: '呼吸完成 ✨', es: 'Respiración completada ✨' },
         done: '🙏'
     };
     
+    // 呼吸開始前的「準備...」跟著語言（12/13 用字）；結束後的 🙏 不動
+    if (Object.values(breathTexts.ready).includes(counter.textContent)) counter.textContent = breathTexts.ready[currentLang] || breathTexts.ready.en;
     // 初始化指示文字
     instruction.textContent = breathTexts.follow[currentLang] || breathTexts.follow.en;
     
