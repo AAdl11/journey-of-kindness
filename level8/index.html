@@ -106,7 +106,12 @@ button { min-height: 44px; min-width: 44px; }
 .overlay-panel { position: fixed; inset: 0; z-index: 1500; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 .overlay-panel.open { display: flex; }
 
-.bottom-nav { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; gap: 8px; background: rgba(15,23,42,.9); border: 1px solid rgba(148,163,184,.3); padding: 4px 12px; border-radius: 30px; }
+.bottom-nav { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; gap: 8px; background: rgba(15,23,42,.9); border: 1px solid rgba(148,163,184,.3); padding: 4px 12px; border-radius: 30px; max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; }
+.bottom-nav button:disabled { opacity: .45; cursor: default; }
+
+/* ═══ Goal line + first-visit AI demo (same pattern as the L1 Dojo) ═══ */
+.goal-line { max-width: 620px; width: calc(100% - 24px); margin: 0 auto 4px; padding: 8px 12px; border-radius: 12px; background: rgba(251,191,36,.16); border: 1px solid rgba(251,191,36,.55); color: #fde68a; font-weight: 700; font-size: .9rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.tile.held { outline: 3px solid #38bdf8; outline-offset: -3px; }
 .bottom-nav button { background: transparent; border: none; color: #e2e8f0; font-weight: 700; cursor: pointer; font-size: .85rem; padding: 8px 10px; }
 
 /* ═══ Mobile portrait (390×844 baseline) — Android avoids large blur ═══ */
@@ -159,13 +164,29 @@ button { min-height: 44px; min-width: 44px; }
       <span>2️⃣ <b data-str="act2Name"></b> — <span data-str="act2Title"></span></span>
       <span>3️⃣ <b data-str="act3Name"></b> — <span data-str="act3Title"></span></span>
     </div>
-    <button class="btn-primary" id="btn-start" onclick="startMission()" data-str="startMission"></button>
+    <button class="btn-primary" id="btn-start" onclick="showGuide()" data-str="startMission"></button>
     <p data-str="musicNone" style="font-size:.75rem; color:#64748b; margin-top:12px;"></p>
+  </div>
+</div>
+
+<!-- ═══ GUIDE (round 2, item 35): 30-second plain-language guide before Act 1 ═══ -->
+<div id="screen-guide" class="screen bg-intro" style="justify-content:center; padding: 70px 12px 90px;">
+  <div class="card-dark fade-in-up">
+    <h2 data-str="guideTitle" style="font-size:1.25rem; color:#fbbf24; margin-bottom:10px; text-align:center;"></h2>
+    <p data-str="guideRole" style="margin-bottom:10px; line-height:1.6;"></p>
+    <ul style="padding-left:18px; margin-bottom:16px; line-height:1.6; display:flex; flex-direction:column; gap:6px;">
+      <li data-str="guideBoard"></li>
+      <li data-str="guideAct1"></li>
+      <li data-str="guideAct2"></li>
+      <li data-str="guideAct3"></li>
+    </ul>
+    <div style="text-align:center;"><button class="btn-primary" id="btn-guide-go" onclick="startMission()" data-str="guideGo"></button></div>
   </div>
 </div>
 
 <!-- ═══ ACT BOARD (Acts 1 & 3) ═══ -->
 <div id="screen-act" class="screen bg-grove" style="padding: 58px 0 80px;">
+  <p class="goal-line" id="goal-line" role="note"></p>
   <div class="hud">
     <span class="hud-chip" id="hud-act"></span>
     <span class="hud-chip" id="hud-time"></span>
@@ -183,6 +204,7 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ TREE VIEW (Act 1 reveal + Act 2 pruning) ═══ -->
 <div id="screen-tree" class="screen bg-intro" style="padding: 58px 0 80px;">
+  <p class="goal-line" id="tree-goal-line" role="note"></p>
   <div class="hud"><span class="hud-chip" id="tree-hud-act"></span><span class="hud-chip mono" id="tree-counter"></span></div>
   <p class="narrator" id="tree-narrator" role="status" aria-live="polite"></p>
   <div class="branch-heads" id="branch-heads"></div>
@@ -214,6 +236,7 @@ button { min-height: 44px; min-width: 44px; }
       <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="goHome()" data-str="home"></button>
       <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="location.reload()" data-str="replay"></button>
       <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="window.location.href='../level7/index.html'" data-str="prevLevel"></button>
+      <button class="btn-primary" id="btn-to-outro" onclick="window.location.href='../outro.html'" data-str="toOutro"></button>
     </div>
   </div>
 </div>
@@ -254,6 +277,7 @@ button { min-height: 44px; min-width: 44px; }
 </div>
 
 <div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button id="btn-replay-demo" onclick="replayDemo()" data-str="replayDemo" style="display:none;"></button>
   <button onclick="restartAct()" data-str="restartAct"></button>
 </div>
 
@@ -288,6 +312,18 @@ let revealTimer = null;
 let prunePick = null;
 let treeScale = 1;
 let pawnFrame = 0;
+let demoActive = false;                   /* first-visit Act 1 demo is playing */
+let actToken = 0;                         /* bumped on every act start / menu; stale timers compare and bail */
+function clearPrediction() {
+  pendingPredict = null;
+  document.getElementById('predict-chips').innerHTML = '';
+  const pm = document.getElementById('predict-edge'); if (pm) pm.remove();
+}
+let demoToken = 0;                        /* bumps to cancel a running demo */
+let demoSaved = null;                     /* player state held while the demo plays */
+let heldTap = null;                       /* a tap made during the demo, replayed at hand-over */
+let demoSeenMem = false;                  /* fallback when localStorage is unavailable */
+let awaitingPlayer = false;               /* true only while a MAX turn waits for input */
 
 /* ── i18n ──────────────────────────────────────────────────────────────── */
 function t(key) { return (STR[lang] && STR[lang][key]) || STR.en[key] || key; }
@@ -299,6 +335,10 @@ function setLang(next) {
   document.getElementById('board').setAttribute('aria-label', t('a11yBoard'));
   document.getElementById('tree-scroll').setAttribute('aria-label', t('a11yTree'));
   if (G) renderHud();
+  if (treeData) document.querySelectorAll('.branch-head').forEach(function (b, i) {
+    const c = treeData.root.children[i];
+    if (c) b.textContent = actionGlyph(c.action) + ' ' + actionLabel(c.action);
+  });
 }
 
 /* ── analytics (Step 11) — instrumentation for a planned usability
@@ -313,6 +353,23 @@ function saveProgress(patch) {
     localStorage.setItem('jok_progress', JSON.stringify(p));
   } catch (e) {}
 }
+
+/* demo-seen flag lives in jok_progress.levels["8"]; other fields are kept */
+function readL8Level() {
+  try {
+    const p = JSON.parse(localStorage.getItem('jok_progress') || '{}');
+    return (p && p.levels && p.levels['8']) || {};
+  } catch (e) { return {}; }
+}
+function saveL8Level(patch) {
+  try {
+    const p = JSON.parse(localStorage.getItem('jok_progress') || '{}') || {};
+    if (!p.levels || typeof p.levels !== 'object') p.levels = {};
+    p.levels['8'] = Object.assign({}, p.levels['8'] || {}, patch);
+    localStorage.setItem('jok_progress', JSON.stringify(p));
+  } catch (e) {}
+}
+function demoSeen() { return demoSeenMem || readL8Level().demoSeen === true; }
 
 /* ── asset loader: real art (Step 9 contract filenames) replaces the
       semantic placeholders automatically once the files exist ───────────── */
@@ -334,8 +391,27 @@ function narrate(msg) { document.getElementById('narrator').textContent = msg; }
 function goHome() { window.location.href = '../index.html'; }
 function togglePause() { document.getElementById('pause-overlay').classList.toggle('open'); }
 function toggleEngineer() { document.getElementById('engineer-body').classList.toggle('open'); }
+function setGoal(id, key) {
+  const el = document.getElementById(id);
+  if (!key) { el.style.display = 'none'; delete el.dataset.str; el.textContent = ''; return; }
+  el.style.display = '';
+  el.dataset.str = key;
+  el.textContent = t(key);
+}
+function goMenu() {
+  cancelDemo();
+  closeResult();
+  actToken++;
+  clearPrediction(); awaitingPlayer = false;
+  clearGhosts();
+  phase = 'intro';
+  document.getElementById('bottom-nav').style.display = 'none';
+  updateDemoButton();
+  showScreen('screen-intro');
+}
 
 /* ── mission flow ──────────────────────────────────────────────────────── */
+function showGuide() { showScreen('screen-guide'); }
 function startMission() {
   started = true;
   track('level_start', {});
@@ -351,8 +427,11 @@ function restartAct() {
 }
 
 function startAct1() {
+  cancelDemo();
+  actToken++;
   phase = 'act1'; ply = 0; lastMcts = null;
-  pawnFrame = 0;
+  pawnFrame = 0; clearPrediction(); awaitingPlayer = false;
+  document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A1F');
   const scr = document.getElementById('screen-act');
   scr.classList.remove('bg-park'); scr.classList.add('bg-grove');
@@ -360,20 +439,120 @@ function startAct1() {
   tryAsset(scr);
   showScreen('screen-act');
   document.getElementById('bottom-nav').style.display = 'flex';
+  setGoal('goal-line', 'goalAct1');
+  updateDemoButton();
   renderBoard(); renderHud();
+  if (!demoSeen()) { playDemo(); return; }
   narrate(t('act1Brief'));
   beginMaxTurn();
 }
 
+/* ── Act 1 first-visit demo (pattern from L1 Dojo, commit 49adc48):
+      the AI volunteer plays one round on a copy of the board, marks the
+      Engine's worst reply, then hands over. The demo plays the trap route,
+      so it shows the question to ask without giving away the passing route.
+      Taps made during the demo are held and replayed at hand-over. ───────── */
+function updateDemoButton() {
+  const b = document.getElementById('btn-replay-demo');
+  b.style.display = phase === 'act1' ? '' : 'none';
+  b.disabled = demoActive;
+}
+function playDemo() {
+  const token = ++demoToken;
+  demoActive = true; heldTap = null; awaitingPlayer = false;
+  demoSaved = { G: G, ply: ply, pawnFrame: pawnFrame };
+  G = ENGINE.initState('A1F'); pawnFrame = 0;
+  document.getElementById('action-bar').innerHTML = '';
+  document.getElementById('predict-chips').innerHTML = '';
+  updateDemoButton();
+  renderBoard(); renderHud();
+  narrate(t('demoIntro'));
+  let worst = null;
+  const steps = [
+    function () { G = ENGINE.apply(G, { type: 'MOVE', dir: 'N' }); pawnFrame = 1; renderDemoBoard(); narrate(t('demoMove')); },
+    function () {
+      worst = SEARCH.minimax(G).action;
+      document.getElementById('totem').classList.add('acting');
+      if (worst.type === 'ROAD_CLOSE') {
+        const m = document.createElement('div');
+        m.className = 'edge-bar predictable'; m.id = 'demo-worst';
+        positionEdgeBar(m, worst.edge, tileSize());
+        document.getElementById('board').appendChild(m);
+      }
+      narrate(t('demoWorst'));
+    },
+    function () {
+      G = ENGINE.apply(G, worst); pawnFrame = 0;
+      document.getElementById('totem').classList.remove('acting');
+      renderDemoBoard();
+      narrate(fmt('demoCutFmt', fmt('engineDidFmt', engineMoveName(worst))));
+    },
+    function () {
+      if (!ENGINE.isTerminal(G) && G.toMove === 'MAX') { G = ENGINE.apply(G, SEARCH.minimax(G).action); pawnFrame = 2; renderDemoBoard(); }
+      narrate(t('demoBack'));
+    },
+    function () { endDemo(); },
+  ];
+  const delays = [1400, 2200, 2800, 2600, 2600];
+  let i = 0;
+  (function next() {
+    if (i >= steps.length) return;
+    setTimeout(function () {
+      if (token !== demoToken || !demoActive) return;
+      steps[i++]();
+      next();
+    }, REDUCED ? 5 : delays[i]);
+  })();
+}
+function renderDemoBoard() { renderBoard(); renderHud(); markHeldTap(); }
+function markHeldTap() {
+  if (!heldTap) return;
+  const el = document.getElementById('tile-' + heldTap.r + '-' + heldTap.c);
+  if (el) el.classList.add('held');
+}
+function restoreFromDemo() {
+  const s = demoSaved; demoSaved = null;
+  if (s) { G = s.G; ply = s.ply; pawnFrame = s.pawnFrame; }
+  document.getElementById('totem').classList.remove('acting');
+}
+function endDemo() {
+  demoActive = false; demoToken++;
+  demoSeenMem = true;
+  saveL8Level({ demoSeen: true });
+  restoreFromDemo();
+  updateDemoButton();
+  const tap = heldTap; heldTap = null;
+  beginMaxTurn();
+  narrate(t('demoHandover'));
+  if (tap) {
+    const el = document.getElementById('tile-' + tap.r + '-' + tap.c);
+    if (el && el.classList.contains('tap-target')) onTileTap(tap.r, tap.c);
+  }
+}
+function cancelDemo() {
+  if (!demoActive) return;
+  demoActive = false; demoToken++; heldTap = null;
+  restoreFromDemo();
+}
+function replayDemo() {
+  if (phase !== 'act1' || demoActive || !awaitingPlayer || pendingPredict) return;
+  playDemo();
+}
+
 function startAct3() {
-  phase = 'act3'; ply = 0; lastMcts = null;
-  pawnFrame = 0;
+  cancelDemo();
+  actToken++;
+  phase = 'act3'; ply = 0; lastMcts = null; awaitingPlayer = false;
+  pawnFrame = 0; clearPrediction();
+  document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A3');
   const scr = document.getElementById('screen-act');
   scr.classList.remove('bg-grove'); scr.classList.add('bg-park');
   scr.dataset.asset = 'assets/images/l8_bg_park.png';
   tryAsset(scr);
   showScreen('screen-act');
+  setGoal('goal-line', 'goalAct3');
+  updateDemoButton();
   renderBoard(); renderHud();
   narrate(t('act3Brief'));
   beginMaxTurn();
@@ -464,6 +643,7 @@ function renderHud() {
 
 /* ── MAX turn ──────────────────────────────────────────────────────────── */
 function beginMaxTurn() {
+  if (demoActive) return;
   if (ENGINE.isTerminal(G)) return onTerminal();
   renderBoard(); renderHud();
   const legal = ENGINE.legalMoves(G);
@@ -490,9 +670,12 @@ function beginMaxTurn() {
   w.onclick = () => playerAction({ type: 'WAIT' });
   bar.appendChild(w);
   narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t('yourTurn')));
+  awaitingPlayer = true;
+  keepAboveNav(bar);
   if (phase === 'act3') rehearse();          /* the act's core teaching loop */
 }
 function onTileTap(r, c) {
+  if (demoActive) { heldTap = { r: r, c: c }; document.querySelectorAll('.tile.held').forEach(x => x.classList.remove('held')); markHeldTap(); return; }
   if (pendingPredict) return;
   const el = document.getElementById('tile-' + r + '-' + c);
   if (!el) return;
@@ -500,7 +683,8 @@ function onTileTap(r, c) {
   playerAction({ type: 'MOVE', dir: el.dataset.dir });
 }
 function playerAction(action) {
-  if (pendingPredict) return;
+  if (pendingPredict || demoActive) return;
+  awaitingPlayer = false;
   pawnFrame = action.type === 'MOVE' ? 1 + (ply % 4) : (action.type === 'SERVE' ? 5 : 0);
   if (phase === 'act3' && lastMcts) {
     const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
@@ -526,6 +710,17 @@ function beginMinTurn() {
   const nonPass = legal.filter(a => a.type !== 'PASS');
   if (phase === 'act1' && nonPass.length > 0) return askPrediction(legal);
   engineReply();
+}
+function keepAboveNav(el) {
+  /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
+     the predict chips or the action bar. Scroll just enough to lift them above it. */
+  if (!el || typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => {
+    const nav = document.getElementById('bottom-nav');
+    if (!nav || nav.style.display === 'none') return;
+    const over = el.getBoundingClientRect().bottom - (nav.getBoundingClientRect().top - 8);
+    if (over > 0) window.scrollBy({ top: over, behavior: REDUCED ? 'auto' : 'smooth' });
+  });
 }
 function askPrediction(legal) {
   narrate(t('predictPrompt'));
@@ -555,16 +750,17 @@ function askPrediction(legal) {
   passChip.textContent = '⏭ ' + t('predictPass');
   passChip.onclick = () => resolvePrediction({ type: 'PASS' });
   chips.appendChild(passChip);
+  keepAboveNav(chips);
 }
 function resolvePrediction(predicted) {
-  pendingPredict = null;
-  document.getElementById('predict-chips').innerHTML = '';
-  const pm = document.getElementById('predict-edge'); if (pm) pm.remove();
+  clearPrediction();
   engineReply(predicted);
 }
 function engineReply(predicted) {
+  const token = actToken;
   narrate(t('engineTurn'));
   setTimeout(() => {
+    if (demoActive || token !== actToken) return;
     const action = phase === 'act1'
       ? SEARCH.minimax(G).action
       : SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply).action;
@@ -580,7 +776,7 @@ function engineReply(predicted) {
     pawnFrame = 0;
     document.getElementById('totem').classList.remove('acting');
     renderBoard(); renderHud();
-    setTimeout(() => beginMaxTurn(), predicted !== undefined && !REDUCED ? 1200 : 120);
+    setTimeout(() => { if (token === actToken) beginMaxTurn(); }, predicted !== undefined && !REDUCED ? 1200 : 120);
   }, REDUCED ? 20 : 600);
 }
 function engineMoveName(a) {
@@ -596,16 +792,18 @@ function onTerminal() {
     const win = u > 0;
     openResult(win ? t('act1WinTitle') : t('act1LoseTitle'),
       (win ? t('act1WinBody') : t('act1LoseBody')) + ' · ' + fmt('utilityFmt', u),
-      [[t('seeTree'), function () { closeResult(); showAct1Tree(); }, 'btn-primary'],
-       [t('tryAgain'), function () { closeResult(); startAct1(); }, 'btn-secondary']]);
+      [[t('nextSeeTree'), function () { closeResult(); showAct1Tree(); }, 'btn-primary'],
+       [t('playAgain'), function () { closeResult(); startAct1(); }, 'btn-secondary'],
+       [t('levelMenu'), goMenu, 'btn-secondary']]);
   } else {
     finished = true;
     track('level_complete', { utility: u, iters: mctsIters });
     saveProgress({ completed: true, utility: u, completedAt: Date.now() });
     openResult(u > 0 ? t('act3WinTitle') : t('act3EndTitle'),
       fmt('act3WinBodyFmt', u),
-      [[t('finishTitle'), function () { closeResult(); showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
-       [t('tryAgain'), function () { closeResult(); startAct3(); }, 'btn-secondary']]);
+      [[t('nextFinish'), function () { closeResult(); showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
+       [t('playAgain'), function () { closeResult(); startAct3(); }, 'btn-secondary'],
+       [t('levelMenu'), goMenu, 'btn-secondary']]);
   }
 }
 function openResult(title, body, actions) {
@@ -658,6 +856,14 @@ function actionGlyph(a) {
   if (a.type === 'MOVE') return { N: '↑', E: '→', S: '↓', W: '←' }[a.dir];
   return { SERVE: '🍚', WAIT: '⏸', ROAD_CLOSE: '🚧', SUPPLY_DELAY: '⏳', FOG: '🌫', PASS: '⏭' }[a.type];
 }
+/* plain-language label for a branch button (round 2, item 35) */
+function actionLabel(a) {
+  if (!a) return '';
+  if (a.type === 'MOVE') return t('move' + a.dir);
+  if (a.type === 'WAIT') return t('actWait');
+  if (a.type === 'SERVE') return t('actServe');
+  return a.type;
+}
 function treeZoom(f) {
   treeScale = Math.max(.4, Math.min(2.5, treeScale * f));
   document.getElementById('tree-svg-wrap').style.transform = 'scale(' + treeScale + ')';
@@ -695,8 +901,10 @@ function renderTreeSvg(marks) {
 }
 function showAct1Tree() {
   phase = 'act1-tree';
+  updateDemoButton();
   const td = buildTree();
   showScreen('screen-tree');
+  setGoal('tree-goal-line', null);
   document.getElementById('tree-hud-act').textContent = t('act1Name');
   document.getElementById('branch-heads').innerHTML = '';
   document.getElementById('tree-counter').textContent = td.count + ' 🌳';
@@ -741,9 +949,13 @@ function computeAbViz() {
   return abViz;
 }
 function startAct2() {
+  actToken++; clearPrediction();
+  if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
   phase = 'act2';
+  updateDemoButton();
   const td = buildTree();
   showScreen('screen-tree');
+  setGoal('tree-goal-line', 'goalAct2');
   document.getElementById('tree-hud-act').textContent = t('act2Name');
   document.getElementById('tree-narrator').textContent = t('act2Brief') + ' ' + t('prunePrompt');
   document.getElementById('tree-counter').textContent = fmt('exploredFmt', 0);
@@ -754,7 +966,7 @@ function startAct2() {
   td.root.children.forEach(function (child, i) {
     const b = document.createElement('button');
     b.className = 'branch-head'; b.id = 'branch-' + i;
-    b.textContent = actionGlyph(child.action) + ' ' + (child.action.type === 'MOVE' ? child.action.dir : child.action.type);
+    b.textContent = actionGlyph(child.action) + ' ' + actionLabel(child.action);
     b.onclick = function () {
       prunePick = i;
       heads.querySelectorAll('.branch-head').forEach((x, j) => x.classList.toggle('picked', j === i));
@@ -823,7 +1035,9 @@ function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remo
 function rehearse() {
   if (ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
   narrate(fmt('rehearsingFmt', mctsIters));
+  const token = actToken;
   setTimeout(function () {
+    if (token !== actToken || G.toMove !== 'MAX') return;
     lastMcts = SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply);
     drawGhosts(lastMcts);
     updateEngineerTable(lastMcts);
@@ -836,6 +1050,7 @@ function rehearse() {
       f.textContent = t('followBest');
       f.onclick = function () { playerAction(best.action); };
       bar.insertBefore(f, bar.firstChild);
+      keepAboveNav(bar);
     }
   }, REDUCED ? 10 : 350);
 }

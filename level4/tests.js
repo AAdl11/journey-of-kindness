@@ -82,6 +82,8 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.includes('CONFIGURATION'));
 assert.strictEqual(scripts.length, 1, 'expected one Level 4 game script');
+// 反向鏈結引擎在另一個檔案（index.html 用 <script src> 載入），測試也要先載入
+context.L4Horn = require(path.join(__dirname, '..', 'assets', 'js', 'l4-horn-chain.js'));
 vm.runInContext(scripts[0], context, { filename: 'level4/index.html' });
 
 function run(code) { return vm.runInContext(code, context); }
@@ -92,7 +94,7 @@ function resetSafeFixture() {
     world = {
       agentPos:{x:1,y:1}, familyPos:{x:4,y:4}, barrierPos:{x:4,y:3},
       dangerZones:[{x:3,y:4}], wumpusPos:{x:3,y:3}, wumpusAlive:true,
-      alive:true, hasFamily:false, escaped:false, trail:null, arrows:1
+      alive:true, hasFamily:false, escaped:false, trail:null, clarity:1
     };
     agent = {visited:new Set(), safe:new Set(), bcProved:new Set(), kb:new Set(), steps:0, elo:1200};
     resolutionMode = false; clarityMode = false; updateKB(1,1); updateDisplays();
@@ -110,7 +112,7 @@ assert.strictEqual(run('agent.steps'), 0, 'tapping a non-adjacent cell must not 
 
 resetSafeFixture();
 run('world.wumpusPos={x:2,y:1}; clarityMode=true; cellAction(2,1)');
-assert.strictEqual(run('world.arrows'), 0, 'Clarity Treasure must be single-use');
+assert.strictEqual(run('world.clarity'), 0, 'Clarity Treasure must be single-use');
 assert.strictEqual(run('world.wumpusAlive'), false, 'explicit adjacent target must dispel the rumor source');
 assert.strictEqual(run('clarityMode'), false, 'Clarity mode must exit after use');
 assert.strictEqual(run('agent.steps'), 0, 'using Clarity Treasure must not move the player');
@@ -122,6 +124,20 @@ assert.strictEqual(run('agent.steps'), 0, 'Resolution query must not move the pl
 
 assert(!html.includes('dpad-container'), 'direction pad must remain removed');
 assert(html.includes('id="clarity-btn"'), 'Clarity Treasure must remain in the toolbar');
+
+// 霧氣落空後，那一格在反向鏈結裡證得出不是謠言源（ClarityMiss 進 Horn 知識庫）
+resetSafeFixture();
+run(`
+  world.wumpusPos = {x:1,y:3}; world.wumpusAlive = true; world.clarity = 1;
+  agent.visited.add(posKey(1,1)); agent.visited.add(posKey(1,2));
+  world.agentPos = {x:1,y:2}; updateKB(1,1); updateKB(1,2);
+`);
+assert.strictEqual(run('L4Horn.backwardChain(hornKB(), L4Horn.S.notRumor(2,2)).entailed'), false,
+  'before the miss, the stench at (1,2) leaves (2,2) unproved');
+assert.strictEqual(run('useClarity(2,2)'), true, 'clarity on (2,2) must run');
+assert(run("agent.kb.has('ClarityMiss(2,2)')"), 'a clarity miss must be recorded as ClarityMiss');
+assert.strictEqual(run('L4Horn.backwardChain(hornKB(), L4Horn.S.notRumor(2,2)).entailed'), true,
+  'after the miss, backward chaining proves (2,2) is not a rumor source');
 assert(html.includes('id="completion-menu"'), 'mission completion must open a player-choice dialog');
 assert(!/setTimeout\s*\(\s*\(\)\s*=>\s*openMeditationGate\(\)/.test(html),
   'mission completion must never auto-jump to Ataraxy Portico');

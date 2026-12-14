@@ -10,7 +10,7 @@ An AI education game — learning algorithms through real community stories.
 
 This project bridges **computational thinking** with **compassionate action** — demonstrating how classical AI algorithms can serve humanitarian purposes.
 
-Built as a capstone project for CS4: Introduction to AI at Las Positas College, the game draws from twenty years of Tzu Chi volunteer service across San Francisco — beginning in 2006, and reaching Bayview–Hunters Point in 2009.
+Built as a capstone project for CS4: Introduction to AI at Las Positas College, the game draws from Tzu Chi volunteer service in San Francisco, including service in Bayview–Hunters Point since 2004.
 
 ---
 
@@ -49,7 +49,7 @@ The mapping preserves the design intent — scarce resources, hidden danger, rea
 | 4 | **Knowledge-Based Agent** | Ch. 7 · Logical Agents (Wumpus World) | Exploring new communities safely and respectfully |
 | 5 | **Bayesian Networks** | Ch. 12–13 · Probabilistic Reasoning | Understanding what keeps volunteers engaged |
 | 6 | **First-Order Logic** | Ch. 8–9 · First-Order Logic & Inference | Matching the right people to the right tasks |
-| 7 | **AI Alignment & Safety** | Ch. 27.3 · The Ethics of AI | An aligned AI treats human choices as evidence, not commands |
+| 7 | **AI Alignment & Safety** | Ch. 27.3 · The Ethics of AI (27.3.7 AI Safety); Ch. 16.7 · Unknown Preferences; Ch. 18.2.5 · Uncertain payoffs and assistance games; Ch. 22.6 · Apprenticeship and Inverse Reinforcement Learning | An aligned AI treats human choices as evidence about preferences it is uncertain of, not as commands |
 | 8 | **Minimax · Alpha-Beta · MCTS** — *The Tree of Many Futures* | Ch. 5 · Adversarial Search and Games | Three search methods for one time-limited community mission |
 
 All levels are grounded in Russell & Norvig, *Artificial Intelligence: A Modern Approach* (4th ed., Pearson 2021).
@@ -67,14 +67,11 @@ All levels are grounded in Russell & Norvig, *Artificial Intelligence: A Modern 
 
 ## Jing Si Aphorisms — Sources
 
-Every aphorism attributed to Master Cheng Yen in this game carries a verifiable source, and no translation in this project is our own.
+Every aphorism attributed to Master Cheng Yen in this game carries a source.
 
-- **Eleven** are quoted verbatim — Chinese text and official English translation — from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive.
-- **One** (homepage footer) is from *Tzu Chi Monthly* No. 646, 〈三十一日 最美的語言〉, recording a Dharma talk given to alumni of the Menahel International School.
-- **Two** are drawn from Tzu Chi's widely circulated collections; they were checked against eight chapters (52 aphorisms) of the volume above and are not included in that edition.
-- **Four** aphorisms originally present in this game were **removed or replaced** during verification because no source could be established, or because the circulating text differed from the official record.
-
-A verification script checks every attributed quotation in the codebase before release.
+- **Thirteen** are quoted verbatim, Chinese text and official English translation, from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive. Their Spanish versions are unofficial translations made for this project. In Spanish mode the game shows the official English first, with the Spanish underneath marked *traducción no oficial*.
+- **One** (Level 4) is not in that volume. It is a saying circulated within Tzu Chi; its English and Spanish are unofficial translations, and the game marks both as unofficial in every language mode.
+- Aphorisms that were in earlier versions of this game were **removed or replaced** during verification when no source could be established, or when the circulating text differed from the official record.
 
 ---
 
@@ -90,7 +87,7 @@ No framework, no build step, no runtime dependencies. Every level is a single se
 
 **Professor An Lam** — who taught CS4: Introduction to AI at Las Positas College, where this project first took shape.
 
-**Roxanne Buchwitz 黃淑雲師姊 (法號慈昂)** — My mentor. The handful of raw rice you witnessed at John Muir Elementary in 2006 became the seed of all this.
+**Roxanne Buchwitz 黃淑雲師姊 (法號慈昂)** — My mentor. The handful of raw rice you witnessed at an elementary school in 2006 became the seed of all this.
 
 **Sacramento Tzu Chi Volunteers Chou & Joe** — Who drove my family home from UC Davis Medical Center after my 2015 surgery, though we had never met. We were strangers connected only as Tzu Chi dharma family (法親).
 

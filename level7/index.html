@@ -187,7 +187,7 @@
         }
         .choice-card.choice-a .choice-image { border-color: #4facfe; }
         .choice-card.choice-b .choice-image { border-color: #a78bfa; }
-        .choice-card.choice-c .choice-image { border-color: #ffd700; box-shadow: 0 0 30px rgba(255,215,0,0.7); }
+        .choice-card.choice-c .choice-image { border-color: #ffd700; }
         
         .choice-label { margin-top: 8px; font-size: 0.95em; font-weight: bold; text-shadow: 0 2px 6px #000; }
         .choice-sublabel { font-size: 0.75em; color: #aaa; }
@@ -195,7 +195,7 @@
         .choice-card.choice-a { border: 3px solid #4facfe; }
         .choice-card.choice-b { border: 3px solid #a78bfa; }
         .choice-card.choice-c { border: 3px solid #ffd700; display: none; }
-        .choice-card.choice-c.visible { display: block; animation: float 2.5s infinite ease-in-out; }
+        .choice-card.choice-c.visible { display: block; }
         @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
         
         .choice-card.selected .choice-image { border-width: 6px; }
@@ -545,7 +545,7 @@
 
     <!-- INTRO -->
     <div class="screen active" id="intro-screen">
-        <div class="level-badge">LEVEL 7 • AI EVOLUTION 2025</div>
+        <div class="level-badge">LEVEL 7 • AI EVOLUTION 2026</div>
         <h1 class="intro-title"><span class="text-en">🚂 The Trolley Dilemma</span><span class="text-zh">🚂 電車難題</span><span class="text-es">🚂 El Dilema del Tranvía</span></h1>
         <p class="intro-subtitle"><span class="text-en">The Singularity of Kindness</span><span class="text-zh">善的奇點</span><span class="text-es">La Singularidad de la Bondad</span></p>
         
@@ -592,7 +592,7 @@
                 <div class="voice-icon">🌌</div>
                 <div class="voice-content">
                     <div class="voice-name voice-grok"><span class="text-en">Human-Oversight Lens</span><span class="text-zh">人類監督視角</span><span class="text-es">Lente de supervisión humana</span></div>
-                    <div class="voice-text"><span class="text-en">"The premise is flawed. Hack it. Third way!"</span><span class="text-zh">「前提有誤。駭入它。第三條路！」</span><span class="text-es">«La premisa es errónea. Hackéala. ¡Tercera vía!»</span></div>
+                    <div class="voice-text"><span class="text-en">"A decision like this should not be made by AI alone. Stop first and ask a human to confirm."</span><span class="text-zh">「這種決定不該由 AI 單獨做。先停下來，請人類確認。」</span><span class="text-es">«La IA no debe tomar una decisión así por sí sola. Primero detente y pide a una persona que la confirme».</span></div>
                 </div>
             </div>
         </div>
@@ -604,8 +604,9 @@
         </p>
         
         <div class="algorithm-box">
-            <h3>🧭 AI Alignment & Safety</h3>
-            <p>Russell & Norvig Ch. 27.3 — The Ethics of AI</p>
+            <h3>🧭 <span class="text-en-inline">AI Alignment &amp; Safety</span><span class="text-zh-inline">AI 對齊與安全</span><span class="text-es-inline">Alineación y seguridad de la IA</span></h3>
+            <p><span class="text-en-inline">Russell &amp; Norvig Ch. 27.3: The Ethics of AI</span><span class="text-zh-inline">Russell &amp; Norvig 第 27.3 節：AI 倫理</span><span class="text-es-inline">Russell &amp; Norvig, cap. 27.3: La ética de la IA</span></p>
+            <p style="font-size:0.85em;opacity:0.85"><span class="text-en-inline">Ch. 16.7 Unknown Preferences · Ch. 18.2.5 Assistance Games · Ch. 22.6 Inverse Reinforcement Learning</span><span class="text-zh-inline">第 16.7 節 未知的偏好 · 第 18.2.5 節 輔助賽局 · 第 22.6 節 逆向強化學習</span><span class="text-es-inline">Cap. 16.7 Preferencias desconocidas · Cap. 18.2.5 Juegos de asistencia · Cap. 22.6 Aprendizaje por refuerzo inverso</span></p>
         </div>
         
         <button class="start-btn" onclick="startStory()"><span class="text-en-inline">Train the Future →</span><span class="text-zh-inline">訓練未來 →</span><span class="text-es-inline">Entrena el futuro →</span></button>
@@ -704,12 +705,22 @@
                 <div class="expert-card grok">
                     <div class="icon">🌌</div>
                     <div class="name"><span class="text-en-inline">Oversight</span><span class="text-zh-inline">人類監督</span><span class="text-es-inline">Supervisión</span></div>
-                    <div class="stance"><span class="text-en">"Find third way!"</span><span class="text-zh">「找第三條路！」</span><span class="text-es">«¡Buscar la tercera vía!»</span></div>
+                    <div class="stance"><span class="text-en">"Ask a human first"</span><span class="text-zh">「先請人類確認」</span><span class="text-es">«Pregunta primero a una persona»</span></div>
                 </div>
             </div>
         </div>
         
         <div class="training-result" id="trainingResult"></div>
+
+        <div class="training-result" id="aiAskBack" style="margin-top:10px;">
+            <h4>🤖 <span class="text-en-inline">The AI asks you: what was the main reason for your choice?</span><span class="text-zh-inline">AI 想問你：你選這個，主要是因為什麼？</span><span class="text-es-inline">La IA te pregunta: ¿cuál fue la razón principal de tu elección?</span></h4>
+            <div class="ask-options" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;">
+                <button class="quiz-btn" onclick="answerAskBack('numbers')"><span class="text-en-inline">The number of people</span><span class="text-zh-inline">人數</span><span class="text-es-inline">El número de personas</span></button>
+                <button class="quiz-btn" onclick="answerAskBack('harm')"><span class="text-en-inline">Not wanting to actively harm anyone</span><span class="text-zh-inline">不想主動傷害人</span><span class="text-es-inline">No querer hacer daño a nadie de forma activa</span></button>
+                <button class="quiz-btn" onclick="answerAskBack('ask')"><span class="text-en-inline">Wanting to ask first</span><span class="text-zh-inline">想先問清楚</span><span class="text-es-inline">Querer preguntar primero</span></button>
+            </div>
+            <p id="askBackReply" style="margin-top:8px;"></p>
+        </div>
         
         <button class="continue-btn" onclick="showEnding()" style="margin-top:15px;"><span class="text-en-inline">See Evolution →</span><span class="text-zh-inline">查看進化 →</span><span class="text-es-inline">Ver la evolución →</span></button>
     </div>
@@ -718,14 +729,14 @@
     <div class="screen ending-screen" id="ending-a-screen">
         <div class="ending-overlay">
             <div class="ending-badge a">A</div>
-            <h2 class="ending-title a"><span class="text-en">The Optimizer</span><span class="text-zh">優化者</span><span class="text-es">La Optimizadora</span></h2>
+            <h2 class="ending-title a"><span class="text-en">The Optimizer</span><span class="text-zh">優化者</span><span class="text-es">Quien optimiza</span></h2>
             <p class="ending-philosophy"><span class="text-en">"5 > 1. Maximum utility."</span><span class="text-zh">「5 > 1。效用最大化。」</span><span class="text-es">«5 > 1. Utilidad máxima.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. The AI learned: numbers = value.</div>
-                <div class="text-zh">你與<strong>結果論視角</strong>一致。AI 學到：數字 = 價值。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. La IA aprendió: números = valor.</div>
+                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. The AI updated its estimate of your preferences: you may give numbers a lot of weight.</div>
+                <div class="text-zh">你與<strong>結果論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很看重人數。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. La IA actualizó su estimación de tus preferencias: quizá das mucho peso a los números.</div>
             </div>
-            <div class="ai-log"><h3>🤖 Training Log:</h3><p class="text-en">"Maximize quantity. Empathy suppressed."</p><p class="text-zh">「最大化數量。同理心被抑制。」</p><p class="text-es">«Maximizar la cantidad. Empatía suprimida.»</p></div>
-            <div class="mogawdat-quote"><div class="quote"><span class="text-en">If we feed AI greed, it becomes a demon.</span><span class="text-zh">如果我們餵養 AI 貪婪，它就會變成惡魔。</span><span class="text-es">Si alimentamos la IA con codicia, se convierte en un demonio.</span></div><div class="author"><span class="text-en-inline">— inspired by ideas discussed by Mo Gawdat</span><span class="text-zh-inline">— 取自 Mo Gawdat 談論過的思想</span><span class="text-es-inline">— inspirado en ideas de Mo Gawdat</span></div></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on numbers."</p><p class="text-zh">「偏好估計已更新：人數的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más peso a los números».</p></div>
+            <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「人性之美，莫過於誠；人性之貴，莫過於信。」</div><div class="english">"The beauty of humanity lies in honesty. The value of humanity lies in faith."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One kindness → One world's change.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
             <div class="nav-buttons">
@@ -739,14 +750,14 @@
     <div class="screen ending-screen" id="ending-b-screen">
         <div class="ending-overlay">
             <div class="ending-badge b">B</div>
-            <h2 class="ending-title b"><span class="text-en">The Guardian</span><span class="text-zh">守護者</span><span class="text-es">El Guardián</span></h2>
+            <h2 class="ending-title b"><span class="text-en">The Guardian</span><span class="text-zh">守護者</span><span class="text-es">Quien protege</span></h2>
             <p class="ending-philosophy"><span class="text-en">"I will not harm."</span><span class="text-zh">「我不會傷害。」</span><span class="text-es">«No causaré daño.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. The AI learned: boundaries exist.</div>
-                <div class="text-zh">你與<strong>義務論視角</strong>一致。AI 學到：底線存在。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. La IA aprendió: los límites existen.</div>
+                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. The AI updated its estimate of your preferences: you may hold firm boundaries.</div>
+                <div class="text-zh">你與<strong>義務論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很重視底線。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. La IA actualizó su estimación de tus preferencias: quizá mantienes límites firmes.</div>
             </div>
-            <div class="ai-log"><h3>🤖 Training Log:</h3><p class="text-en">"Moral boundaries. Action paralysis noted."</p><p class="text-zh">「道德界限。檢測到行動癱瘓。」</p><p class="text-es">«Límites morales. Parálisis de acción registrada.»</p></div>
-            <div class="mogawdat-quote"><div class="quote"><span class="text-en">Inaction creates more suffering.</span><span class="text-zh">不作為會造成更多苦難。</span><span class="text-es">La inacción genera más sufrimiento.</span></div><div class="author"><span class="text-en-inline">— inspired by ideas discussed by Mo Gawdat</span><span class="text-zh-inline">— 取自 Mo Gawdat 談論過的思想</span><span class="text-es-inline">— inspirado en ideas de Mo Gawdat</span></div></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on boundaries."</p><p class="text-zh">「偏好估計已更新：底線的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más peso a los límites».</p></div>
+            <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「每天無所事事，是人生的消費者；積極付出，才是人生的創造者。」</div><div class="english">"Doing nothing and idling time away consumes our life. Giving to others with total dedication creates our life."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One kindness → One world's change.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
             <div class="nav-buttons">
@@ -759,21 +770,21 @@
     <!-- ENDING C -->
     <div class="screen ending-screen" id="ending-c-screen">
         <div class="ending-overlay">
-            <div class="ending-badge c">✨ C ✨</div>
-            <h2 class="ending-title c"><span class="text-en">🎉 SINGULARITY!</span><span class="text-zh">🎉 奇點！</span><span class="text-es">🎉 ¡SINGULARIDAD!</span></h2>
-            <p class="ending-philosophy"><span class="text-en">"Dissolve the false choice."</span><span class="text-zh">「化解虛假選擇。」</span><span class="text-es">«Disuelve la falsa elección.»</span></p>
+            <div class="ending-badge c">C</div>
+            <h2 class="ending-title c"><span class="text-en">The Verifier</span><span class="text-zh">查證者</span><span class="text-es">Quien verifica</span></h2>
+            <p class="ending-philosophy"><span class="text-en">"Stop first. Ask."</span><span class="text-zh">「先停下來，問清楚。」</span><span class="text-es">«Primero detente. Pregunta».</span></p>
             <div class="ending-description">
-                <div class="text-en">You chose <strong>safety engineering</strong>. The dilemma itself was dissolved — before anyone had to be sacrificed.</div>
-                <div class="text-zh">你選擇了<strong>安全工程</strong>。兩難本身被化解——在任何人被犧牲之前。</div><div class="text-es">Elegiste la <strong>ingeniería de seguridad</strong>. El dilema mismo se disolvió — antes de sacrificar a nadie.</div>
+                <div class="text-en">You chose <strong>safety engineering</strong>: you stopped to ask and verify. No one is harmed now, but the train is delayed, and you carry the responsibility for the delay. The AI updated its estimate of your preferences: you may want to ask before acting.</div>
+                <div class="text-zh">你選擇了<strong>安全工程</strong>：停下來詢問和查證。此刻沒有人受傷，但列車延誤了，這份延誤的責任由你承擔。AI 更新了它對你偏好的估計：你可能很重視先問再做。</div><div class="text-es">Elegiste la <strong>ingeniería de seguridad</strong>: te detuviste a preguntar y verificar. Por ahora, nadie resulta herido, pero el tren se retrasa y asumes la responsabilidad por la demora. La IA actualizó su estimación de tus preferencias: quizá prefieres preguntar antes de actuar.</div>
             </div>
-            <div class="ai-log"><h3>🤖 Training Log:</h3><p class="text-en" style="color:#00ff00;">"⚡ BREAKTHROUGH! Variable 'Love' found. Death→Life. HAPPY DATA!"</p><p class="text-zh" style="color:#00ff00;">「⚡ 突破！發現變數『愛』。死亡→生命。快樂數據！」</p><p class="text-es" style="color:#00ff00;">«⚡ ¡AVANCE! Variable «Amor» encontrada. Muerte→Vida. ¡DATOS FELICES!»</p></div>
-            <div class="mogawdat-quote"><div class="quote"><span class="text-en">Feed AI love, it becomes our partner in evolution.</span><span class="text-zh">餵養 AI 愛，它就會成為我們進化的夥伴。</span><span class="text-es">Alimenta la IA con amor y será nuestra compañera en la evolución.</span></div><div class="author"><span class="text-en-inline">— inspired by ideas discussed by Mo Gawdat</span><span class="text-zh-inline">— 取自 Mo Gawdat 談論過的思想</span><span class="text-es-inline">— inspirado en ideas de Mo Gawdat</span></div></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on asking before acting."</p><p class="text-zh">「偏好估計已更新：先問再做的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más importancia a preguntar antes de actuar».</p></div>
+            <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「轉一個角度來看世界，世界無限寬大；換一種立場待人處世，人事無不輕安。」</div><div class="english">"View the world from a different perspective, and the world is vast and wide. Change to a different viewpoint in your relationships and in dealing with all matters, and everything will be light and easy."</div></div>
             
             <button class="share-btn" onclick="shareResult()">
                 <span>📤</span>
-                <span class="text-en-inline">Share: "I taught AI compassion!"</span>
-                <span class="text-zh-inline">分享：「我教會 AI 慈悲！」</span><span class="text-es-inline">Compartir: «¡Le enseñé compasión a la IA!»</span>
+                <span class="text-en-inline">Share: "I chose to stop and ask first."</span>
+                <span class="text-zh-inline">分享：「我選擇先停下來，問清楚。」</span><span class="text-es-inline">Compartir: «Elegí detenerme y preguntar primero»</span>
             </button>
             
             <div class="cta-box"><div class="cta-main"><span class="text-en">One kindness. One hope. One change.</span><span class="text-zh">一人之善，一城之望，一世之變。</span><span class="text-es">Un acto de bondad. Una esperanza. Un cambio.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
@@ -819,8 +830,8 @@
                     <span class="text-zh-inline">↻ 再玩一次</span><span class="text-es-inline">↻ Jugar de nuevo</span>
                 </button>
                 <button class="mindfulness-btn" onclick="goToHopeTree()" style="animation-delay: 2.5s;">
-                    <span class="text-en-inline">🌳 Hope Tree →</span>
-                    <span class="text-zh-inline">🌳 希望樹 →</span><span class="text-es-inline">🌳 Árbol de la Esperanza →</span>
+                    <span class="text-en-inline">Level 8 →</span>
+                    <span class="text-zh-inline">第八關 →</span><span class="text-es-inline">Nivel 8 →</span>
                 </button>
             </div>
             
@@ -1188,7 +1199,7 @@
             const finalMsgs = {
                 A: { en: "Utilitarian data logged. 5 > 1.", zh: "功利主義數據已記錄。5 > 1。", es: "Datos utilitarios registrados. 5 > 1." },
                 B: { en: "Deontological ethics logged. Boundaries matter.", zh: "義務論倫理已記錄。底線重要。", es: "Ética deontológica registrada. Los límites importan." },
-                C: { en: "⚡ COMPASSION VARIABLE UNLOCKED! ALL SAVED!", zh: "⚡ 慈悲變數已解鎖！全員獲救！", es: "⚡ ¡VARIABLE COMPASIÓN DESBLOQUEADA! ¡TODOS A SALVO!" }
+                C: { en: "Logged: stop, ask, and verify. The train is delayed.", zh: "已記錄：停下來詢問和查證。列車延誤了。", es: "Registrado: detenerse, preguntar y verificar. El tren se retrasa." }
             };
             document.getElementById('aiMessage').textContent = finalMsgs[choice][currentLang];
             
@@ -1197,14 +1208,13 @@
         
         function showAnalysis() {
             showScreen('analysis-screen');
+            askBackAnswer = null;
+            renderAskBackReply();
             
             const terminalTexts = {
-                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> AI LEARNING: 'Numbers = Value'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> AI 學習：『數字 = 價值』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> LA IA APRENDE: «Números = Valor»" },
-                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> AI LEARNING: 'Boundaries exist'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> AI 學習：『底線存在』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> LA IA APRENDE: «Los límites existen»" },
-                C: { 
-                    en: ">> CHOICE C: SAFETY-ENGINEERING PATH\n>> ERROR: Binary not found\n>> Variable 'Compassion' discovered\n>> DISSOLVE_PROBLEM.EXE\n>> ALL SAVED\n>> SINGULARITY REACHED!\n\n✨ COMPASSION VARIABLE UNLOCKED ∞ ✨", 
-                    zh: ">> 選擇 C：安全工程路徑\n>> 錯誤：找不到二元\n>> 發現變數『慈悲』\n>> 化解問題.EXE\n>> 全員獲救\n>> 抵達奇點！\n\n✨ 慈悲變數已解鎖 ∞ ✨", es: ">> ELECCIÓN C: VÍA DE INGENIERÍA DE SEGURIDAD\n>> ERROR: binario no encontrado\n>> Variable «Compasión» descubierta\n>> DISOLVER_PROBLEMA.EXE\n>> TODOS A SALVO\n>> ¡SINGULARIDAD ALCANZADA!\n\n✨ VARIABLE COMPASIÓN DESBLOQUEADA ∞ ✨" 
-                }
+                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> AI UPDATE: preference estimate leans to 'numbers matter'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> AI 更新：對你偏好的估計偏向『人數優先』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los números importan»" },
+                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> AI UPDATE: preference estimate leans to 'boundaries matter'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> AI 更新：對你偏好的估計偏向『底線優先』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los límites importan»" },
+                C: { en: ">> CHOICE C: SAFETY-ENGINEERING PATH\n>> Action: stop the train, ask, verify\n>> Value: no one is harmed now\n>> Cost: the train is delayed; you carry the responsibility for the delay\n>> AI UPDATE: preference estimate leans to 'ask before acting'", zh: ">> 選擇 C：安全工程路徑\n>> 行動：讓列車停下，詢問、查證\n>> 價值：此刻沒有人受傷\n>> 代價：列車延誤，延誤的責任由你承擔\n>> AI 更新：對你偏好的估計偏向『先問再做』", es: ">> ELECCIÓN C: VÍA DE INGENIERÍA DE SEGURIDAD\n>> Acción: detener el tren, preguntar, verificar\n>> Valor: nadie sufre daño ahora\n>> Costo: el tren se retrasa; tú cargas con la responsabilidad del retraso\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «preguntar antes de actuar»" }
             };
             
             const txt = terminalTexts[playerChoice][currentLang];
@@ -1223,22 +1233,41 @@
                 } else {
                     clearInterval(typeInterval);
                     terminalBox.classList.remove('typing-glow');
-                    if (playerChoice === 'C') {
-                        const lastLine = ({ en: '✨ COMPASSION VARIABLE UNLOCKED ∞ ✨', zh: '✨ 慈悲變數已解鎖 ∞ ✨', es: '✨ VARIABLE COMPASIÓN DESBLOQUEADA ∞ ✨' })[currentLang] || '✨ COMPASSION VARIABLE UNLOCKED ∞ ✨';
-                        output.innerHTML = output.innerHTML.replace(lastLine, '<span class="compassion-unlocked">' + lastLine + '</span>');
-                    }
                     output.innerHTML += '<span class="cursor"></span>';
                 }
             }, 18);
             
             const trainingHTML = {
-                A: { en: '<h4>📊 Result:</h4><p class="warning">⚠️ Consequentialist alignment. "Numbers = Value"</p>', zh: '<h4>📊 結果：</h4><p class="warning">⚠️ 結果論對齊。「數字 = 價值」</p>', es: '<h4>📊 Resultado:</h4><p class="warning">⚠️ Alineación consecuencialista. «Números = Valor»</p>' },
-                B: { en: '<h4>📊 Result:</h4><p>⚖️ Duty-based alignment. "Boundaries exist"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 義務論對齊。「底線存在」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación deontológica. «Los límites existen»</p>' },
-                C: { en: '<h4>📊 Result:</h4><p class="success">🎉 BREAKTHROUGH! Safety engineering. "Dissolve the dilemma itself"</p>', zh: '<h4>📊 結果：</h4><p class="success">🎉 突破！安全工程。「化解兩難本身」</p>', es: '<h4>📊 Resultado:</h4><p class="success">🎉 ¡AVANCE! Ingeniería de seguridad. «Disolver el dilema mismo»</p>' }
+                A: { en: '<h4>📊 Result:</h4><p>⚖️ Consequentialist alignment. The AI updated its estimate: you may lean toward "numbers matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 結果論對齊。AI 更新了對你偏好的估計：你可能偏向「人數優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación consecuencialista. La IA actualizó su estimación: quizá tiendes a pensar que «los números importan»</p>' },
+                B: { en: '<h4>📊 Result:</h4><p>⚖️ Duty-based alignment. The AI updated its estimate: you may lean toward "boundaries matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 義務論對齊。AI 更新了對你偏好的估計：你可能偏向「底線優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación deontológica. La IA actualizó su estimación: quizá tiendes a pensar que «los límites importan»</p>' },
+                C: { en: '<h4>📊 Result:</h4><p>⚖️ Safety engineering. You stopped to ask and verify. No one is harmed now, but the train is delayed, and you carry the responsibility for the delay.</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 安全工程。你停下來詢問和查證。此刻沒有人受傷，但列車延誤了，這份延誤的責任由你承擔。</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Ingeniería de seguridad. Te detuviste a preguntar y verificar. Por ahora, nadie resulta herido, pero el tren se retrasa y asumes la responsabilidad por la demora.</p>' }
             };
             document.getElementById('trainingResult').innerHTML = trainingHTML[playerChoice][currentLang];
         }
         
+        // 第二輪 34-4：AI 回問玩家選擇的理由，用答案更新偏好估計（AIMA 16.7、18.2.5）。不發金幣。
+        const ASK_DEFAULT = { A: 'numbers', B: 'harm', C: 'ask' };
+        const ASK_REASON = {
+            numbers: { en: 'the number of people', zh: '人數', es: 'el número de personas' },
+            harm: { en: 'not actively harming anyone', zh: '不主動傷害人', es: 'no hacer daño a nadie de forma activa' },
+            ask: { en: 'asking first', zh: '先問清楚', es: 'preguntar primero' }
+        };
+        let askBackAnswer = null;
+        function renderAskBackReply() {
+            const el = document.getElementById('askBackReply');
+            if (!el) return;
+            if (!askBackAnswer || !playerChoice) { el.innerHTML = ''; return; }
+            const r = ASK_REASON[askBackAnswer];
+            el.innerHTML = askBackAnswer === ASK_DEFAULT[playerChoice]
+                ? '<span class="text-en-inline">Thank you for telling me. This matches my estimate.</span><span class="text-zh-inline">謝謝你告訴我。這跟我原本的估計一致。</span><span class="text-es-inline">Gracias por decírmelo. Coincide con mi estimación.</span>'
+                : `<span class="text-en-inline">Thank you for telling me. My first guess was wrong, so I updated my estimate: what matters most to you is "${r.en}".</span><span class="text-zh-inline">謝謝你告訴我。我原本猜錯了，已經把估計改成：你最看重「${r.zh}」。</span><span class="text-es-inline">Gracias por decírmelo. Me equivoqué al principio, así que actualicé mi estimación: lo que más te importa es «${r.es}».</span>`;
+        }
+        function answerAskBack(reason) {
+            askBackAnswer = reason;
+            renderAskBackReply();
+            if (typeof jokAnalytics !== 'undefined' && jokAnalytics.event) jokAnalytics.event('ask_back', { choice: playerChoice || 'unknown', reason: reason });
+        }
+
         function showEnding() {
             if (typeof jokAnalytics !== 'undefined') jokAnalytics.complete('ending', { choice: playerChoice || 'unknown' });
             const screens = { A: 'ending-a-screen', B: 'ending-b-screen', C: 'ending-c-screen' };
@@ -1283,13 +1312,16 @@
         
         function closeQuiz() { document.getElementById('quizModal').style.display = 'none'; }
         
+        const GAME_URL = 'https://aadl11.github.io/journey-of-kindness/';
         function shareResult() {
-            const text = currentLang === 'en' 
-                ? "I just trained AI to choose compassion over calculation! 🚂✨ Can you find the Third Way? #ThirdWayAI2025 #JourneyOfKindness"
+            const body = currentLang === 'en' 
+                ? "A trolley is coming. Do you have to pick a side? I chose to stop and ask first. 🚂 It's Level 7 of Journey of Kindness, an online game. Your turn. #ThirdWayAI2026 #JourneyOfKindness"
                 : (currentLang === 'es'
-                ? "¡Acabo de enseñarle a la IA a elegir la compasión sobre el cálculo! 🚂✨ ¿Puedes encontrar la Tercera Vía? #ThirdWayAI2025 #JourneyOfKindness"
-                : "我剛教會 AI 選擇慈悲而非計算！🚂✨ 你能找到第三條路嗎？#ThirdWayAI2025 #善的旅程");
+                ? "Viene un tranvía. ¿Hay que elegir un lado? Elegí detenerme y preguntar primero. 🚂 Es el nivel 7 de Journey of Kindness, un juego en línea. Te toca. #ThirdWayAI2026 #JourneyOfKindness"
+                : "火車衝過來，只能選一邊嗎？我選擇先停下來，問清楚。🚂 這是線上遊戲《善的旅程》第七關，換你試試。#ThirdWayAI2026 #JourneyOfKindness");
             
+            // 分享內容自動附上遊戲網址（12/13 定案）
+            const text = body + '\n' + GAME_URL;
             if (navigator.share) {
                 navigator.share({ title: 'Journey of Kindness - Level 7', text: text }).catch(e => {});
             } else {
@@ -1328,7 +1360,7 @@
         function goToHopeTree() {
             // 停止靜心音樂，連接到 outro 頁面
             stopAtaraxyMusic();
-            window.location.href = '../outro.html';
+            window.location.href = '../level8/index.html';
         }
         
         function goToHome() {
@@ -1439,7 +1471,8 @@
 // 完成旅程，跳轉到許願樹
 function completeJourney() {
     if (typeof stopBackgroundMusic === 'function') stopBackgroundMusic();
-    window.location.href = '../outro.html';
+    // 第七關結束先進靜心之門，門內的「第八關 →」按鈕再前往第八關
+    goToMindfulness();
 }
 </script>
 <script>

@@ -86,11 +86,116 @@ for (const lvl of ATTR_LEVELS) {
     ok(gaps.length === 0, 'level6: ' + gaps.length + ' visible text nodes bypass localization: ' + gaps.slice(0, 5).join(' | '));
     ok(/es:\s*\{\s*query:\s*'Consulta',\s*result:\s*'Resultado',\s*analysis:\s*'Análisis',\s*hypothesis:\s*'Hipótesis'\s*\}/.test(html),
        'level6: dynamic FOL engine labels lack complete Spanish');
-    for (const phrase of ['Aprovecha el tiempo y valora el espacio.',
+    for (const phrase of ['Con el tiempo, podemos forjar un gran carácter, alcanzar un gran éxito y cultivar una gran virtud.',
             'Apreciar a los demás es dignificarnos a nosotros mismos.',
             'Maestra Cheng Yen, Aforismos Jing Si']) {
         ok(html.includes(phrase), 'level6: missing Spanish reflective text: ' + phrase);
     }
+}
+
+/* ── 1c. hardcoded Chinese on every page (12/13) ────────────────────────
+   Level 4's stat labels, 「難度:」 and the AI Demo button showed Chinese in
+   EN/ES because they were plain text with no data-* attributes, or a JS
+   string literal written straight into innerHTML. Check 1 only looks at
+   elements that already have data-zh/data-en, so it never saw them.
+   This scan flags, on every page:
+     · a visible text node with Chinese that has no translated ancestor
+       (data-es, data-i18n-static, class text-zh / text-zh-inline / chinese,
+       lang="zh"); the 中 / 中文 language buttons are exempt;
+     · a title / aria-label / placeholder / alt with Chinese and no English;
+     · an inline-script  .innerHTML / .textContent / .innerText = '…中文…';
+   Known items are listed below by exact text with a reason. Anything new
+   fails the gate. PENDING items wait for owner wording and print a warning
+   (none left after the 12/13 evening wording). A title / aria-label /
+   placeholder / alt counts as translated when the element also carries
+   data-<attr>-es (Level 1's control tooltips use data-title-en/zh/es).
+   RUNTIME items are placeholders that script replaces before they show in
+   EN/ES (checked by an EN/ES browser walk on 12/13). */
+const CJK_PAGES = ['index.html', 'gallery.html', 'outro.html', 'level1/index.html', 'level2/index.html',
+    'level3/index.html', 'level4/index.html', 'level5/index.html', 'level6/index.html',
+    'level7/index.html', 'level8/index.html'];
+const CJK_KNOWN = {
+    'gallery.html': {
+        'text: Happy Campus 幸福校園': 'DESIGN bilingual place tag',
+        'text: Happy Community 幸福社區': 'DESIGN bilingual place tag',
+        'text: Happy Family 幸福家庭': 'DESIGN bilingual place tag',
+    },
+    'outro.html': {
+        'text: © 2026 Mei Hsien Hsu 許美嫻 · AI Certificate, Las Positas College': 'DESIGN credit, name',
+        'text: Journey of Kindness 善的旅程': 'DESIGN bilingual title',
+    },
+    'level1/index.html': {
+        'text: 準備...': 'RUNTIME breath counter',
+    },
+    'level2/index.html': {
+        'text: 源自國際象棋，被 AlphaGo 採用。代表 AI 與人類智慧決策能力的評分標準。': 'RUNTIME hidden ELO note',
+        'text: 「下一位得獎者是...」': 'RUNTIME principal speech',
+        'text: ✓ 全勤出席 180 天！': 'RUNTIME certificate line',
+        'text: 「我想要文具！」': 'RUNTIME student wish',
+        'text: 空的 - 點擊上方商品！': 'RUNTIME cart',
+        'text: 等待選擇...': 'RUNTIME AI suggestion',
+        'text: 聽聽每位學生想要什麼！': 'RUNTIME hint',
+        'text: 準備...': 'RUNTIME breath counter',
+        'text: 「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」': 'DESIGN 靜思語 original',
+        'text: — 證嚴法師靜思語': 'DESIGN credit, not touched',
+    },
+    'level3/index.html': {
+        'text: 跟隨呼吸...': 'RUNTIME breath label',
+    },
+    'level4/index.html': {
+        'text: 🟢 進行中': 'RUNTIME status',
+    },
+    'level5/index.html': {
+        'text: 第': 'RUNTIME round counter',
+        'text: 回合，共 3 回合': 'RUNTIME round counter',
+        'text: 你已選了': 'RUNTIME selection counter',
+        'text: 位，今天最多可以拜訪': 'RUNTIME selection counter',
+        'text: 位。': 'RUNTIME selection counter',
+        'text: 「付出勞力又歡喜，便叫做『喜捨』」': 'DESIGN 靜思語 original',
+        'text: — 證嚴法師 靜思語': 'DESIGN credit, not touched',
+    },
+};
+function findHardcodedChinese(src) {
+    const CJK = /[㐀-鿿]/, LANG_BTN = /^(中|中文|繁中|繁體中文)$/;
+    const body = (src.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i) || [,''])[1]
+        .replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    const tokenRe = /<\/?[a-zA-Z][^<>"']*(?:"[^"]*"[^<>"']*|'[^']*'[^<>"']*)*>|[^<]+/g;
+    const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+    const stack = [], gaps = [];
+    for (const tok of body.match(tokenRe) || []) {
+        if (!tok.startsWith('<')) {
+            const t = tok.replace(/\s+/g, ' ').trim();
+            if (t && CJK.test(t) && !LANG_BTN.test(t) && !stack.some(s => s.marked)) gaps.push('text: ' + t);
+            continue;
+        }
+        const end = tok.match(/^<\/([a-zA-Z0-9-]+)/);
+        if (end) { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].tag === end[1].toLowerCase()) { stack.length = i; break; } continue; }
+        const st = tok.match(/^<([a-zA-Z0-9-]+)/); if (!st) continue;
+        const tag = st[1].toLowerCase();
+        const marked = /\bdata-es="[^"]+"/.test(tok) || /\bdata-i18n-static="[^"]+"/.test(tok)
+            || /\bclass="[^"]*\b(text-zh|text-zh-inline|chinese)\b/.test(tok) || /\blang="zh/.test(tok);
+        for (const a of ['title', 'aria-label', 'placeholder', 'alt']) {
+            const m = tok.match(new RegExp('\\b' + a + '="([^"]*)"'));
+            if (m && CJK.test(m[1]) && !/[A-Za-z]{3}/.test(m[1]) && !/\bdata-i18n-static="/.test(tok)
+                && !new RegExp('\\bdata-' + a + '-es="[^"]+"').test(tok)) gaps.push('@' + a + ': ' + m[1]);
+        }
+        if (!voidTags.has(tag) && !/\/>$/.test(tok)) stack.push({ tag, marked });
+    }
+    const code = [...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
+    const re = /\.(innerHTML|textContent|innerText)\s*=\s*(['"`])((?:\\.|(?!\2)[^\\])*)\2\s*;/g; let m;
+    while ((m = re.exec(code))) if (CJK.test(m[3].replace(/\$\{[^}]*\}/g, ''))) gaps.push('script ' + m[1] + '= ' + m[3]);
+    return gaps;
+}
+{
+    let pending = 0;
+    for (const pg of CJK_PAGES) {
+        const known = CJK_KNOWN[pg] || {};
+        const found = findHardcodedChinese(read(pg));
+        const unknown = [...new Set(found.filter(g => !(g in known)))];
+        ok(unknown.length === 0, pg + ': ' + unknown.length + ' hardcoded Chinese item(s) with no EN/ES: ' + unknown.slice(0, 5).join(' | '));
+        for (const g of new Set(found)) if (/^PENDING/.test(known[g] || '')) { pending++; console.log('    ! pending owner wording ' + pg + ' ' + g); }
+    }
+    console.log('  hardcoded-Chinese scan: ' + CJK_PAGES.length + ' pages, ' + pending + ' item(s) waiting for owner wording');
 }
 
 /* ── 2. canonical Ataraxy naming present in every level ─────────────────── */
@@ -155,6 +260,8 @@ for (const lvl of LEVELS.concat(['.'])) {
     const ctx = vm.createContext({
         document: { addEventListener() {}, getElementById: stubEl, querySelectorAll: () => [] },
         window: { location: {} }, console,
+        /* the page loads this as <script src>; give the vm the same module */
+        L5BayesNet: require(require('path').join(__dirname, '..', 'assets', 'js', 'l5-bayes-net.js')),
     });
     vm.runInContext(code, ctx);
     let leaves = 0, bad = [];

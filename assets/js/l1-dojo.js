@@ -12,14 +12,19 @@ const TEXT={
  cost:['Requires {n} coins','需要 {n} 枚金幣','Requiere {n} monedas'],
  unlocked:['Unlocked','已解鎖','Desbloqueado'],locked:['Locked','尚未解鎖','Bloqueado'],passed:['Passed','已通過','Superado'],
  lockHint:['Pass the previous trial to unlock this mode.','通過上一層的考驗就能解鎖。','Supera la prueba anterior para desbloquear este modo.'],
- economy:['Each trial awards one coin, once. Coins unlock the next mode.','每個考驗首次通過給一枚金幣，用來解鎖下一層。','Cada prueba da una moneda solo la primera vez. Las monedas desbloquean el siguiente modo.'],
+ economy:['Each trial awards one coin, once. Coins unlock the next card.','每個考驗首次通過給一枚金幣，用來解鎖下一張卡。','Cada prueba da una moneda solo la primera vez. Las monedas desbloquean la siguiente tarjeta.'],
+ economyRoute:['Pass Race to reach the Ataraxy Portico and Level 2. Tune it is an optional bonus.','過了「競速」就能進靜心之門、前往第二關。「調參」是加分挑戰，可跳過。','Supera Carrera para llegar al Portal de la Serenidad y al nivel 2. Ajustar es un desafío extra opcional.'],
+ tapCard:['Tap a card to start.','點卡片開始。','Toca una tarjeta para empezar.'],
  clear:['Clear my roadblocks','清空我的路障','Borrar mis obstáculos'], cleared:['Your roadblocks have been cleared.','已清空你的路障。','Se borraron tus obstáculos.'],
  demo:['Watch the demo again','再看一次示範','Volver a ver la demostración'],menu:['Dojo menu','道場選單','Menú del dojo'],
  enterDojo:['Enter the dojo','進入道場','Entrar al dojo'],retry:['Try again','再試一次','Reintentar'],
  demoNext:['Go to your turn','進入你的回合','Ir a tu turno'],
- breakTask:['👉 Tap road cells to add roadblocks (up to 3). Make A*’s route {n} steps or longer to earn a coin.','👉 點道路放路障（最多 3 個），讓 A* 的路線變成 {n} 步以上，就拿到 1 枚金幣。','👉 Toca calles para poner obstáculos (hasta 3). Haz que la ruta de A* tenga {n} pasos o más para ganar una moneda.'],
+ breakTask:['👉 Tap road cells to add roadblocks (up to 3). Make A*’s route {n} steps or longer to earn a coin. The route recalculates automatically after each roadblock.','👉 點道路放路障（最多 3 個），讓 A* 的路線變成 {n} 步以上，就拿到 1 枚金幣。每放一個，路線會自動重算。','👉 Toca calles para poner obstáculos (hasta 3). Haz que la ruta de A* tenga {n} pasos o más para ganar una moneda. La ruta se recalcula sola después de cada obstáculo.'],
  predictTask:['👉 Tap the cell A* will expand next. Get {n} of {total} right to earn a coin.','👉 點 A* 下一步會展開的格子。{total} 題答對 {n} 題，就拿到 1 枚金幣。','👉 Toca la casilla que A* expandirá. Acierta {n} de {total} para ganar una moneda.'],
- tuneTask:['👉 ⛰ hills cost 3 steps. Read the map, set w, press Run. Clear 2 maps in a row to earn a coin: the same lowest cost as w = 1, with at least 30% fewer cells explored.','👉 ⛰ 上坡一格算 3 步。看懂地圖，設好 w，按「跑 A*」。連續過 2 張圖拿 1 枚金幣：總成本和 w = 1 一樣低，探索格數少三成以上。','👉 ⛰ las colinas cuestan 3 pasos. Lee el mapa, elige w y pulsa Ejecutar. Supera 2 mapas seguidos para ganar una moneda: el mismo costo mínimo que con w = 1 y al menos un 30% menos de casillas exploradas.'],
+ tuneTask:['👉 You tune the weight w. After you press Run A*, watch two numbers: cost C must be as low as with w = 1, and cells explored E must be at least 30% fewer than with w = 1. Do it on 2 maps in a row to pass and earn a coin. ⛰ hills cost 3 steps.','👉 要調的是權重 w。按「跑 A*」後看兩個數字：總成本 C 要和 w = 1 一樣低，探索格數 E 要比 w = 1 少三成以上。連續兩張圖都做到就過關，拿 1 枚金幣。⛰ 上坡一格算 3 步。','👉 Ajustas el peso w. Después de pulsar Ejecutar A*, mira dos números: el costo C debe ser tan bajo como con w = 1, y las casillas exploradas E deben ser al menos un 30% menos que con w = 1. Lógralo en 2 mapas seguidos para superar la prueba y ganar una moneda. ⛰ las colinas cuestan 3 pasos.'],
+ tuneBonus:['Bonus challenge: Tune it (optional)','加分挑戰：調參（可跳過）','Desafío extra: Ajustar (opcional)'],
+ tuneSkip:['Stuck? This is a bonus challenge. Go on to Level 2 and come back later.','卡住了？這一層是加分挑戰，先去第二關，之後再回來。','¿Te atascaste? Este es un desafío extra. Sigue al nivel 2 y vuelve después.'],
+ toLevel2:['Go to Level 2','前往第二關','Ir al nivel 2'],
  demoPlaying:['🎬 The AI shows you first. Your turn starts in a moment.','🎬 AI 先示範一次，馬上換你。','🎬 La IA te muestra primero. Enseguida es tu turno.'],
  breakDemoPick:['🎬 The AI taps a road cell on the route. That drops a roadblock.','🎬 AI 點路線上的一格道路，放下一個路障。','🎬 La IA toca una calle de la ruta y pone un obstáculo.'],
  breakDemoResult:['🎬 A* went around it: {a} steps before, {b} steps now. Find spots that force a longer way around.','🎬 A* 繞過去了：原本 {a} 步，現在 {b} 步。找出逼它繞更遠的位置。','🎬 A* lo rodeó: antes {a} pasos, ahora {b}. Busca lugares que la obliguen a dar más vuelta.'],
@@ -36,18 +41,20 @@ const TEXT={
  backMenu:['← Dojo menu','← 道場選單','← Menú del dojo'],
  route:['Route now: {n} steps','路線現在：{n} 步','Ruta ahora: {n} pasos'],goal:['Goal: {n}+ steps','目標：{n} 步以上','Meta: {n}+ pasos'],walls:['Walls: {n}/3','路障：{n}/3','Muros: {n}/3'],
  wallLimit:['You can place up to 3 roadblocks.','最多可放 3 個路障。','Puedes colocar hasta 3 obstáculos.'],
- noPath:['No path. A* gives up here. Remove a wall.','沒有路了。A* 在這裡停止，請移除一個路障。','No hay ruta. A* se detiene aquí. Quita un muro.'],
+ noPath:['No path, so A* can’t find a route. The goal is a longer detour, not a full block. Remove a roadblock.','沒有路了，A* 找不到路線。目標是讓它繞遠路，不是把路堵死。請移除一個路障。','No hay ruta, así que A* no encuentra camino. La meta es un rodeo más largo, no bloquearla del todo. Quita un obstáculo.'],
+ offRoute:['That roadblock isn’t on A*’s route, so the route didn’t change. Put one on the current route to force a detour.','這個路障不在 A* 的路線上，所以路線沒變。放在目前的路線上，才會逼它繞路。','Ese obstáculo no está en la ruta de A*, así que la ruta no cambió. Ponlo en la ruta actual para obligarla a desviarse.'],
  breakPass:['You just made A* work harder. +1 coin','你讓 A* 多費了一番功夫。+1 金幣','Acabas de hacer trabajar más a A*. +1 moneda'],
  againPass:['Trial passed. This mode’s coin was already earned.','考驗通過。這一層的金幣已經領過了。','Prueba superada. Ya ganaste la moneda de este modo.'],
  predictCount:['Correct: {correct}/{total} · Guess {step}/{total}','答對：{correct}/{total} · 第 {step}/{total} 步','Aciertos: {correct}/{total} · Paso {step}/{total}'],
  correct:['Correct! +1','猜對了！+1','¡Correcto! +1'],wrong:['The next cell has f = {f}.','下一個展開的格子 f = {f}。','La siguiente casilla tiene f = {f}.'],
  predictPass:['Prediction trial passed. +1 coin','預測考驗通過。+1 金幣','Prueba de predicción superada. +1 moneda'],
+ predictScope:['This trial only looks at the first {total} cells A* expands, straight from the truck to home. Visiting Grandma on the way comes in the next trial, Race.','這一層只看 A* 最先展開的 {total} 格，直接從貨車算到終點。先經過阿嬤再回家，是下一層「競速」的事。','Esta prueba solo mira las primeras {total} casillas que A* expande, directo del camión a casa. Pasar por la abuela viene en la siguiente prueba, Carrera.'],
  predictFail:['{correct}/{total} correct. Try again on the same map.','答對 {correct}/{total} 步。在同一張地圖再試一次。','{correct}/{total} aciertos. Reintenta en el mismo mapa.'],
  hint:['Why does this happen?','為什麼？','¿Por qué ocurre?'],
  frontier:['h estimates distance to the goal, so lower f often pulls the frontier toward it.','h 估計到終點的距離，所以較小的 f 常讓候選範圍往終點延伸。','h estima la distancia a la meta, por eso una f menor suele orientar la frontera hacia ella.'],
- weight:['Weight w','權重 w','Peso w'],dijkstra:['0 = Dijkstra (full exploration)','0 = Dijkstra（全圖探索）','0 = Dijkstra (exploración completa)'],
- astar:['1 = A*','1 = A*','1 = A*'],greedy:['3 = Greedy','3 = Greedy（貪婪）','3 = Greedy (voraz)'],
- tuneNote:['w = 0 ignores the goal and spreads evenly (Dijkstra). w = 1 is A*: h never overestimates, so the route is always the cheapest. w > 1 trusts h more than it should: fewer cells explored, but it may drive straight over hills. How much can you trust h on this map?','w = 0 不看終點，往四面平均擴散（Dijkstra）。w = 1 是 A*：h 從不高估，所以路線一定最省。w > 1 太相信 h：探的格子變少，但可能直接衝上坡。這張圖上，h 能信多少？','w = 0 ignora la meta y se expande parejo (Dijkstra). w = 1 es A*: h nunca sobreestima, así que la ruta siempre es la más barata. w > 1 confía de más en h: explora menos, pero puede subir directo por las colinas. ¿Cuánto puedes confiar en h en este mapa?'],
+ weight:['Weight w','權重 w','Peso w'],dijkstra:['0 = Uniform-cost search (UCS, ignores h)','0 = 均一成本搜尋 UCS（不看 h）','0 = Búsqueda de costo uniforme (UCS, ignora h)'],
+ astar:['1 = A*','1 = A*','1 = A*'],greedy:['3 = Weighted A* (leans greedy)','3 = 加權 A*（偏貪婪）','3 = A* ponderado (tiende a voraz)'],
+ tuneNote:['w = 0 ignores the goal and spreads out by path cost (uniform-cost search, UCS). w = 1 is A*: h never overestimates, so the route is always the cheapest. w > 1 is weighted A*. It trusts h more than it should: fewer cells explored, but it may drive straight over hills. How much can you trust h on this map?','w = 0 不看終點，依路徑成本往外擴散（均一成本搜尋 UCS）。w = 1 是 A*：h 從不高估，所以路線一定最省。w > 1 是加權 A*，太相信 h：探的格子變少，但可能直接衝上坡。這張圖上，h 能信多少？','w = 0 ignora la meta y se expande según el costo del camino (búsqueda de costo uniforme, UCS). w = 1 es A*: h nunca sobreestima, así que la ruta siempre es la más barata. w > 1 es A* ponderado y confía de más en h: explora menos, pero puede subir directo por las colinas. ¿Cuánto puedes confiar en h en este mapa?'],
  explored:['Explored E: {n}','探索格數 E：{n}','Exploradas E: {n}'],length:['Path L: {n}','路徑長度 L：{n}','Longitud L: {n}'],
  baseline:['w = 1 baseline: E₁ = {e}, C₁ = {l}','w = 1 基準：E₁ = {e}，C₁ = {l}','Referencia w = 1: E₁ = {e}, C₁ = {l}'],
  runTune:['▶ Run A*','▶ 跑 A*','▶ Ejecutar A*'],nextMap:['New map','換新圖','Mapa nuevo'],routeCost:['Cost C: {n}','總成本 C：{n}','Costo C: {n}'],slowLegend:['⛰ = hill, 3 steps','⛰ = 上坡，算 3 步','⛰ = colina, 3 pasos'],tuneWrongCost:['Cost {c} is more than {b}. w trusted h too much and drove over hills. Try a new map.','總成本 {c}，比 {b} 高。w 太相信 h，直接衝上坡。換張新圖再試。','Costo {c}, más que {b}. w confió de más en h y subió las colinas. Prueba un mapa nuevo.'],tuneWrongExplore:['Cheapest route kept, but {e} cells explored. It needed {max} or fewer. Try a new map.','路線一樣省，但探索了 {e} 格，要 {max} 格以內。換張新圖再試。','Ruta más barata, pero exploró {e} casillas. Hacían falta {max} o menos. Prueba un mapa nuevo.'],tuneRoundPass:['✅ Map 1 cleared. One more: the hills move.','✅ 第 1 張圖過了。再一張，上坡會換位置。','✅ Mapa 1 superado. Uno más: las colinas cambian de lugar.'],tierBasic:['Beginner','入門','Principiante'],tierMid:['Advanced','進階','Avanzado'],tierMaster:['Master','大師','Maestro'],
@@ -110,7 +117,7 @@ function menu(){
     restoreStats();
     stopView();stopCinematic();searchViz.active=false;gameState.mode='dojo';stopMeditation();
     setView('menu');
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
+    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')} ${tag('economyRoute')}</p><p class="dojo-help dojo-tapcard">👆 ${tag('tapCard')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}${state.passed.race?`<div class="dojo-actions">${button('toLevel2','level2',true)}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
     sticky(false);
     $('dojo-shell').scrollIntoView({block:'start'});
 }
@@ -118,7 +125,7 @@ function hintBlock(id){return `<details class="dojo-hint"><summary>${tag('hint')
 function shell(m,vars={}){
     restoreStats();
     setView(m);gameState.mode='dojo';
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1><p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
+    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>${m==='tune'?`<div class="dojo-hint-box dojo-skip"><p>${tag('tuneSkip')}</p><div class="dojo-actions">${button('toLevel2','level2',true)}</div></div>`:''}<p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
     $('dojo-panelstats').appendChild(statsGroup);
     sticky(true);
     $('dojo-shell').scrollIntoView({block:'start'});
@@ -177,10 +184,11 @@ function breakClick(x,y){
     const p={x,y};
     if(C.protectedCell(p)||map.walls.some(q=>C.same(p,q)))return;
     const at=state.walls.findIndex(q=>C.same(p,q));
+    let offRoute=false;
     if(at>=0)state.walls.splice(at,1);
-    else if(state.walls.length<3)state.walls.push(p);
+    else if(state.walls.length<3){const prev=C.search(combined());state.walls.push(p);offRoute=!(prev.path||[]).some(q=>C.same(p,q));}
     else{showStatus('wallLimit');return;}
-    state.wallsSeed=map.seed;persist();showStatus('yourTurnBreak');runBreak();
+    state.wallsSeed=map.seed;persist();showStatus(offRoute?'offRoute':'yourTurnBreak');runBreak();
 }
 function breakDemo(){
     if(demoActive)return;
@@ -220,7 +228,7 @@ function predictFrame(){
     const p=prediction;
     if(p.index>=p.total){
         const passed=p.correct>=Math.ceil(.7*p.total);p.locked=true;
-        if(passed){const first=award('predict',{correct:p.correct,total:p.total});result('predictPass',first,'predict');}
+        if(passed){const first=award('predict',{correct:p.correct,total:p.total});result('predictPass',first,'predict');document.querySelector('#dojo-pass h3')?.insertAdjacentHTML('afterend',`<p class="dojo-help">${tag('predictScope',{total:p.total})}</p>`);}
         else{$('dojo-result').innerHTML=`<div class="dojo-success">${tag('predictFail',{correct:p.correct,total:p.total})}<div class="dojo-actions">${button('retry','retry',true)}${button('menu','menu')}</div></div>`;$('dojo-result').scrollIntoView({block:'center',behavior:'smooth'});}
         predictMetrics();return;
     }
@@ -332,7 +340,17 @@ function raceDemo(){
     state.raceDemoSeen=true;persist();
     const poll=setInterval(()=>{
         if(version!==runId||mode!=='race'){clearInterval(poll);return;}
-        if(!hintPlayback.active){clearInterval(poll);if(!gameState.reachedGoal)help();}
+        if(!hintPlayback.active){clearInterval(poll);clearRouteSoon();if(!gameState.reachedGoal)help();}
+    },300);
+}
+// Race: the gold route from the demo or the hint button fades after a moment, so the player finds the way.
+function clearRouteSoon(){
+    const version=runId;
+    const wait=setInterval(()=>{
+        if(version!==runId||mode!=='race'){clearInterval(wait);return;}
+        if(hintPlayback.active)return;
+        clearInterval(wait);
+        setTimeout(()=>{if(version===runId&&mode==='race'&&!hintPlayback.active&&hintPlayback.path){hintPlayback.path=null;renderGrid();}},2500);
     },300);
 }
 function raceMode(){
@@ -370,9 +388,10 @@ function resetActive(){if(mode==='race'){enter('race');return true;}if(mode==='m
 window.replayDojo=function(){stopMeditation();menu();};
 window.leavePorticoHome=function(){stopMeditation();window.location.href='../index.html';};
 window.L1Dojo={menu,enter,tuneBoard:()=>tuneBoard,prepareDemo,finishDemo,resetActive,isRaceStarting:()=>startingRace,
-    canEnterPortico:()=>mode==='race'&&gameState.savedGarcia&&gameState.reachedGoal&&gameState.steps<=gameState.raceOptimal,
+    // Tune is an optional bonus; once Race is passed the player may go to the portico from Tune or the menu.
+    canEnterPortico:()=>(mode==='race'&&gameState.savedGarcia&&gameState.reachedGoal&&gameState.steps<=gameState.raceOptimal)||((mode==='tune'||mode==='menu')&&!!state.passed.race),
     breathEpoch:()=>epoch,
-    beforePortico(){stopView();mode='portico';document.body.dataset.dojoView='portico';$('dojo-race-compare').hidden=true;}
+    beforePortico(){stopView();sticky(false);mode='portico';document.body.dataset.dojoView='portico';$('dojo-race-compare').hidden=true;}
 };
 const originalLang=setLang;
 setLang=function(lang){originalLang(lang);raceCompare();if(mode==='race'&&!gameState.reachedGoal)setSub(text('raceHelp',{n:gameState.raceOptimal}),'A*');};
@@ -394,11 +413,13 @@ showChallengeResult=function(){
     if(passed){
         const first=award('race',{player_steps:gameState.steps,astar_steps:gameState.raceOptimal});
         if(!state.bestRace||gameState.steps<state.bestRace.player){state.bestRace={player:gameState.steps,astar:gameState.raceOptimal};persist();}
-        area.insertAdjacentHTML('beforeend',`<div id="dojo-race-card"><small>L1 · ${esc(map.seed)}</small><strong>${tag(gameState.steps===gameState.raceOptimal?'raceTie':'raceBetter',{n:gameState.steps===gameState.raceOptimal?gameState.steps:gameState.raceOptimal-gameState.steps})}</strong><small>${tag('astarSteps',{n:gameState.raceOptimal})}</small></div><p class="dojo-note">${tag('saveCard')}</p><p class="dojo-help">${tag(first?'racePass':'againPass')}${first?' '+tag('coinEarned',{n:state.coins})+(C.unlocked(state,'tune')?' '+withMode(UNLOCKED,'tune'):''):''}</p><div class="dojo-race-actions">${button('portico','portico',true)}${C.unlocked(state,'tune')?`<button class="dojo-btn" data-dojo-mode="tune">${withMode(NEXT,'tune')}</button>`:''}${button('playAgain','race')}${button('menu','menu')}</div>`);updateCoins();
+        area.insertAdjacentHTML('beforeend',`<div id="dojo-race-card"><small>L1 · ${esc(map.seed)}</small><strong>${tag(gameState.steps===gameState.raceOptimal?'raceTie':'raceBetter',{n:gameState.steps===gameState.raceOptimal?gameState.steps:gameState.raceOptimal-gameState.steps})}</strong><small>${tag('astarSteps',{n:gameState.raceOptimal})}</small></div><p class="dojo-note">${tag('saveCard')}</p><p class="dojo-help">${tag(first?'racePass':'againPass')}${first?' '+tag('coinEarned',{n:state.coins})+(C.unlocked(state,'tune')?' '+withMode(UNLOCKED,'tune'):''):''}</p><div class="dojo-race-actions">${button('portico','portico',true)}${C.unlocked(state,'tune')?`<button class="dojo-btn" data-dojo-mode="tune">${tag('tuneBonus')}</button>`:''}${button('playAgain','race')}${button('menu','menu')}</div>`);updateCoins();
     }else area.insertAdjacentHTML('beforeend',`<div class="dojo-race-actions">${button('retry','race',true)}${button('menu','menu')}</div>`);
+    // The base result scrolled the story area before these controls existed; bring them into view on phones.
+    area.querySelector('.dojo-race-actions')?.scrollIntoView({behavior:'smooth',block:'end'}); // end + scroll-margin keeps the tea caption below the top bar
 };
 const originalWatch=watchAStar;
-watchAStar=function(){if(mode==='race'||mode==='demo')originalWatch();};
+watchAStar=function(){if(mode==='race'||mode==='demo'){originalWatch();if(mode==='race')clearRouteSoon();}};
 document.addEventListener('click',e=>{
     const card=e.target.closest('[data-dojo-mode]');if(card){enter(card.dataset.dojoMode);return;}
     const b=e.target.closest('[data-dojo-action]');if(!b)return;
@@ -417,7 +438,9 @@ document.addEventListener('click',e=>{
     if(action==='board'){b.closest('details')?.removeAttribute('open');$('dojoboard')?.scrollIntoView({block:'center',behavior:'smooth'});}
     if(action==='race')enter('race');
     if(action==='portico')completeLevel();
-    if(action==='demoNext')aiStepForward();
+    if(action==='level2'&&(mode==='tune'||mode==='menu'))completeLevel();
+    // Only skip ahead while the demo is still playing; after the handoff this would restart it.
+    if(action==='demoNext'&&!$('dojo-demo-tools').hidden)aiStepForward();
 });
 document.addEventListener('DOMContentLoaded',()=>{
     statsGroup=$('g-value').parentNode.parentNode;statsAnchor=document.createComment('shared g/h/f panel');statsGroup.parentNode.insertBefore(statsAnchor,statsGroup);

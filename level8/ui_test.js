@@ -101,8 +101,9 @@ for (const hook of ['house-art', 'l8_volunteer_sheet.png', 'l8_ghost_volunteer_s
     'l8_engine_totem_sheet.png', 'l8_roadblock.png', 'l8_fog_overlay.png',
     'l8_tree_node_sheet.png']) ok(html.includes(hook), 'runtime art hook: ' + hook);
 const homeHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const l8Card = (homeHtml.match(/<!-- Level 8 -->[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/) || [''])[0];
-ok(/level-card l8" onclick="goToLevel\(8\)"/.test(l8Card), 'homepage Level 8 card links to playable level');
+// The homepage was redesigned (door.js): each level is an <article id="level-N"> with a Play link.
+const l8Card = (homeHtml.match(/<article class="level-card" id="level-8"[\s\S]*?<\/article>/) || [''])[0];
+ok(/class="card-play" href="level8\/index\.html"/.test(l8Card), 'homepage Level 8 card links to playable level');
 ok(!/coming-soon|Coming Soon|即將推出|Próximamente/.test(l8Card), 'homepage Level 8 card is unlocked in all languages');
 
 /* ── S5: Step 11 learning-evidence events ───────────────────────────────── */

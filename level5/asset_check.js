@@ -71,8 +71,12 @@ while ((match = refPattern.exec(html))) {
   if (!ref || /^(?:data:|https?:|#)/.test(ref) || ref.includes('${')) continue;
   staticRefs.add(ref);
 }
+// Round 1 moved Level 5's Bayesian network into one shared module that
+// tests/l5-bayes-net*.test.cjs also load. That one file is allowed; every
+// other reference outside level5/ is still blocked. (12/13)
+const ALLOWED_SHARED = new Set(['../assets/js/l5-bayes-net.js']);
 for (const ref of staticRefs) {
-  if (ref.startsWith('../')) failures.push(`external runtime dependency forbidden: ${ref}`);
+  if (ref.startsWith('../') && !ALLOWED_SHARED.has(ref)) failures.push(`external runtime dependency forbidden: ${ref}`);
   if (!fs.existsSync(path.resolve(root, ref))) failures.push(`broken local reference: ${ref}`);
 }
 
@@ -87,4 +91,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`LEVEL 5 FULL CAPSULE PASSED — ${manifest.images.length} images + ${manifest.audio.length} audio files + mobile contract + zero external runtime dependencies`);
+console.log(`LEVEL 5 FULL CAPSULE PASSED — ${manifest.images.length} images + ${manifest.audio.length} audio files + mobile contract + no external runtime dependency except the shared l5-bayes-net.js`);

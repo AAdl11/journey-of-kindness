@@ -32,6 +32,9 @@
     "01d replay/home buttons with music stop",
     "old rung-menu replaced",
     "stars and race result optimal benchmark use daily map",
-    "timer invalidation on leaving the portico"
+    "timer invalidation on leaving the portico",
+    "1212 PR 2: live step counts in the result headline and master line; demo button hidden after handoff",
+    "1213 round 2 (PR #16): hint used in a challenge caps that run at 2 stars",
+    "1213 round 2 (PR #16): gender-neutral Spanish opening line"
   ]
 }
