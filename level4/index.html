@@ -452,7 +452,7 @@
             
             <!-- Difficulty Row -->
             <div class="diff-row">
-                <span style="color:white;font-size:13px;font-weight:500;">難度:</span>
+                <span style="color:white;font-size:13px;font-weight:500;" data-en="Difficulty:" data-zh="難度:" data-es="Dificultad:">難度:</span>
                 <button class="diff-btn active" id="tier-basic" onclick="setTier('basic')"><span data-en="Pure Logic" data-zh="純邏輯" data-es="Lógica pura">純邏輯</span></button>
                 <button class="diff-btn" id="tier-challenge" onclick="setTier('challenge')"><span data-en="Uncertainty" data-zh="不確定" data-es="Incertidumbre">不確定</span></button>
                 <button class="diff-btn" id="tier-master" onclick="setTier('master')"><span data-en="Unassisted" data-zh="裸推理" data-es="Sin ayuda">裸推理</span></button>
@@ -1697,7 +1697,8 @@ function runAIDemo() {
 function stopAIDemo() {
     aiDemoRunning = false;
     if (aiDemoInterval) clearInterval(aiDemoInterval);
-    document.getElementById('demo-btn').innerHTML = '🤖 <span>AI 演示</span>';
+    const demoLabel = { en: 'AI Demo', zh: 'AI 演示', es: 'Demo de IA' };
+    document.getElementById('demo-btn').innerHTML = '🤖 <span data-en="AI Demo" data-zh="AI 演示" data-es="Demo de IA">' + (demoLabel[currentLang] || demoLabel.en) + '</span>';
 }
 
 
