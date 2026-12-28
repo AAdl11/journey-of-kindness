@@ -10,6 +10,8 @@
     <title>Journey of Kindness | Level 6: FOL 法庭 - 一念之間</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 第六關的前向鏈結：判決和 TELL 之後的結論都由它現場推 -->
+    <script src="../assets/js/l6-fol-chain.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Noto Sans TC', sans-serif; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -488,7 +490,7 @@
                             <span class="bg-green-100 text-green-700 px-4 py-1 rounded-full font-bold">95%</span>
                         </div>
                         <div class="score-bar mb-2"><div class="score-fill score-high" style="width: 95%"></div></div>
-                        <p class="text-green-600 font-medium">✅ <span data-zh="系統判定：符合資格" data-en="System: ELIGIBLE" data-es="Sistema: ELEGIBLE">系統判定：符合資格</span></p>
+                        <p class="font-medium" data-l6-card="Lily"></p>
                     </div>
                 </div>
             </div>
@@ -503,7 +505,7 @@
                             <span class="bg-amber-100 text-amber-700 px-4 py-1 rounded-full font-bold">45%</span>
                         </div>
                         <div class="score-bar mb-2"><div class="score-fill score-mid" style="width: 45%"></div></div>
-                        <p class="text-amber-600 font-medium">🤔 <span data-zh="系統判定：待定審核" data-en="System: PENDING" data-es="Sistema: PENDIENTE">系統判定：待定審核</span></p>
+                        <p class="font-medium" data-l6-card="DeShawn"></p>
                     </div>
                 </div>
             </div>
@@ -518,7 +520,7 @@
                             <span class="bg-red-100 text-red-700 px-4 py-1 rounded-full font-bold">12%</span>
                         </div>
                         <div class="score-bar mb-2"><div class="score-fill score-low" style="width: 12%"></div></div>
-                        <p class="text-red-600 font-medium">❌ <span data-zh="系統判定：不符資格" data-en="System: INELIGIBLE" data-es="Sistema: NO ELEGIBLE">系統判定：不符資格</span></p>
+                        <p class="font-medium" data-l6-card="Marcus"></p>
                     </div>
                 </div>
             </div>
@@ -543,9 +545,7 @@
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Lily Chen" data-en="// FOL Query: Lily Chen" data-es="// Consulta FOL: Lily Chen">// FOL 查詢：Lily Chen</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Lily) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Completed(Lily) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Lily) = TRUE ✓</span></div>
+                <div data-l6-terminal="Lily"></div>
             </div>
             
             <!-- 真實心聲 -->
@@ -587,10 +587,7 @@
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #f59e0b;">
                 <p class="text-amber-400 text-sm mb-3 mono" data-zh="// FOL 查詢：DeShawn Brown" data-en="// FOL Query: DeShawn Brown" data-es="// Consulta FOL: DeShawn Brown">// FOL 查詢：DeShawn Brown</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(DeShawn) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Completed(DeShawn) = TRUE ✓</span></div>
-                <div class="fol-line fol-unknown"><span class="text-amber-400" data-i18n-static="fol-expression">MotivationScore(DeShawn) = LOW ⚠️</span></div>
-                <div class="fol-line fol-true"><span class="text-amber-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(DeShawn) = PENDING</span></div>
+                <div data-l6-terminal="DeShawn"></div>
             </div>
             
             <!-- 真實心聲 -->
@@ -636,9 +633,7 @@
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #ef4444;">
                 <p class="text-red-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Marcus Williams" data-en="// FOL Query: Marcus Williams" data-es="// Consulta FOL: Marcus Williams">// FOL 查詢：Marcus Williams</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Marcus) = TRUE ✓</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400" data-i18n-static="fol-expression">Completed(Marcus) = FALSE ✗</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = FALSE ✗</span></div>
+                <div data-l6-terminal="Marcus"></div>
             </div>
             
             <!-- 真實心聲 -->
@@ -687,9 +682,7 @@
             <!-- 判決結果 -->
             <div class="court-terminal mb-6" style="border-color: #ef4444;">
                 <p class="text-gray-400 text-sm mb-3" data-zh="// 最終資格檢查" data-en="// Final Eligibility Check" data-es="// Verificación final de elegibilidad">// 最終資格檢查</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-zh="Eligible(Lily) = TRUE ✓ → 錄取" data-en="Eligible(Lily) = TRUE ✓ → ADMITTED" data-es="Eligible(Lily) = TRUE ✓ → ADMITIDA">Eligible(Lily) = TRUE ✓ → 錄取</span></div>
-                <div class="fol-line fol-unknown"><span class="text-amber-400" data-zh="Eligible(DeShawn) = PENDING → 待定" data-en="Eligible(DeShawn) = PENDING → ON HOLD" data-es="Eligible(DeShawn) = PENDING → EN ESPERA">Eligible(DeShawn) = PENDING → 待定</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400 font-bold" data-zh="Eligible(Marcus) = FALSE ✗ → 拒絕" data-en="Eligible(Marcus) = FALSE ✗ → REJECTED" data-es="Eligible(Marcus) = FALSE ✗ → RECHAZADO">Eligible(Marcus) = FALSE ✗ → 拒絕</span></div>
+                <div id="l6-judgment"></div>
             </div>
             
             <!-- Marcus 的反應 -->
@@ -895,8 +888,7 @@
             <!-- 更新系統 -->
             <div class="court-terminal mb-6" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3">// <span data-zh="知識庫更新" data-en="Knowledge Base Update" data-es="Actualización de la base de conocimiento">知識庫更新</span></p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">TELL(KB, Completed(Marcus)) ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = TRUE ✓</span></div>
+                <div id="l6-tell"></div>
             </div>
             
             <button class="btn-primary text-xl" onclick="goToScreen('screen-welcome'); celebrateConfetti();">
@@ -1082,6 +1074,20 @@ const engineText = {
     es: { query: 'Consulta', result: 'Resultado', analysis: 'Análisis', hypothesis: 'Hipótesis' }
 };
 
+// === 第六關知識庫：事實和規則是資料，判決由 assets/js/l6-fol-chain.js 現場推 ===
+let l6KB = L6Fol.cloneKB(L6Fol.DEFAULT_KB);
+const L6_PEOPLE = ['Lily', 'DeShawn', 'Marcus'];
+const L6_GENDER = { Lily: 'f', DeShawn: 'm', Marcus: 'm' };   // 只給西文判決字的陰陽性用
+function renderFol() {
+    const V = L6Fol.view;
+    document.querySelectorAll('[data-l6-card]').forEach(el => { el.innerHTML = V.cardHTML(l6KB, el.dataset.l6Card, currentLang); });
+    document.querySelectorAll('[data-l6-terminal]').forEach(el => { el.innerHTML = V.terminalHTML(l6KB, el.dataset.l6Terminal, currentLang); });
+    const j = document.getElementById('l6-judgment');
+    if (j) j.innerHTML = V.judgmentHTML(l6KB, L6_PEOPLE, currentLang, L6_GENDER);
+    const t = document.getElementById('l6-tell');
+    if (t) t.innerHTML = V.tellHTML(l6KB, ['Completed', 'Marcus'], ['Eligible', 'Marcus'], currentLang);
+}
+
 // === 語言切換 ===
 function setLang(lang) {
     currentLang = lang;
@@ -1092,6 +1098,7 @@ function setLang(lang) {
     document.querySelectorAll('[data-zh][data-en]').forEach(el => {
         el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
     });
+    renderFol();
 }
 
 // === 音樂控制 ===
@@ -1178,6 +1185,18 @@ function goToScreen(id) {
 }
 
 // === FOL 調查步驟 ===
+// 查詢結果由知識庫現場推：推得出就是 TRUE；推不出時，系統照封閉世界假設回傳 FALSE。
+function queryHTML(atom, noteIfTrue, noteIfFalse) {
+    const ui = engineText[currentLang];
+    const ok = L6Fol.ask(l6KB, atom) === 'derivable';
+    const generic = ok
+        ? { zh: '// 知識庫推得出這一筆', en: '// The knowledge base can derive this', es: '// La base de conocimiento puede derivarlo' }
+        : { zh: '// 知識庫推不出這一筆，系統就回傳 FALSE', en: '// The knowledge base cannot derive this, so the system returns FALSE', es: '// La base de conocimiento no puede derivarlo, así que el sistema devuelve FALSE' };
+    const note = (ok ? noteIfTrue : noteIfFalse) || generic;
+    const color = ok ? 'text-green-400' : 'text-red-400';
+    return `<div class="fol-line ${ok ? 'fol-true' : 'fol-false'} slide-in-left"><span class="${color}">${ui.query}: ${L6Fol.show(atom)}</span><br><span class="${color} font-bold">${ui.result}: ${ok ? 'TRUE ✓' : 'FALSE ✗'}</span><br><span class="text-gray-500 text-sm">${note[currentLang]}</span></div>`;
+}
+
 function runInvestigationStep(step) {
     investigationStep = step;
     const results = document.getElementById('fol-results');
@@ -1199,9 +1218,9 @@ function runInvestigationStep(step) {
     // 顯示結果
     const ui = engineText[currentLang];
     const resultHTML = {
-        1: `<div class="fol-line fol-true slide-in-left"><span class="text-green-400">${ui.query}: Registered(Marcus)</span><br><span class="text-green-400 font-bold">${ui.result}: TRUE ✓</span><br><span class="text-gray-500 text-sm">${({ zh: '// Marcus 確實有註冊', en: '// Marcus is registered', es: '// Marcus sí está registrado' })[currentLang]}</span></div>`,
+        1: queryHTML(['Registered', 'Marcus'], { zh: '// Marcus 確實有註冊', en: '// Marcus is registered', es: '// Marcus sí está registrado' }, null),
         
-        2: `<div class="fol-line fol-false slide-in-left"><span class="text-red-400">${ui.query}: Completed(Marcus)</span><br><span class="text-red-400 font-bold">${ui.result}: FALSE ✗</span><br><span class="text-gray-500 text-sm">${({ zh: '// 知識庫裡沒有這筆培訓紀錄，系統就回傳 FALSE', en: '// No training record in the knowledge base, so the system returns FALSE', es: '// No hay registro de capacitación en la base de conocimiento, así que el sistema devuelve FALSE' })[currentLang]}</span></div>`,
+        2: queryHTML(['Completed', 'Marcus'], null, { zh: '// 知識庫裡沒有這筆培訓紀錄，系統就回傳 FALSE', en: '// No training record in the knowledge base, so the system returns FALSE', es: '// No hay registro de capacitación en la base de conocimiento, así que el sistema devuelve FALSE' }),
         
         3: `<div class="fol-line fol-insight slide-in-left"><span class="text-pink-400">🤔 ${ui.analysis}:</span><br><span class="text-white">${({ zh: '系統的知識庫只有「已輸入系統」的紀錄...', en: 'The system\'s knowledge base only holds records "entered into the system"...', es: 'La base de conocimiento del sistema solo tiene registros «ya ingresados al sistema»...' })[currentLang]}</span><br><span class="text-pink-300">${({ zh: '但如果紙本還沒輸入呢？', en: 'But what if paper forms haven\'t been entered?', es: '¿Y si los formularios en papel aún no se han ingresado?' })[currentLang]}</span></div>`,
         
