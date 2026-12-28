@@ -1335,7 +1335,7 @@ function renderEntail() {
     box.innerHTML = `<p class="font-bold ${entailGuess === r.entails ? 'text-green-700' : 'text-red-600'}">${entailGuess === r.entails ? t.right : t.wrong}</p>`
         + `<p>${t.head(r.models.length)}</p>`
         + modelGrid(r)
-        + `<p>${r.entails ? t.yes + ' ' + ruleChainText(r.used) : t.no}</p>`;
+        + `<p>${r.entails ? t.yes + (currentLang === 'zh' ? '' : ' ') + ruleChainText(r.used) : t.no}</p>`;
 }
 
 // 12/28 A4：只列讓 KB 為真的模型，七欄每格一個字；放不下就左右滑，不縮字
@@ -1705,7 +1705,7 @@ function renderBucket() {
         const got = gotFn[currentLang] || gotFn.en;
         const b1 = L2PropLogic.bucketCheck(true);
         html += modelTable(b1)
-            + `<p class="mb-2 font-bold text-green-700">${t.after} ${ruleChainText(b1.used)}</p>`
+            + `<p class="mb-2 font-bold text-green-700">${t.after}${currentLang === 'zh' ? '' : ' '}${ruleChainText(b1.used)}</p>`
             + `<p class="mb-2">${plan.fromFund > 0 ? t.split(plan.fromBucket, plan.fromFund, plan.gap) : t.enough(plan.fromBucket, plan.gap)}</p>`
             + plan.lows.map(x => `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${got(x.s.name)}</p>`).join('')
             + `<div class="text-center mt-3"><button type="button" class="btn btn-primary text-lg px-8 py-3" onclick="finishBucket()">${t.end} →</button></div>`;
