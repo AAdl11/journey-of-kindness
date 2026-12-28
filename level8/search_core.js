@@ -251,6 +251,20 @@ function selectUctIndex(stats, parentVisits, toMove, exploration) {
     return best;
 }
 
+/* 12/28 (明覺同意、明暺照交接板): UCB1 assumes rewards in [0, 1]. The care score here runs
+   from −3 per unserved need-3 household up to every household served, so UCT selection
+   rescales means to [0, 1] with these bounds and keeps c = √2. Stored values and the
+   Engineer View table stay in the original score. 40-position check (tests/l8-uct-scale):
+   best move found 31/40 → 35/40 at 100 rehearsals, 29/40 → 35/40 at 500. */
+function utilityBounds(state) {
+    let lo = 0, hi = 0;
+    for (const h of state.households) {
+        hi += h.need === 3 ? 4 : h.need === 2 ? 2 : 1;
+        if (h.need === 3) lo -= 3;
+    }
+    return { lo, hi };
+}
+
 function mcts(state, iters, seed) {
     if (!Number.isInteger(iters) || iters <= 0)
         throw new Error('mcts iters must be a positive integer');
@@ -278,6 +292,8 @@ function mcts(state, iters, seed) {
         };
     }
 
+    const bounds = utilityBounds(state);
+    const span = (bounds.hi - bounds.lo) || 1;
     const rootLegal = E.legalMoves(state);
     const root = makeNode(state, null, null, -1);
 
@@ -295,7 +311,7 @@ function mcts(state, iters, seed) {
             a.canonicalIndex - b.canonicalIndex);
         const stats = canonical.map(child => ({
             visits: child.visits,
-            mean: child.valueSum / child.visits,
+            mean: (child.valueSum / child.visits - bounds.lo) / span,
         }));
         return canonical[selectUctIndex(stats, node.visits, node.state.toMove,
                                         exploration)];
@@ -352,7 +368,7 @@ function mcts(state, iters, seed) {
 
 return Object.freeze({
     minimax, alphabeta, compareOrdering,
-    mcts, uctScore, selectUctIndex,
+    mcts, uctScore, selectUctIndex, utilityBounds,
 });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = L8_SEARCH;

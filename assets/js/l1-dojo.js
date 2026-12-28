@@ -3,7 +3,7 @@
 'use strict';
 const C=L1DojoCore, $=id=>document.getElementById(id);
 const TEXT={
- title:['A* Dojo','A* 道場','Dojo A*'], coins:['Coins: {n}','金幣：{n}','Monedas: {n}'],
+ title:['A* Dojo','A* 道場','Dojo A*'], coins:['Level 1 coins: {n}/{max}','第一關金幣：{n}／{max}','Monedas del nivel 1: {n}/{max}'],
  break:['Break it','破解','Romper'],predict:['Predict','預測','Predecir'],race:['Race','競速','Carrera'],tune:['Tune it','調參','Ajustar'],
  breakDesc:['Add roadblocks to make the route longer.','放路障，讓路線變長。','Añade obstáculos para alargar la ruta.'],
  predictDesc:['Guess which cell AI expands next.','猜 AI 下一步展開哪一格。','Adivina qué casilla expande la IA.'],
@@ -117,17 +117,17 @@ const NEXT=['Next: {m}','下一關：{m}','Siguiente: {m}'],UNLOCKED=['{m} is no
 function tagParts(a,name='span'){return `<${name} data-en="${esc(a[0])}" data-zh="${esc(a[1])}" data-es="${esc(a[2])}">${esc(a[['en','zh','es'].indexOf(currentLang)]??a[0])}</${name}>`;}
 function withMode(tpl,m){return tagParts(tpl.map((t,i)=>t.replace('{m}',TEXT[m][i])));}
 function nextMode(m){return C.MODES[C.MODES.indexOf(m)+1]||null;}
-function updateCoins(){document.querySelectorAll('.dojo-coins,.dojo-sticky-coins').forEach(e=>{e.innerHTML=tag('coins',{n:state.coins});});}
+function updateCoins(){document.querySelectorAll('.dojo-coins,.dojo-sticky-coins').forEach(e=>{e.innerHTML=tag('coins',{n:state.coins,max:C.MODES.length});});}
 function sticky(show){
     let bar=$('dojo-sticky');if(!bar){bar=document.createElement('div');bar.id='dojo-sticky';document.body.appendChild(bar);}
-    bar.innerHTML=`<button class="dojo-btn" data-dojo-action="menu">${tag('backMenu')}</button><span class="dojo-sticky-coins">${tag('coins',{n:state.coins})}</span>`;bar.hidden=!show;
+    bar.innerHTML=`<button class="dojo-btn" data-dojo-action="menu">${tag('backMenu')}</button><span class="dojo-sticky-coins">${tag('coins',{n:state.coins,max:C.MODES.length})}</span>`;bar.hidden=!show;
 }
 const TIER={break:'tierBasic',predict:'tierMid',race:'tierMid',tune:'tierMaster'};
 function menu(){
     restoreStats();
     stopView();stopCinematic();searchViz.active=false;gameState.mode='dojo';stopMeditation();
     setView('menu');
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')} ${tag('economyRoute')}</p><p class="dojo-help dojo-tapcard">👆 ${tag('tapCard')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${i===0?tag('costZero'):i===1?tag('costOne'):tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}${state.passed.race?`<div class="dojo-actions">${button('toLevel2','level2',true)}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
+    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top"><p class="dojo-eyebrow">L1 · A*</p><div class="dojo-coins">${tag('coins',{n:state.coins,max:C.MODES.length})}</div></div><h1 class="dojo-title">${tag('title')}</h1><p class="dojo-help">${tag('economy')} ${tag('economyRoute')}</p><p class="dojo-help dojo-tapcard">👆 ${tag('tapCard')}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div class="dojo-cards">${C.MODES.map((m,i)=>`<button class="dojo-card" data-dojo-mode="${m}" data-locked="${!C.unlocked(state,m)}" data-passed="${state.passed[m]}"><small>0${i+1} · ${tag(TIER[m])} · ${i===0?tag('costZero'):i===1?tag('costOne'):tag('cost',{n:i})}</small><strong>${tag(m)}</strong><small>${tag(m+'Desc')}</small><small>${tag(state.passed[m]?'passed':C.unlocked(state,m)?'unlocked':'locked')}</small></button>`).join('')}</div>${state.master?`<div class="dojo-success" id="dojo-master">🏅 ${tag('master')}</div>`:''}${state.passed.race?`<div class="dojo-actions">${button('toLevel2','level2',true)}</div>`:''}<div class="dojo-actions">${button('clear','clear')}${button('demo','demo')}</div><p class="dojo-note">${esc(map.seed)}</p></section>`;
     sticky(false);
     $('dojo-shell').scrollIntoView({block:'start'});
 }
@@ -135,7 +135,7 @@ function hintBlock(id){return `<details class="dojo-hint"><summary>${tag('hint')
 function shell(m,vars={}){
     restoreStats();
     setView(m);gameState.mode='dojo';
-    const top=`<div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>`;
+    const top=`<div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins,max:C.MODES.length})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>`;
     if(m==='tune'){
         // 12/28: three steps in the order the player acts; the board needs no taps here.
         $('dojo-shell').innerHTML=`<section class="dojo-panel">${top}<p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p>

@@ -76,5 +76,10 @@ check('英文 DeShawn 顯示缺的事實', enTerm.includes('ON HOLD (missing Hig
 check('英文沒有全形標點', !/[：，（）]/.test(enTerm));
 check('洞見寫成「推不出 ≠ 為假」', html.includes('KB ⊬ Completed(x) ≠ ¬Completed(x)'));
 
+// 12/28：TELL 之後照規則二 Marcus 仍是待定，畫面那一句只在這種情況出現（現場判斷）
+check('TELL 之後系統仍判 Marcus 待定', F.systemVerdict(F.tell(kb, ['Completed', 'Marcus']), 'Marcus').status === 'on-hold');
+check('TELL 之後那一句存在、預設隱藏、由 renderFol 依判決顯示', /id="l6-after-tell"[^>]*hidden/.test(html) && html.includes("a.hidden = L6Fol.systemVerdict(L6Fol.tell(l6KB, ['Completed', 'Marcus']), 'Marcus').status !== 'on-hold'"));
+{ const kb2 = F.tell(F.cloneKB(kb), ['HighMotivation', 'Marcus']);
+  check('知識庫有 HighMotivation(Marcus) 時 TELL 之後就是錄取（那一句不會出現）', F.systemVerdict(F.tell(kb2, ['Completed', 'Marcus']), 'Marcus').status === 'admitted'); }
 console.log(`l6-predicates: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

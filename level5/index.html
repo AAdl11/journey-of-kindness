@@ -498,9 +498,9 @@ const characters = [
       truth: 'touching', dialogues: { zh: ['（陳奶奶在菜園裡澆水，笑瞇瞇的）', '「來來來！吃青菜！」', '「沒事沒事！我很好！」', '（她突然安靜下來）', '「...其實我每天來這裡，是因為想念台灣的家。」', '「這些菜，是我媽媽教我種的。」', '「謝謝你聽我說。很久沒人跟我聊天了。」'], en: ['(Mrs. Chen waters plants, smiling)', '"Come! Eat vegetables!"', '"I\'m fine!"', '(She suddenly goes quiet)', '"I come here because I miss Taiwan."', '"My mother taught me to grow these."', '"Thank you for listening."'], es: ['(La Sra. Chen riega el huerto, sonriendo)', '«¡Ven, ven! ¡Come verduras!»', '«¡Estoy bien!»', '(De pronto se queda callada)', '«Vengo aquí porque extraño Taiwán.»', '«Estas verduras me las enseñó a cultivar mi madre.»', '«Gracias por escucharme.»'] },
       resultTitle: { en: 'Hidden Loneliness', zh: '隱藏的寂寞', es: 'Soledad oculta' }, resultMessage: { en: 'Beneath the smile was a longing.', zh: '笑容下是思念。', es: 'Bajo la sonrisa había nostalgia.' }, insight: { en: 'Outward behavior ≠ inner state.', zh: '外顯行為 ≠ 內心狀態。', es: 'Comportamiento externo ≠ estado interior.' } },
     { id: 'devon', afterVisit: { Connection: 'low' }, name: { en: 'Devon', zh: 'Devon', es: 'Devon' }, avatar: 'assets/images/p5_Devon.png', location: { en: 'Moving Truck', zh: '搬家卡車旁', es: 'Camión de mudanza' }, scene: 'assets/images/p10_搬家場景_cleaned.png', scenePosition: '70% center',
-      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'None', zh: '無', es: 'Ninguna' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, evidence: { Stress: 'high', Connection: 'none', Interaction: 'new', Behavior: 'busy' } },
+      bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'Unknown', zh: '未知', es: 'Desconocida' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, evidence: { Stress: 'high', Interaction: 'new', Behavior: 'busy' } },
       truth: 'touching', dialogues: { zh: ['（Devon 搬著箱子，滿頭大汗）', '「嘿！需要幫忙嗎？」', '「真的可以嗎？」', '（你幫他搬了幾個箱子）', '「謝謝！我們剛搬來。」', '「這個社區感覺很溫暖。謝謝你！」'], en: ['(Devon carries boxes, sweating)', '"Hey! Need help?"', '"Really?"', '(You help with boxes)', '"Thanks! We just moved here."', '"This community feels warm. Thank you!"'], es: ['(Devon carga cajas, sudando)', '«¡Hola! ¿Necesitas ayuda?»', '«¿En serio?»', '(Lo ayudas con unas cajas)', '«¡Gracias! Acabamos de mudarnos.»', '«Esta comunidad se siente cálida. ¡Gracias!»'] },
-      resultTitle: { en: 'Welcome Home', zh: '歡迎回家', es: 'Bienvenido a casa' }, resultMessage: { en: 'You were the first to offer.', zh: '你是第一個伸出手的人。', es: '¡Te ofreciste antes que nadie!' }, insight: { en: 'This time the data was correct!', zh: '這次數據是對的！', es: '¡Esta vez los datos acertaron!' } }
+      resultTitle: { en: 'Welcome Home', zh: '歡迎回家', es: 'Bienvenido a casa' }, resultMessage: { en: 'You were the first to offer.', zh: '你是第一個伸出手的人。', es: '¡Te ofreciste antes que nadie!' }, insight: { en: 'With evidence missing, the network can only say about even odds. You find out by going.', zh: '資料不夠的時候，網路只能說一半一半。去了，才知道。', es: 'Cuando falta evidencia, la red solo puede decir que es mitad y mitad. Lo sabes cuando vas.' } }
 ];
 
 // 每個人的需關懷機率由貝氏網路現場算出（列舉推論），不是寫死的數字
@@ -527,7 +527,7 @@ function applyVisitEvidence(c) {
     const before = c.bayesian.probability;
     const changes = [];
     for (const [node, v] of Object.entries(c.afterVisit || {})) {
-        const old = c.bayesian.evidence[node];
+        const old = node in c.bayesian.evidence ? c.bayesian.evidence[node] : 'unknown';
         if (old === v) continue;
         changes.push({ node, from: old, to: v });
         c.bayesian.evidence[node] = v;
@@ -553,16 +553,16 @@ function updateText(u) {
 
 const BN_VAL = {
     low: { en: 'Low', zh: '低', es: 'Bajo' }, medium: { en: 'Medium', zh: '中', es: 'Medio' }, high: { en: 'High', zh: '高', es: 'Alto' },
-    none: { en: 'None', zh: '無', es: 'Ninguna' },
+    none: { en: 'None', zh: '無', es: 'Ninguna' }, unknown: { en: 'Unknown', zh: '未知', es: 'Desconocida' },
     daily: { en: 'Daily', zh: '每天', es: 'Diaria' }, rare: { en: 'Rare', zh: '很少', es: 'Rara' }, new: { en: 'New', zh: '新來的', es: 'Recién llegado' },
     normal: { en: 'Normal', zh: '正常', es: 'Normal' }, happy: { en: 'Happy', zh: '開心', es: 'Feliz' }, rushing: { en: 'Rushing', zh: '匆忙', es: 'Apurado' },
     withdrawn: { en: 'Withdrawn', zh: '退縮', es: 'Retraído' }, busy: { en: 'Busy', zh: '忙碌', es: 'Ocupado' },
     T: { en: 'yes', zh: '是', es: 'sí' }, F: { en: 'no', zh: '否', es: 'no' }
 };
 const BN_TXT = {
-    zh: { yes: '需要關懷 N=是', no: '不需要 N=否', norm: '正規化 α', why: '壓力、連結是 N 的父節點；互動、行為是 N 的子節點。P(壓力)、P(連結) 兩邊一樣，正規化時消掉。', t1: 'P(NeedsCare=是 | 壓力, 連結)', t2: 'P(互動 | NeedsCare)', t3: 'P(行為 | NeedsCare)', rowS: '壓力＼連結' },
-    en: { yes: 'NeedsCare = yes', no: 'NeedsCare = no', norm: 'Normalize α', why: 'Stress and Connection are parents of N; Interaction and Behavior are its children. P(Stress) and P(Connection) are the same on both sides, so normalizing cancels them.', t1: 'P(NeedsCare=yes | Stress, Connection)', t2: 'P(Interaction | NeedsCare)', t3: 'P(Behavior | NeedsCare)', rowS: 'Stress \\ Connection' },
-    es: { yes: 'NeedsCare = sí', no: 'NeedsCare = no', norm: 'Normalizar α', why: 'Estrés y Conexión son padres de N; Interacción y Comportamiento son sus hijos. P(Estrés) y P(Conexión) son iguales en ambos lados, así que se cancelan al normalizar.', t1: 'P(NeedsCare=sí | Estrés, Conexión)', t2: 'P(Interacción | NeedsCare)', t3: 'P(Comportamiento | NeedsCare)', rowS: 'Estrés \\ Conexión' }
+    zh: { yes: '需要關懷 N=是', no: '不需要 N=否', norm: '正規化 α', why: '壓力、連結是 N 的父節點；互動、行為是 N 的子節點。P(壓力)、P(連結) 兩邊一樣，正規化時消掉。', t1: 'P(NeedsCare=是 | 壓力, 連結)', t2: 'P(互動 | NeedsCare)', t3: 'P(行為 | NeedsCare)', rowS: '壓力＼連結', sumC: '連結', whyU: '這一位剛搬來，還沒有社區連結的紀錄，所以標「未知」。列舉推論把連結的三種可能（高、低、無）都算進去：每一種的機率，乘上那種情況下需要關懷的機率，再加起來。' },
+    en: { yes: 'NeedsCare = yes', no: 'NeedsCare = no', norm: 'Normalize α', why: 'Stress and Connection are parents of N; Interaction and Behavior are its children. P(Stress) and P(Connection) are the same on both sides, so normalizing cancels them.', t1: 'P(NeedsCare=yes | Stress, Connection)', t2: 'P(Interaction | NeedsCare)', t3: 'P(Behavior | NeedsCare)', rowS: 'Stress \\ Connection', sumC: 'Connection', whyU: 'There is no record of this neighbor\'s community connection yet, so it shows as Unknown. Enumeration counts all three possibilities (high, low, none): each one\'s probability times the chance of needing care in that case, added together.' },
+    es: { yes: 'NeedsCare = sí', no: 'NeedsCare = no', norm: 'Normalizar α', why: 'Estrés y Conexión son padres de N; Interacción y Comportamiento son sus hijos. P(Estrés) y P(Conexión) son iguales en ambos lados, así que se cancelan al normalizar.', t1: 'P(NeedsCare=sí | Estrés, Conexión)', t2: 'P(Interacción | NeedsCare)', t3: 'P(Comportamiento | NeedsCare)', rowS: 'Estrés \\ Conexión', sumC: 'Conexión', whyU: 'Todavía no hay registro de la conexión comunitaria de esta persona, así que aparece como Desconocida. La enumeración cuenta las tres posibilidades (alta, baja, ninguna): la probabilidad de cada una por la probabilidad de necesitar cuidado en ese caso, y luego las suma.' }
 };
 const f2 = x => x.toFixed(2);
 const f4 = x => x.toFixed(4);
@@ -572,11 +572,13 @@ function renderBayesCalc(c) {
     if (!box || !c) return;
     const t = BN_TXT[currentLang] || BN_TXT.en;
     const x = L5BayesNet.explain(c.bayesian.evidence);
+    const sumLine = n => x.sum ? `<p class="text-xs">P(NeedsCare=${n === 'T' ? 'T' : 'F'} | Stress) = Σ<sub>${t.sumC}</sub> P(${t.sumC}) × P(NeedsCare | Stress, ${t.sumC}) = ${x.sum[n].map(s => f2(s.pc) + '×' + f2(s.pn)).join(' + ')} = ${f4(x.prior[n])}</p>` : '';
     box.innerHTML = `<p>P(NeedsCare | Stress, Connection) × P(Interaction | NeedsCare) × P(Behavior | NeedsCare)</p>`
+        + sumLine('T') + sumLine('F')
         + `<p class="text-red-600">${t.yes}: ${f2(x.prior.T)} × ${f2(x.interaction.T)} × ${f2(x.behavior.T)} = ${f4(x.unnormalized.T)}</p>`
         + `<p class="text-green-700">${t.no}: ${f2(x.prior.F)} × ${f2(x.interaction.F)} × ${f2(x.behavior.F)} = ${f4(x.unnormalized.F)}</p>`
         + `<p class="font-bold">${t.norm}: ${f4(x.unnormalized.T)} ÷ (${f4(x.unnormalized.T)} + ${f4(x.unnormalized.F)}) = ${(100 * x.posterior).toFixed(1)}%</p>`
-        + `<p class="font-sans text-gray-500">${t.why}</p>`;
+        + `<p class="font-sans text-gray-500">${x.sum ? t.whyU : t.why}</p>`;
 }
 
 function renderBayesCpt(c) {

@@ -60,12 +60,13 @@ partials.forEach(e => check('部分證據 ' + JSON.stringify(e), close(BN.enumer
 // 4. 頁面：沒有寫死的 probability，五位鄰居都有證據，且證據值都在網路裡
 check('頁面沒有寫死 probability: 數字', !/probability:\s*\d/.test(html));
 check('頁面用 enumerationAsk 算機率', html.includes("L5BayesNet.enumerationAsk('NeedsCare', c.bayesian.evidence)"));
-const evs = [...html.matchAll(/evidence: \{ Stress: '(\w+)', Connection: '(\w+)', Interaction: '(\w+)', Behavior: '(\w+)' \}/g)];
+// 證據寫成 { 節點: '值', ... }；沒有寫的節點是未知（A5 12/28：Devon 的 Connection 未知）
+const evs = [...html.matchAll(/evidence: \{([^}]*)\}/g)].map(m => Object.fromEntries([...m[1].matchAll(/(\w+): '(\w+)'/g)].map(x => [x[1], x[2]])));
 check('五位鄰居都有證據', evs.length === 5);
 const shown = {};
 const names = ['johnson', 'maria', 'tane', 'chen', 'devon'];
 evs.forEach((m, i) => {
-  const e = { Stress: m[1], Connection: m[2], Interaction: m[3], Behavior: m[4] };
+  const e = Object.assign({}, m);
   for (const k in e) check(`${names[i]} 的 ${k}=${e[k]} 在網路裡`, net.nodes[k].values.includes(e[k]));
   shown[names[i]] = Math.round(100 * bruteForce(e));
 });
@@ -73,6 +74,13 @@ console.log('各鄰居（獨立實作算出）', JSON.stringify(shown));
 // 故事前提：Johnson、陳奶奶低（可以 Override），Maria 高
 check('Johnson、陳奶奶低於 30%（才會出現 Override）', shown.johnson < 30 && shown.chen < 30);
 check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && shown.devon > 30);
+// A5（12/28 明暺照交接板）：Devon 的社區連結未知，列舉推論真的對隱藏變數加總
+check('Devon 的證據沒有 Connection（未知）', !('Connection' in evs[4]) && Object.keys(evs[4]).length === 3);
+check('Devon 拜訪前 46%', shown.devon === 46);
+{ const x = BN.explain(evs[4]);
+  check('Devon 的加總那一步：0.50×0.35 + 0.35×0.60 + 0.15×0.75 = 0.4975', !!x.sum && close(x.prior.T, 0.4975) && close(x.prior.F, 0.5025) && x.sum.T.length === 3);
+  check('Devon：畫面算式 = 列舉推論 = 聯合分佈加總', close(x.posterior, bruteForce(evs[4])) && close(x.posterior, BN.enumerationAsk('NeedsCare', evs[4]).T)); }
+check('Devon 卡片連結顯示未知', /connection: \{ en: 'Unknown', zh: '未知', es: 'Desconocida' \}/.test(html));
 
 // 拜訪人數：開場說「拜訪 2 位」，選擇上限和「已選擇 n/2」用同一個數字
 { const page = fs.readFileSync(path.join(__dirname, '..', 'level5', 'index.html'), 'utf8');
@@ -90,7 +98,7 @@ check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && 
   ups.forEach(m => {
     check(`${m[1]} 拜訪後 ${m[2]}=${m[3]} 在網路裡`, !!net.nodes[m[2]] && net.nodes[m[2]].values.includes(m[3]));
     const i = names.indexOf(m[1]);
-    const e = { Stress: evs[i][1], Connection: evs[i][2], Interaction: evs[i][3], Behavior: evs[i][4] };
+    const e = Object.assign({}, evs[i]);
     check(`${m[1]} 的新證據真的不同`, e[m[2]] !== m[3]);
     e[m[2]] = m[3];
     after[m[1]] = Math.round(100 * bruteForce(e));
@@ -98,6 +106,7 @@ check('Maria、Tane、Devon 高於 30%', shown.maria > 30 && shown.tane > 30 && 
   });
   console.log('拜訪後（獨立實作算出）', JSON.stringify(after));
   check('Johnson 拜訪後上升（看見隱藏的悲傷）', after.johnson > shown.johnson);
+  check('Devon 拜訪後連結補成低：56%', after.devon === 56);
   check('頁面重算也用 enumerationAsk', /function applyVisitEvidence[\s\S]*?L5BayesNet\.enumerationAsk\('NeedsCare', c\.bayesian\.evidence\)/.test(html));
   check('Override 加分用拜訪前的機率', /const override = c\.bayesian\.probability < 30;[^\n]*\n\s*applyVisitEvidence\(c\)/.test(html));
 }

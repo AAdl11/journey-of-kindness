@@ -82,10 +82,13 @@ check('五位鄰居 id 依序為 johnson, maria, tane, chen, devon（l5-bayes-ne
 const LABEL = { Stress: 'stress', Connection: 'connection', Interaction: 'interaction', Behavior: 'behavior' };
 for (const c of characters || []) {
   const e = c.bayesian && c.bayesian.evidence;
-  check(`${c.id}：證據剛好是四個看得到的節點，NeedsCare 不在證據裡`,
-    !!e && JSON.stringify(Object.keys(e).sort()) === JSON.stringify(OBSERVED.slice().sort()));
+  // A5（12/28）：Devon 剛搬來，社區連結沒有紀錄，所以不在證據裡，畫面標「未知」
+  const expected = c.id === 'devon' ? OBSERVED.filter(n => n !== 'Connection') : OBSERVED;
+  check(`${c.id}：證據是 ${expected.length} 個看得到的節點，NeedsCare 不在證據裡`,
+    !!e && JSON.stringify(Object.keys(e).sort()) === JSON.stringify(expected.slice().sort()));
   if (!e) continue;
-  for (const node of OBSERVED) {
+  if (c.id === 'devon') check('devon：連結的標籤是未知（en/zh 對到 BN_VAL.unknown）', c.bayesian.connection.en === 'Unknown' && BN_VAL.unknown && c.bayesian.connection.zh === BN_VAL.unknown.zh);
+  for (const node of expected) {
     const shown = c.bayesian[LABEL[node]];
     check(`${c.id}：${node}=${e[node]} 是這個節點的合法值`, net.nodes[node].values.includes(e[node]));
     check(`${c.id}：畫面上的 ${LABEL[node]} 英文標籤對到同一個值`, !!shown && shown.en.toLowerCase() === e[node]);

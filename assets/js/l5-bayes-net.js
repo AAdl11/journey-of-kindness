@@ -64,12 +64,22 @@
   }
 
   // 給畫面用的計算步驟：P(N|s,c) × P(r|N) × P(b|N)，再正規化（α）
+  // Connection 沒有證據（未知）時，P(N | 壓力) = Σ_c P(c) · P(N | 壓力, c)：對隱藏變數加總（13.3）
   function explain(e, net) {
     net = net || NET;
     const out = { prior: {}, interaction: {}, behavior: {}, unnormalized: {} };
+    const hidden = !('Connection' in e);
+    if (hidden) out.sum = { T: [], F: [] };
     for (const n of ['T', 'F']) {
       const a = Object.assign({}, e, { NeedsCare: n });
-      out.prior[n] = prob(net, 'NeedsCare', n, a);
+      if (hidden) {
+        out.prior[n] = 0;
+        for (const c of net.nodes.Connection.values) {
+          const pc = prob(net, 'Connection', c, a), pn = prob(net, 'NeedsCare', n, Object.assign({}, a, { Connection: c }));
+          out.sum[n].push({ c, pc, pn });
+          out.prior[n] += pc * pn;
+        }
+      } else out.prior[n] = prob(net, 'NeedsCare', n, a);
       out.interaction[n] = prob(net, 'Interaction', e.Interaction, a);
       out.behavior[n] = prob(net, 'Behavior', e.Behavior, a);
       out.unnormalized[n] = out.prior[n] * out.interaction[n] * out.behavior[n];
