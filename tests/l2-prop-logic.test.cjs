@@ -1,6 +1,6 @@
-// L2 命題邏輯測試（12/28 A4，明覺核對過）：六位學生和愛心桶共用一個多規則 KB
-//   R1 A ⇒ T｜R2 T ∧ H ∧ (W ∨ F) ⇒ C｜R3 G ⇒ F；事實 A、H、W（或 ¬W），愛心桶再加 G
-// 遊戲的 TT-ENTAILS 跟獨立寫的 128 列真值表比對；「用了哪幾條規則」由前向鏈結現場算。
+// L2 命題邏輯測試（12/28 18:15 明覺交接板，明暺 18:00 定案：孩子自己捐，大人退場）
+//   R1 W ⇒ P｜R2 B ⇒ P｜R3 H ∧ P ⇒ C；事實 H、W（或 ¬W），愛心桶再加 B 或 ¬B
+// 遊戲的 TT-ENTAILS 跟獨立寫的 32 列真值表比對；「用了哪幾條規則」由前向鏈結現場算。
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -9,79 +9,87 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'level2', 'index.html'),
 let pass = 0, fail = 0;
 function check(name, ok) { if (ok) pass++; else { fail++; console.log('FAIL', name); } }
 
-// 獨立實作：七個符號用位元遮罩列 128 列，規則寫成子句
+// 獨立實作：五個符號用位元遮罩列 32 列，規則寫成子句
 function independent(f) {
   let n = 0, cFalse = 0;
-  for (let bits = 0; bits < 128; bits++) {
-    const [a, t, h, w, fF, g, c] = [0, 1, 2, 3, 4, 5, 6].map(i => !!(bits & (1 << i)));
-    const kb = (!a || t) && (!t || !h || !(w || fF) || c) && (!g || fF)
-      && a === (f.A !== false) && h === f.H && w === f.W && (!f.G || g);
+  for (let bits = 0; bits < 32; bits++) {
+    const [h, w, b, p, c] = [0, 1, 2, 3, 4].map(i => !!(bits & (1 << i)));
+    const kb = (!w || p) && (!b || p) && (!(h && p) || c) && h === f.H && w === f.W && (f.B === undefined || b === f.B);
     if (kb) { n++; if (!c) cFalse++; }
   }
   return { n, cFalse, entails: n > 0 && cFalse === 0 };
 }
-check('七個符號、128 個模型', L.SYMBOLS.length === 7 && L.allModels(L.SYMBOLS).length === 128);
-check('三條規則', L.RULES.map(r => r.text).join(' | ') === 'A ⇒ T | T ∧ H ∧ (W ∨ F) ⇒ C | G ⇒ F');
-for (const H of [true, false]) for (const W of [true, false]) for (const G of [false, true]) {
-  const f = { A: true, H, W, G };
+check('五個符號、32 個模型', L.SYMBOLS.join('') === 'HWBPC' && L.allModels(L.SYMBOLS).length === 32);
+check('三條規則', L.RULES.map(r => r.text).join(' | ') === 'W ⇒ P | B ⇒ P | H ∧ P ⇒ C');
+for (const H of [true, false]) for (const W of [true, false]) for (const B of [undefined, true, false]) {
+  const f = { H, W, B };
   const r = L.evaluate(f), ind = independent(f);
-  check(`H=${H} W=${W} G=${G}：模型數一致（${ind.n}）`, r.models.length === ind.n);
-  check(`H=${H} W=${W} G=${G}：⊨ 結果一致`, r.entails === ind.entails);
-  check(`H=${H} W=${W} G=${G}：KB ⊭ ¬C（規則是單向的）`, !L.ttEntails(L.kb(f), m => !m.C).entails);
+  check(`H=${H} W=${W} B=${B}：模型數一致（${ind.n}）`, r.models.length === ind.n);
+  check(`H=${H} W=${W} B=${B}：⊨ 結果一致`, r.entails === ind.entails);
+  check(`H=${H} W=${W} B=${B}：KB ⊭ ¬C（規則是單向的）`, !L.ttEntails(L.kb(f), m => !m.C).entails);
 }
-// 明覺核對的三個數字：點數夠 3 列 C 全真；超過 4 列其中 1 列 C 為假；加 G 剩 1 列 C 為真
-const ok = L.evaluate({ A: true, H: true, W: true });
-const over = L.evaluate({ A: true, H: true, W: false });
-const bucket = L.bucketCheck(true);
-check('點數夠：3 個模型，KB ⊨ C', ok.models.length === 3 && ok.entails);
-check('超過點數：4 個模型，1 個 C 為假，KB ⊭ C', over.models.length === 4 && over.models.filter(m => !m.C).length === 1 && !over.entails);
-check('愛心桶加 G：1 個模型，KB ⊨ C', bucket.models.length === 1 && bucket.entails && bucket.models[0].F);
-check('愛心桶加 G 之前就是超過點數那一種', JSON.stringify(L.bucketCheck(false).models) === JSON.stringify(over.models));
-// 前向鏈結：用了哪幾條規則
-check('點數夠：用 R1、R2 兩條', ok.used.map(u => u.id).join(',') === 'R1,R2');
-check('超過點數：推不出 C，不列規則', over.used.length === 0 && !over.known.C && over.known.T);
-check('愛心桶：用 R1、R3、R2 三條', bucket.used.map(u => u.id).join(',') === 'R1,R3,R2');
-check('沒有全勤獎時推不出（檢查用，故事裡不會出現）', !L.evaluate({ A: false, H: true, W: true }).entails);
+// 驗收 b：明覺重算的四種事實組合
+const c1 = L.evaluate({ H: true, W: true }), c2 = L.evaluate({ H: true, W: false }),
+      c3 = L.evaluate({ H: true, W: false, B: true }), c4 = L.evaluate({ H: true, W: false, B: false });
+check('H、W：2 列，C 都為真，KB ⊨ C，用 R1、R3', c1.models.length === 2 && c1.entails && c1.used.map(u => u.id).join(',') === 'R1,R3');
+check('H、¬W、B 未知：4 列，1 列 C 為假，KB ⊭ C', c2.models.length === 4 && c2.models.filter(m => !m.C).length === 1 && !c2.entails);
+check('H、¬W、B：1 列，KB ⊨ C，用 R2、R3', c3.models.length === 1 && c3.entails && c3.used.map(u => u.id).join(',') === 'R2,R3');
+check('H、¬W、¬B：3 列，1 列 C 為假，KB ⊭ C，前向鏈結推不出任何東西', c4.models.length === 3 && c4.models.filter(m => !m.C).length === 1 && !c4.entails && c4.used.length === 0 && !c4.known.P && !c4.known.C);
+check('每一次推得出都用兩條規則', [c1, c3].every(r => r.used.length === 2));
+check('bucketCheck 就是 H、¬W 加 B 或 ¬B', JSON.stringify(L.bucketCheck(true).models) === JSON.stringify(c3.models) && JSON.stringify(L.bucketCheck(false).models) === JSON.stringify(c4.models));
 
-// 六位學生：照頁面上的資料，各自買願望清單時的推導
+// 商店結帳結果和原本的算術規則一致（購物車有東西、沒超過自己的點數才可以結帳）
+let same = 0, nn = 0;
+for (let budget = 0; budget <= 120; budget += 5) for (let cart = 0; cart <= 140; cart += 1) {
+  nn++; if (L.check(cart, budget).entails === (cart > 0 && cart <= budget)) same++;
+}
+check(`結帳結果和原本規則一致（${nn} 組）`, same === nn);
+
+// 頁面資料：六位學生、Marcus 和 Mai 的差額
 const src = html.match(/const products = \[[\s\S]*?\n\];/)[0] + '\n' + html.match(/const shopStudents = \[[\s\S]*?\n\];/)[0];
 const g = {}; vm.runInNewContext(src.replace(/^const /gm, 'var ') + ';this.products=products;this.shopStudents=shopStudents;', g);
 check('六位學生', g.shopStudents.length === 6);
 for (const s of g.shopStudents) {
-  // 在自己的點數以內買：A、H、W → 兩條規則推出 C
   const r = L.check(Math.min(s.points, 20), s.points);
-  check(`${s.name}：點數以內 KB ⊨ C，用兩條規則`, r.entails && r.used.length === 2 && r.models.length === 3);
+  check(`${s.name}：點數以內 KB ⊨ C，用兩條規則`, r.entails && r.used.length === 2 && r.models.length === 2);
 }
+const lows = g.shopStudents.filter(s => s.isLowPoints).map(s => ({ name: s.name, gap: g.products[s.wishItem].price - s.points }));
+const gapOf = n => lows.find(x => x.name === n).gap;
+console.log('兩位都沒買東西時的差額（遊戲資料算的）', JSON.stringify(lows));
+check('Mai 差 15、Marcus 差 40（和明覺試算一致）', gapOf('Mai') === 15 && gapOf('Marcus') === 40);
 for (const name of ['Marcus', 'Mai']) {
   const s = g.shopStudents.find(x => x.name === name);
-  const want = g.products[s.wishItem].price;
-  check(`${name}：願望（${want} 點）超過自己的 ${s.points} 點，KB ⊭ C`, want > s.points && !L.check(want, s.points).entails);
+  check(`${name}：想要的東西超過自己的點數，結帳時 KB ⊭ C`, !L.check(g.products[s.wishItem].price, s.points).entails);
 }
+// 驗收 c：桶 0、15、54、55 點時兩位各自的結果
+const res = b => Object.fromEntries(L.allocate(b, lows).map(o => [o.name, L.bucketCheck(o.B).entails]));
+check('桶 0：兩位都推不出', !res(0).Mai && !res(0).Marcus);
+check('桶 15：只夠 Mai', res(15).Mai && !res(15).Marcus);
+check('桶 54：只夠 Mai，Marcus 還差 1 點', res(54).Mai && !res(54).Marcus && L.allocate(54, lows).find(o => o.name === 'Marcus').short === 1);
+check('桶 55：兩位都夠', res(55).Mai && res(55).Marcus);
+check('差額小的先補', L.allocate(30, lows)[0].name === 'Mai');
+// 驗收 f：金幣題的正解隨桶夠不夠而變（第一位是差額小的 Mai）
+const firstAns = b => L.bucketCheck(L.allocate(b, lows)[0].B).entails;
+check('金幣題：桶 15 推得出、桶 14 推不出', firstAns(15) === true && firstAns(14) === false);
 
-// 結帳結果和原本的算術規則一致（遊戲行為不變）
-let same = 0, n = 0;
-for (let budget = 0; budget <= 120; budget += 5) for (let cart = 0; cart <= 140; cart += 1) {
-  n++; if (L.check(cart, budget).entails === (cart > 0 && cart <= budget)) same++;
-}
-check(`結帳結果和原本規則一致（${n} 組）`, same === n);
-
-// 頁面
+// 驗收 a：畫面和程式裡沒有舊的大人和全勤規則
+for (const bad of ['A ⇒ T', 'G ⇒ F', '班級基金', 'class fund', 'fondo de clase', 'fondo de la clase', '老師確認', 'teacher confirms', 'deed:', '全勤 +20', 'bucketAddG']) check(`找不到「${bad}」`, !html.includes(bad));
+check('模組裡沒有 A、T、F、G 符號', !/'[ATFG]'/.test(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'l2-prop-logic.js'), 'utf8')));
+// 頁面接法
 check('頁面載入 l2-prop-logic.js', html.includes('<script src="../assets/js/l2-prop-logic.js"></script>'));
 check('updateLogic 用 KB ⊨ C', html.includes('const check = L2PropLogic.check(total, budget);'));
 check('checkout 用 KB ⊨ C', html.includes('const valid = L2PropLogic.check(total, s.points).entails;'));
-check('有讓玩家判斷 KB ⊨ C 的按鈕', /guessEntail\(true\)/.test(html) && /guessEntail\(false\)/.test(html));
-check('側欄不再用 ❌ 代表推不出', !/logic-result[^\n]*❌/.test(html) && !html.includes("valid ? '✓' : '❌'"));
 check('側欄作答前不露答案', html.includes("const k = entailGuess === null ? 'wait'") && html.includes("wait: { zh: '結帳時再判斷'"));
-check('規則句子由前向鏈結算出', html.includes('ruleChainText(r.used)') && html.includes('ruleChainText(b1.used)'));
-// 12/28 15:39 明暺定案：第二關金幣改到愛心桶加 G 之前那一題
-check('商店結帳那一題不再給金幣', !/function guessEntail[\s\S]*?\n\}/.exec(html)[0].includes('JokCoins.earn'));
-check('愛心桶那一題正解現在是推不出（模型檢查現場算）', L.bucketCheck(false).entails === false && L.bucketCheck(true).entails === true);
-check('愛心桶第一次答對才給第二關金幣，正解取自模型檢查', html.includes("if (v === L2PropLogic.bucketCheck(false).entails && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);") && html.includes('if (state.bucketGuess !== null) return;'));
-check('愛心桶作答前不露表格和答案', /if \(state\.bucketGuess === null\) \{[\s\S]*?return;\n    \}\n[\s\S]*?html \+= modelTable\(b0\)/.test(html));
-check('愛心桶那一題只在重新開始時清空（每次遊玩答一次）', (html.match(/state\.bucketGuess = null;/g) || []).length === 1 && /bucketGuess: null/.test(html));
-check('愛心桶題目三語', ['先猜：現在的 KB 推得出', 'First, guess: can the KB as it stands show that', 'Primero, adivina: ¿la KB, tal como está, demuestra que'].every(t => html.includes(t)));
-check('七欄表可以左右滑，不縮字', (html.match(/class="l2-model-grid" style="overflow-x:auto;max-width:100%;"/g) || []).length === 2);
-check('符號 A、T 三語', ['A = Attendance：拿到全勤獎', 'T = TigerPaw：有 Tiger Paw 點數可以用'].every(t => html.includes(t)));
+check('規則句子由前向鏈結算出', html.includes('ruleChainText(r.used)') && html.includes('ruleChainText(x.check.used)'));
+check('商店結帳那一題不給金幣', !/function guessEntail[\s\S]*?\n\}/.exec(html)[0].includes('JokCoins.earn'));
+check('愛心桶金幣：正解取自模型檢查，第一次答對才給，答過不能改', html.includes('state.bucketAnswer = L2PropLogic.bucketCheck(first.B).entails;') && html.includes("if (v === state.bucketAnswer && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);") && html.includes('if (state.bucketGuess !== null) return;'));
+check('愛心桶作答前不露表格', /if \(state\.bucketGuess === null && first\) \{[\s\S]*?return;\n    \}/.test(html) && !/if \(state\.bucketGuess === null && first\) \{[^}]*modelTable/.test(html));
+check('分配用 L2PropLogic.allocate', html.includes('L2PropLogic.allocate(bucket,'));
+check('結局照實算，不再一律 6/6', html.includes('const got = bucketPlan().results.filter(x => x.check.entails).length;') && !html.includes('結局一律 6/6'));
+check('再選一次、重玩這一關都有', html.includes('onclick="bucketAgain()"') && html.includes('onclick="bucketReplay()"') && html.includes('bucketMaxEnough()'));
+check('進商店前那一句（明暺定稿）', html.includes('data-zh="Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。"'));
+check('五欄表可以左右滑，不縮字', (html.match(/class="l2-model-grid" style="overflow-x:auto;max-width:100%;"/g) || []).length === 2);
+check('符號 B、P 三語', ['B = Bucket：愛心桶的點數夠補差額', 'P = CanPay：付得起'].every(t => html.includes(t)));
 check('ELO 預測標籤三語', ['😊 Satisfied', '🙂 Okay', '😢 Over budget'].every(s => html.includes('data-en="' + s + '"')) && !/font-medium">😊 滿意<\/p>/.test(html));
 console.log(`l2-prop-logic: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

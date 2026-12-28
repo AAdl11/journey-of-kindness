@@ -1,36 +1,35 @@
-/* L2 命題邏輯：可不可以結帳（12/28 A4：六位學生和愛心桶共用同一個多規則 KB，明覺核對過）
- * 符號：A = 拿到全勤獎，T = 有 Tiger Paw 點數可以用，H = 購物車裡有東西，W = 沒超過點數，
- *       F = 差額補上（愛心桶加上老師的班級基金），G = 老師確認平常有好表現，C = 可以結帳
- * 規則：R1 A ⇒ T｜R2 T ∧ H ∧ (W ∨ F) ⇒ C｜R3 G ⇒ F
- * 事實：每次結帳放 A、H（或 ¬H）、W（或 ¬W）；愛心桶再加 G。
+/* L2 命題邏輯：可不可以結帳（12/28 18:15 明覺交接板、明暺 18:00 定案：孩子自己捐，大人退場）
+ * 符號：H = 購物車裡有東西，W = 自己的點數夠，B = 愛心桶的點數夠補差額，P = 付得起，C = 可以結帳
+ * 規則：R1 W ⇒ P｜R2 B ⇒ P｜R3 H ∧ P ⇒ C
+ * 事實：H、W 由購物車總額和自己的點數決定；愛心桶階段再由「桶裡剩的點數 ≥ 差額」決定 B 或 ¬B。
+ *       結帳時還不知道愛心桶，所以 B 不放進 KB（未知）。
  * 推論：真值表模型檢查 TT-ENTAILS（Russell & Norvig, AIMA 第 4 版，第 7 章）；
  *       「用了哪幾條規則」由前向鏈結現場算。
- * 六位學生都有 A（全勤獎典禮是這一關的開場），所以 R1 每次都成立，它不分辨任何人；分辨的是 W 和 G。
+ * 全勤獎留在故事裡（典禮那一幕），不給點數，也不進結帳的邏輯。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.L2PropLogic = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const SYMBOLS = ['A', 'T', 'H', 'W', 'F', 'G', 'C'];
+  const SYMBOLS = ['H', 'W', 'B', 'P', 'C'];
 
   const RULES = [
-    { id: 'R1', text: 'A ⇒ T', head: 'T', fires: k => k.A, holds: m => !m.A || m.T },
-    { id: 'R2', text: 'T ∧ H ∧ (W ∨ F) ⇒ C', head: 'C', fires: k => k.T && k.H && (k.W || k.F), holds: m => !(m.T && m.H && (m.W || m.F)) || m.C },
-    { id: 'R3', text: 'G ⇒ F', head: 'F', fires: k => k.G, holds: m => !m.G || m.F }
+    { id: 'R1', text: 'W ⇒ P', head: 'P', body: ['W'], fires: k => k.W, holds: m => !m.W || m.P },
+    { id: 'R2', text: 'B ⇒ P', head: 'P', body: ['B'], fires: k => k.B, holds: m => !m.B || m.P },
+    { id: 'R3', text: 'H ∧ P ⇒ C', head: 'C', body: ['H', 'P'], fires: k => k.H && k.P, holds: m => !(m.H && m.P) || m.C }
   ];
 
   // 算術只用來決定事實的真假；邏輯本身只看命題符號
   function facts(cartTotal, budget) {
-    return { A: true, H: cartTotal > 0, W: cartTotal <= budget };
+    return { H: cartTotal > 0, W: cartTotal <= budget };
   }
 
-  // 知識庫裡的句子，每一句是「模型 → 真/假」
+  // 知識庫裡的句子，每一句是「模型 → 真/假」；f.B 是 undefined 時 B 未知，不放進 KB
   function kb(f) {
     const s = RULES.map(r => ({ text: r.text, holds: r.holds }));
-    s.push({ text: f.A === false ? '¬A' : 'A', holds: m => m.A === (f.A !== false) });
-    s.push({ text: f.H ? 'H' : '¬H', holds: m => m.H === f.H });
-    s.push({ text: f.W ? 'W' : '¬W', holds: m => m.W === f.W });
-    if (f.G) s.push({ text: 'G', holds: m => m.G });
+    s.push({ text: f.H ? 'H' : '¬H', holds: m => m.H === !!f.H });
+    s.push({ text: f.W ? 'W' : '¬W', holds: m => m.W === !!f.W });
+    if (f.B !== undefined) s.push({ text: f.B ? 'B' : '¬B', holds: m => m.B === !!f.B });
     return s;
   }
 
@@ -52,7 +51,7 @@
 
   // 前向鏈結：從真的事實出發，規則前提成立就加上結論；回傳推出 C 實際用到的規則（依推出的順序）
   function forwardChain(f) {
-    const known = { A: f.A !== false, H: !!f.H, W: !!f.W, G: !!f.G, T: false, F: false, C: false };
+    const known = { H: !!f.H, W: !!f.W, B: f.B === true, P: false, C: false };
     const fired = [];
     let changed = true;
     while (changed) {
@@ -67,9 +66,8 @@
       const r = fired[i];
       if (!need.has(r.head)) continue;
       used.unshift(r);
-      if (r.id === 'R1') need.add('A');
-      if (r.id === 'R2') { need.add('T'); need.add('H'); if (known.W) need.add('W'); else need.add('F'); }
-      if (r.id === 'R3') need.add('G');
+      need.delete(r.head);
+      r.body.forEach(b => need.add(b));
     }
     return { known, used: known.C ? used.map(r => ({ id: r.id, text: r.text, head: r.head })) : [] };
   }
@@ -81,10 +79,22 @@
     return { symbols: SYMBOLS, facts: f, kbText: sentences.map(s => s.text), models: r.models, entails: r.entails, used: fc.used, known: fc.known };
   }
 
+  // 商店結帳：還不知道愛心桶，B 未知
   function check(cartTotal, budget) { return evaluate(facts(cartTotal, budget)); }
 
-  // 愛心桶：Marcus、Mai 買想要的東西，購物車有東西、點數不夠（¬W）；加 G 之前 C 推不出，加 G 之後 KB ⊨ C
-  function bucketCheck(withG) { return evaluate({ A: true, H: true, W: false, G: !!withG }); }
+  // 愛心桶：想要的東西放進購物車（H）、自己的點數不夠（¬W），B 由桶裡剩的點數夠不夠補差額決定
+  function bucketCheck(bucketEnough) { return evaluate({ H: true, W: false, B: !!bucketEnough }); }
 
-  return { SYMBOLS, RULES, facts, kb, allModels, ttEntails, forwardChain, evaluate, check, bucketCheck };
+  // 愛心桶怎麼分：差額小的先補，夠才補，補完扣掉，再看下一位（明覺 18:15 第 3 點）
+  // students: [{ name, gap }]；回傳依處理順序的 [{ name, gap, before, B, after, short }]
+  function allocate(bucket, students) {
+    let left = bucket;
+    return students.slice().sort((a, b) => a.gap - b.gap).map(s => {
+      const before = left, B = left >= s.gap;
+      if (B) left -= s.gap;
+      return { name: s.name, gap: s.gap, before, B, after: left, short: B ? 0 : s.gap - before };
+    });
+  }
+
+  return { SYMBOLS, RULES, facts, kb, allModels, ttEntails, forwardChain, evaluate, check, bucketCheck, allocate };
 });
