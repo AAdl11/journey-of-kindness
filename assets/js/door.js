@@ -98,7 +98,7 @@
  function progress() {
   let data;try{data=JSON.parse(read('jok_progress')||'{}');}catch(_){data={};}
   const stars=Number(read('jok_l1_beststars'));
-  const complete={1:Number.isFinite(stars)&&stars>0,4:Number(data?.levels?.['4']?.rescues)>0,8:data?.l8?.completed===true};
+  const complete={1:Number.isFinite(stars)&&stars>0,4:Number(data?.levels?.['4']?.rescues)>0,8:data?.levels?.['8']?.completed===true||data?.l8?.completed===true};
   document.querySelectorAll('.level-card').forEach(c=>{const done=complete[c.dataset.level]===true;c.classList.toggle('completed',done);c.querySelector('.completion').hidden=!done;});
  }
  window.addEventListener('storage',e=>{if(e.key==='jok_progress'||e.key==='jok_l1_beststars')progress();if(e.key==='jok-lang'&&e.newValue)setLang(e.newValue);});

@@ -7,6 +7,7 @@
     <script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BKBPRQQQ1Y');</script>
     <script src="jok-feedback.js" data-level="4"></script>
     <script src="../assets/js/l4-horn-chain.js"></script>
+    <script src="../assets/js/jok-coins.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
     <title>善的旅程 Level 4: KB-Agent | Hunters Point RV Park</title>
@@ -642,6 +643,8 @@ let gameMusicPlaying = false;
 let meditationMusicPlaying = false;
 let TIER = 'basic';
 let aiDemoRunning = false;
+// 12/28 B1：這一局只要 AI 演示走過一步，護送回 (1,1) 就不算玩家的救援，也不給金幣
+let aiTouchedRun = false;
 let aiDemoInterval = null;
 let audioCtx = null;
 
@@ -1630,9 +1633,16 @@ function movePlayer(dx, dy) {
     if (world.hasFamily && newX === 1 && newY === 1) {
         world.escaped = true;
         track('level_complete', { tier: TIER, grid: GRID_SIZE, steps: agent.steps,
-                                  proven_safe: agent.safe.size, kb_facts: agent.kb.size });
-        progressSave(L => { L.rescues++; L.lastTier = TIER;
-                            if (L.bestSteps === null || agent.steps < L.bestSteps) L.bestSteps = agent.steps; });
+                                  proven_safe: agent.safe.size, kb_facts: agent.kb.size, ai_assisted: aiTouchedRun });
+        if (aiTouchedRun) {
+            // AI 演示走過的一局：另外記，不算玩家的救援
+            progressSave(L => { L.aiRescues = (L.aiRescues || 0) + 1; L.lastTier = TIER; });
+        } else {
+            progressSave(L => { L.rescues++; L.lastTier = TIER;
+                                if (L.bestSteps === null || agent.steps < L.bestSteps) L.bestSteps = agent.steps; });
+            // 第四關的金幣：玩家自己把家庭護送回 (1,1)，每個人只給一次
+            if (typeof JokCoins !== 'undefined') JokCoins.earn(4, currentLang);
+        }
         const bonus = Math.max(20, 100 - agent.steps * 2);
         agent.elo += bonus;
         playSuccessSound();
@@ -1724,6 +1734,7 @@ function inferRumorCandidates() {
 }
 
 function aiStep() {
+    aiTouchedRun = true;
     const { x, y } = world.agentPos;
     const neighbors = getNeighbors(x, y);
     
@@ -1843,6 +1854,7 @@ function newRandomWorld() {
     if(_s1){_s1.style.opacity='1';_s1.style.textDecoration='none';}
     if(_s2){_s2.style.opacity='.45';_s2.style.color='';}
     stopAIDemo();
+    aiTouchedRun = false;
     const config = generateWorld();
     
     world = {
@@ -1894,6 +1906,7 @@ function setDifficulty(size) {
 function resetGame() {
     track('level_start', { source: 'reset', tier: TIER, grid: GRID_SIZE });
     stopAIDemo();
+    aiTouchedRun = false;
     world.agentPos = { x: 1, y: 1 };
     world.alive = true;
     world.hasFamily = false;

@@ -146,4 +146,32 @@ for (const choice of ['reset', 'ai_demo', 'new_world', 'endurance', 'ataraxy']) 
 }
 assert(html.includes("track('post_complete_choice'"), 'post-completion player choice must be tracked');
 
+// 12/28 B1：玩家自己護送回 (1,1) 才算救援、給第四關金幣；AI 演示走過的一局不算
+const W = require(path.join(__dirname, '..', 'assets', 'js', 'jok-coins.js'));
+context.JokCoins = { earn: (level) => W.award(level, localStorage) };
+function progress4() { return (JSON.parse(localStorage.getItem('jok_progress') || '{}').levels || {})['4'] || {}; }
+function familyNextDoor() {
+  resetSafeFixture();
+  run('world.familyPos = {x:2,y:1}; aiTouchedRun = false;');
+}
+localStorage.data.clear();
+familyNextDoor();
+run('aiTouchedRun = true; cellAction(2,1); cellAction(1,1)');
+assert.strictEqual(run('world.escaped'), true, 'AI-assisted run still reaches (1,1)');
+assert.strictEqual(progress4().rescues || 0, 0, 'an AI-assisted rescue must not count in rescues');
+assert.strictEqual(progress4().aiRescues, 1, 'an AI-assisted rescue is recorded separately');
+assert.strictEqual(W.has(4, localStorage), false, 'an AI-assisted rescue must not give the Level 4 coin');
+familyNextDoor();
+run('cellAction(2,1); cellAction(1,1)');
+assert.strictEqual(progress4().rescues, 1, "the player's own rescue counts");
+assert.strictEqual(W.has(4, localStorage), true, "the player's own rescue gives the Level 4 coin");
+familyNextDoor();
+run('cellAction(2,1); cellAction(1,1)');
+assert.strictEqual(progress4().rescues, 2, 'a second rescue counts again');
+assert.strictEqual(W.total(localStorage), 1, 'the Level 4 coin is given only once');
+run('resetGame()');
+assert.strictEqual(run('aiTouchedRun'), false, 'reset clears the AI flag');
+run('aiStep()');
+assert.strictEqual(run('aiTouchedRun'), true, 'one AI step marks the run as AI-assisted');
+
 console.log('LEVEL 4 INTERACTION TESTS PASSED — tap movement, completion choice dialog, Clarity Treasure, Resolution query, no D-pad');

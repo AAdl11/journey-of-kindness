@@ -286,6 +286,7 @@ button { min-height: 44px; min-width: 44px; }
 <script src="engine.js"></script>
 <script src="search_core.js"></script>
 <script src="strings.js"></script>
+<script src="../assets/js/jok-coins.js"></script>
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -353,12 +354,11 @@ function setLang(next) {
 function track(name, params) {
   try { if (typeof gtag === 'function') gtag('event', name, Object.assign({ level: 8 }, params || {})); } catch (e) {}
 }
+/* 12/28 B3: one storage place for Level 8. Everything now lives in jok_progress.levels["8"];
+   the old jok_progress.l8 is merged into it on the next save. */
 function saveProgress(patch) {
-  try {
-    const p = JSON.parse(localStorage.getItem('jok_progress') || '{}');
-    p.l8 = Object.assign(p.l8 || {}, patch);
-    localStorage.setItem('jok_progress', JSON.stringify(p));
-  } catch (e) {}
+  if (typeof JokCoins !== 'undefined') { JokCoins.saveLevel(8, patch); return; }
+  saveL8Level(patch);
 }
 
 /* demo-seen flag lives in jok_progress.levels["8"]; other fields are kept */
@@ -369,6 +369,7 @@ function readL8Level() {
   } catch (e) { return {}; }
 }
 function saveL8Level(patch) {
+  if (typeof JokCoins !== 'undefined') { JokCoins.saveLevel(8, patch); return; }
   try {
     const p = JSON.parse(localStorage.getItem('jok_progress') || '{}') || {};
     if (!p.levels || typeof p.levels !== 'object') p.levels = {};
@@ -799,6 +800,11 @@ function onTerminal() {
   clearGhosts();
   if (phase === 'act1') {
     const win = u > 0;
+    /* 12/28 B1: winning Act 1 gives the Level 8 coin, once per player (the demo never reaches here) */
+    if (win) {
+      saveL8Level({ act1Won: true });
+      if (typeof JokCoins !== 'undefined') JokCoins.earn(8, lang);
+    }
     openResult(win ? t('act1WinTitle') : t('act1LoseTitle'),
       (win ? t('act1WinBody') : t('act1LoseBody')) + ' · ' + fmt('utilityFmt', u),
       [[t('nextSeeTree'), function () { closeResult(); showAct1Tree(); }, 'btn-primary'],
