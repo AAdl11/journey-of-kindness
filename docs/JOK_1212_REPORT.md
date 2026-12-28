@@ -2,6 +2,46 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 12/28 空海回報（四）：第二關金幣改到愛心桶、第五關題目照交接板 15:45 改好
+這一則接在回報（三）上面，最新的在最上面。候選分支最新是 a8090bb，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 15:39 的兩個定案：
+1. 第二關金幣：「改成愛心桶那一題」。
+2. 第五關金幣那一題：「照明覺交接板 15:45 那則改」。
+
+一、第二關：金幣改到愛心桶加 G 之前那一題
+1. 打開愛心桶，先看到七個符號和 KB，接著問「先猜：現在的 KB 推得出 Marcus 和 Mai 可以結帳嗎？」，兩個按鈕「⊨ 推得出」「⊭ 推不出」。作答前不出模型表，也不出「推不出」那句。（實測）
+2. 正解由模型檢查現場算（bucketCheck(false)），現在是推不出。答對寫「答對了。」，答錯寫「不對，推不出。」，接著才出模型表、原本那句說明和「加上 G」按鈕。（實測、讀碼）
+3. 第一次答對才給第二關金幣，答錯不給；答過再按也不會改答案。只在整關重新開始時清空。（實測）
+4. 商店結帳那一題留著當練習，不再給金幣。（讀碼、測試）
+5. 手機寬度：390 和 412、中英西都跑過，0 錯誤。七欄表 302px 放在 302px、324px 放在 324px 裡，頁面沒有橫向超出。（實測，雲端瀏覽器模擬，真手機還沒試）
+
+二、第五關：題目改問這次遊玩第一位拜訪的鄰居
+1. 位置不變：對話講完、結果卡出來之前。只問第一回合的第一位，每次遊玩一次，第一次答對才給第五關金幣。第二位和之後的回合不再問。（實測）
+2. 題目：「先猜：加上剛才聽到的事，網路算 {名字} 需要關懷的機率會怎麼變？」選項上升／下降／不變。中文裡英文名字前後留空格（Maria），中文名字不留（陳奶奶）。（實測）
+3. 正解由貝氏網路現場算（拜訪後減拜訪前）。現在 Johnson 上升、Maria 下降、Tane 下降、陳奶奶上升、Devon 上升，和明覺 15:45 列的一致。（測試）
+4. 答對：「答對了。」加結果卡原本那句；答錯：「網路算出來是{上升／下降／不變}。」加同一句。那一句和結果卡共用同一個函式產生，不寫死。（讀碼、實測）
+5. 第一位是 Devon 時，後面再加 14:55 那兩句（原本連結未知……機率從 46% 變成 56%）。其他四位不會出現。（實測、測試）
+6. Johnson 和陳奶奶的灰色框照舊在結果卡，不放進題目。（讀碼）
+7. 一個要明覺看的地方：Devon 答對時，「拜訪前 46% → 拜訪後 56%」和「機率從 46% 變成 56%」數字出現兩次。我照 15:45 原文做，沒有刪。要刪第二句的數字請在交接板寫。
+8. 實測紀錄：Maria 先拜訪答錯「網路算出來是下降。拜訪帶來新證據：生活壓力 高 → 中。貝氏網路重算：拜訪前 85% → 拜訪後 71%。」；Devon 先拜訪答對拿到第五關金幣；陳奶奶先、Devon 第二時，Devon 不再問。
+
+三、測試
+1. 新增 tests/l5-first-visit-predict.test.cjs，89 項通過：直接執行頁面裡的程式，五位各當第一位時正解都和獨立寫的聯合分佈加總一致；把 Johnson 的拜訪後證據改成行為開心，正解變下降；改成和原本一樣，正解變不變，回饋用「沒有新證據」那句；把 Devon 的連結改成高，正解變下降、回饋寫「高」。
+2. tests/l2-prop-logic.test.cjs 60 項通過（新增愛心桶 6 項）；tests/jok-predict.test.cjs 18 項通過。
+3. 其他測試全過，只有原本就壞的 l1-dojo-browser（缺 Playwright）。三個檢查（i18n 138 項、feedback 77 項、GA4）通過，第五關素材檢查通過，第一關不變量 25 項全真。
+
+四、新增或改動的文字（中｜英｜西）
+1. 先猜：現在的 KB 推得出 {名字} 可以結帳嗎？｜First, guess: can the KB as it stands show that {names} can check out?｜Primero, adivina: ¿la KB, tal como está, demuestra que {nombres} pueden pagar?
+2. 答對了。｜Right.｜Correcto.
+3. 不對，推不出。｜Not quite. It does not follow.｜No. No se deduce.
+4. 不對，推得出。（目前不會出現）｜Not quite. It does follow.｜No. Sí se deduce.
+5. 先猜：加上剛才聽到的事，網路算 {名字} 需要關懷的機率會怎麼變？｜First, guess: with what you just heard, what happens to the network's probability that {name} needs care?｜Primero, adivina: con lo que acabas de escuchar, ¿qué pasa con la probabilidad, según la red, de que {nombre} necesite cuidado?
+6. 網路算出來是上升。｜The network says it goes up.｜La red dice que sube.
+7. 網路算出來是下降。｜The network says it goes down.｜La red dice que baja.
+8. 網路算出來是不變。｜The network says it stays the same.｜La red dice que se queda igual.
+回報（三）的第五關題目（Devon 從未知補成低那題）和「網路算出來是上升：{前}% → {後}%。」已經不用了。西文 8 條已加進樞衡的審稿清單和 Doc。
+
 ## 12/28 空海回報（三）：明暺 14:54 定案和明覺 14:55 核對都做好了（給明暺、明覺）
 這一則接在回報（二）上面，最新的在最上面。這裡沒寫到的，以下面那兩則為準。
 
