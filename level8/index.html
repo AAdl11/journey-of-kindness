@@ -181,6 +181,7 @@ button { min-height: 44px; min-width: 44px; }
       <li data-str="guideAct2"></li>
       <li data-str="guideAct3"></li>
     </ul>
+    <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
     <div style="text-align:center;"><button class="btn-primary" id="btn-guide-go" onclick="startMission()" data-str="guideGo"></button></div>
   </div>
 </div>
@@ -336,6 +337,7 @@ let awaitingPlayer = false;               /* true only while a MAX turn waits fo
 function t(key) { return (STR[lang] && STR[lang][key]) || STR.en[key] || key; }
 function fmt(key) { let s = t(key); for (let i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]); return s; }
 function setLang(next) {
+  setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
   lang = next;
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === next));
   document.querySelectorAll('[data-str]').forEach(el => { el.textContent = t(el.dataset.str); });
@@ -1164,6 +1166,15 @@ document.addEventListener('DOMContentLoaded', function () {
   setLang('zh-Hant');
   initEngineer();
   document.querySelectorAll('[data-asset]').forEach(tryAsset);
+});
+</script>
+<script>
+// 12/28 B3: the shared coin count on the guide screen
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, getLang: function () { return lang; } });
+    });
 });
 </script>
 </body>

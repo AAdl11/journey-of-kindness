@@ -34,6 +34,7 @@
  </section>
  <section id="chapters" class="chapters" aria-labelledby="chapters-title">
   <h2 id="chapters-title"><span class="text-en" lang="en">Eight chapters. Eight real stories. Play the chapter you&#x27;re reading this week.</span><span class="text-zh" lang="zh-Hant">八個章節，八個真實故事。這週讀到哪一章，就玩哪一章。</span><span class="text-es" lang="es">Ocho capítulos. Ocho historias reales. Juega el capítulo que lees esta semana.</span></h2>
+  <div class="jok-coin-slot" style="margin:8px 0 12px;text-align:center;"></div>
   <div class="chapter-list"><article class="level-card" id="level-1" data-level="1">
   <span class="completion" hidden><span class="text-en" lang="en">Completed</span><span class="text-zh" lang="zh-Hant">已完成</span><span class="text-es" lang="es">Completado</span><span aria-hidden="true">✓</span></span>
   <div class="thumbnail"><div id="mini-grid" aria-hidden="true"></div></div>
@@ -110,5 +111,15 @@
  </footer>
  <audio id="bgMusic" loop preload="none" src="assets/audio/welcome_mp3.mp3"></audio>
  <dialog id="story-dialog"><button type="button" id="close-story"><span class="text-en" lang="en">Close</span><span class="text-zh" lang="zh-Hant">關閉</span><span class="text-es" lang="es">Cerrar</span> <span aria-hidden="true">×</span></button><video id="story-video" controls playsinline preload="none"></video></dialog>
+<script src="assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: shared coin count on the homepage
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof JokCoins === 'undefined') return;
+  document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+    JokCoins.mountChip({ mount: slot, getLang: function () { return document.documentElement.dataset.lang || 'en'; } });
+  });
+});
+</script>
 </body>
 </html>

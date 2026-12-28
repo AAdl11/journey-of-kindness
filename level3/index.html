@@ -375,6 +375,7 @@
         
         <p class="text-sm text-white/70 mb-6 lang-text" data-en="Learn how MDP (Markov Decision Process) models decision-making under uncertainty" data-zh="學習 MDP（馬可夫決策過程）如何在不確定性下做決策" data-es="Aprende cómo MDP (Proceso de Decisión de Markov) modela la toma de decisiones bajo incertidumbre">Learn how MDP (Markov Decision Process) models decision-making under uncertainty</p>
         
+        <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
         <button onclick="startGame()" class="btn btn-primary text-lg glow">
             <span class="lang-text" data-en="Begin Maya's Journey 🚀" data-zh="開始瑪雅的旅程 🚀" data-es="Comenzar el Viaje de Maya 🚀">Begin Maya's Journey 🚀</span>
         </button>
@@ -675,6 +676,7 @@ function playLevelUpSound() {
 // LANGUAGE SYSTEM - FIXED
 // ═══════════════════════════════════════════════════════════════════════════
 function setLanguage(lang) {
+    setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
     
     // Update toggle buttons
@@ -1120,5 +1122,15 @@ window.jokAnalytics = (function(level) {
 if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => jokAnalytics.abandon());
 </script>
 
+<script src="../assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, getLang: function () { return currentLang; } });
+    });
+});
+</script>
 </body>
 </html>

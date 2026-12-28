@@ -463,6 +463,7 @@
                 </p>
             </div>
             
+            <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
             <button class="btn-primary" onclick="goToScreen('screen-applicants')">
                 🏛️ <span data-zh="進入 FOL 法庭" data-en="Enter FOL Court" data-es="Entrar a la Corte FOL">進入 FOL 法庭</span>
             </button>
@@ -1090,6 +1091,7 @@ function renderFol() {
 
 // === 語言切換 ===
 function setLang(lang) {
+    setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
     const label = lang === 'zh' ? '中文' : lang === 'es' ? 'ES' : 'EN';
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -1281,5 +1283,15 @@ window.jokAnalytics = (function(level) {
 if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => jokAnalytics.abandon());
 </script>
 
+<script src="../assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, getLang: function () { return currentLang; } });
+    });
+});
+</script>
 </body>
 </html>

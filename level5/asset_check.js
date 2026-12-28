@@ -74,7 +74,7 @@ while ((match = refPattern.exec(html))) {
 // Round 1 moved Level 5's Bayesian network into one shared module that
 // tests/l5-bayes-net*.test.cjs also load. That one file is allowed; every
 // other reference outside level5/ is still blocked. (12/13)
-const ALLOWED_SHARED = new Set(['../assets/js/l5-bayes-net.js']);
+const ALLOWED_SHARED = new Set(['../assets/js/l5-bayes-net.js', '../assets/js/jok-coins.js']);
 for (const ref of staticRefs) {
   if (ref.startsWith('../') && !ALLOWED_SHARED.has(ref)) failures.push(`external runtime dependency forbidden: ${ref}`);
   if (!fs.existsSync(path.resolve(root, ref))) failures.push(`broken local reference: ${ref}`);

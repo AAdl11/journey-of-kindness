@@ -150,6 +150,10 @@
     }
     const c = { el, getLang: opts.getLang, outOf: !!opts.outOf };
     chips.push(c);
+    // 有些頁面換語言時只改 <html lang>／data-lang，跟著更新
+    if (chips.length === 1 && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-lang'] });
+    }
     renderChip(c);
     return el;
   }

@@ -353,6 +353,7 @@
                     <div class="qr-card-icon">📝</div>
                     <img src="assets/images/qr_survey.png" alt="Kindness Algorithm Passport QR Code">
                     <div class="qr-card-title" data-zh="善的演算法護照" data-en="Kindness Algorithm Passport" data-es="Pasaporte de Algoritmos de Bondad">Kindness Algorithm Passport</div>
+                    <div class="jok-coin-slot" style="margin:6px 0;text-align:center;"></div>
                     <div class="qr-card-subtitle" data-zh="掃描 QR Code，或直接點擊下方按鈕" data-en="Scan the QR code or use the button below" data-es="Escanea el código QR o usa el botón de abajo">Scan the QR code or use the button below</div>
                     <a id="passport-feedback-link" class="passport-link" href="feedback/?source=outro&amp;lang=en" target="_blank" rel="noopener noreferrer" data-zh="直接開啟問卷" data-en="Open survey directly" data-es="Abrir encuesta directamente">Open survey directly</a>
                 </div>
@@ -416,6 +417,7 @@
         }, { once: true });
         
         function setLang(lang) {
+            setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
             currentLang = lang;
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 const label = btn.textContent.trim();
@@ -440,5 +442,15 @@
             }
         } catch (e) {}
     </script>
+<script src="assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: the ending shows coins out of 10, on the passport card
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, outOf: true, getLang: function () { return currentLang; } });
+    });
+});
+</script>
 </body>
 </html>
