@@ -307,7 +307,7 @@
         </div>
         
         <div class="bg-yellow-50 rounded-lg p-4 mb-5 border border-yellow-200">
-            <p class="text-gray-700"><span class="font-bold text-yellow-600">⭐ ELO</span> - <span data-en="Good decisions earn points!" data-zh="做對決策得分！" data-es="¡Las buenas decisiones dan puntos!">做對決策得分！</span></p>
+            <p class="text-gray-700"><span class="font-bold text-yellow-600" data-en="⭐ Score" data-zh="⭐ 分數" data-es="⭐ Puntos">⭐ 分數</span> - <span data-en="Good decisions earn points!" data-zh="做對決策得分！" data-es="¡Las buenas decisiones dan puntos!">做對決策得分！</span></p>
         </div>
         
         <button onclick="startGame()" class="btn-primary text-xl px-12 py-4 pulse-glow">🌟 <span data-en="Start" data-zh="開始遊戲" data-es="Comenzar">開始遊戲</span></button>
@@ -421,7 +421,7 @@
         <p id="result-message" class="text-lg text-gray-600 mb-4"></p>
         <div class="bg-purple-50 rounded-lg p-4 mb-4 border-2 border-purple-200"><p id="result-insight" class="text-purple-700 text-sm"></p></div>
         <div class="rounded-lg p-3 mb-4 border-2 border-pink-200" style="background:#fdf2f8"><p id="result-update" class="text-pink-700 text-sm"></p></div>
-        <p id="result-elo" class="text-2xl font-bold text-orange-500 mb-4">+30 ELO</p>
+        <p id="result-elo" class="text-2xl font-bold text-orange-500 mb-4">分數 +30</p>
         <button onclick="nextRound()" class="btn-primary text-lg"><span data-en="Continue" data-zh="繼續" data-es="Continuar">繼續</span> →</button>
     </div>
 </div>
@@ -455,7 +455,7 @@
                 <span class="text-white mx-2" style="text-shadow: 0 2px 8px rgba(0,0,0,0.3);">|</span>
                 <span class="text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.3);">😢 <span id="final-sad">0</span></span>
             </p>
-            <p class="text-xl font-bold text-yellow-300" style="text-shadow: 0 2px 8px rgba(0,0,0,0.3);">ELO: +<span id="elo-earned">0</span></p>
+            <p class="text-xl font-bold text-yellow-300" style="text-shadow: 0 2px 8px rgba(0,0,0,0.3);"><span data-en="Score" data-zh="分數" data-es="Puntos">分數</span>: +<span id="elo-earned">0</span></p>
         </div>
         
         <!-- 導航按鈕 - 不同顏色 -->
@@ -801,7 +801,7 @@ function showResult(c) {
     document.getElementById('result-message').textContent = localized(c.resultMessage);
     document.getElementById('result-insight').textContent = localized(c.insight);
     document.getElementById('result-update').textContent = updateText(c.lastUpdate);
-    document.getElementById('result-elo').textContent = '+' + elo + ' ELO';
+    document.getElementById('result-elo').textContent = ({ en: 'Score ', zh: '分數 ', es: 'Puntos ' }[currentLang] || 'Score ') + '+' + elo;
     document.getElementById('result-overlay').style.display = 'flex';
     
     if(typeof confetti === 'function') confetti({ particleCount: 60, spread: 70, origin: { y: 0.7 } });

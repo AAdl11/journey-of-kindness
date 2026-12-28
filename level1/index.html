@@ -195,7 +195,7 @@
         .lang-toggle { position: fixed; top: 10px; left: 10px; right: auto; z-index: 1000; display: flex; background: rgba(0,0,0,0.6); border-radius: 9999px; padding: 3px; border: 2px solid rgba(255,255,255,0.3); }
         .lang-btn { padding: 0.3rem 0.7rem; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.6); }
         .lang-btn.active { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; }
-        /* 641 px 以上：語言鈕和 🏠 固定在左上、右上，遊戲畫面往下讓出空間，才不會壓到「← 選單」和 ELO（640 以下由手機規則處理） */
+        /* 641 px 以上：語言鈕和 🏠 固定在左上、右上，遊戲畫面往下讓出空間，才不會壓到「← 選單」和分數徽章（640 以下由手機規則處理） */
         @media (min-width: 641px) { #game-screen { padding-top: 52px; } }
         
         .instructions-box { background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15)); border: 2px solid rgba(34, 197, 94, 0.4); border-radius: 10px; padding: 0.5rem; }
@@ -309,7 +309,7 @@
                 <span class="font-bold text-sm">🚚 Level 1: A* Search</span>
                 <span class="text-xs text-gray-300 ml-1" data-en="— Mrs. Garcia Mission" data-zh="— Mrs. Garcia 食物包任務" data-es="— Misión Mrs. Garcia">— Mrs. Garcia 食物包任務</span>
             </div>
-            <div class="elo-badge">⭐ ELO: <span id="elo-display" class="mono">1200</span></div>
+            <div class="elo-badge">⭐ <span data-en="Score" data-zh="分數" data-es="Puntos">分數</span>: <span id="elo-display" class="mono">1200</span></div>
         </div>
         
         <div class="game-layout flex gap-2 flex-1">
@@ -352,7 +352,7 @@
             </div>
             
             <div class="side-panel p-2 flex flex-col gap-2">
-                <!-- Instructions moved here under ELO area -->
+                <!-- Instructions moved here under the score badge -->
                 <div class="instructions-box">
                     <p class="font-bold text-green-300 mb-1 text-center text-xs">📖 <span data-en="How to Play" data-zh="遊戲說明" data-es="Cómo Jugar">遊戲說明</span></p>
                     <div class="grid grid-cols-2 gap-1">
@@ -898,6 +898,8 @@ const aiLines = {
     handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
 const L = (obj) => obj[currentLang] || obj.en;
+// 12/28 A1: the badge is a plain per-run score (fixed bonuses, no opponent, not a rating).
+const SCORE_WORD = { en: 'Score', zh: '分數', es: 'Puntos' };
 
 function setSub(text, prog) {
     document.getElementById('ai-subtitle').classList.remove('hidden');
@@ -1481,7 +1483,7 @@ function showFaceSlap(saved) {
             + '<div class="fs-row fs-you">'+t.you+'</div>'
             + '<p class="fs-punch">'+t.punch+'</p>'
             + '<p class="fs-philo">🧠 '+t.philo+'</p>'
-            + '<p class="fs-elo">+50 ELO ✨</p>'
+            + '<p class="fs-elo">'+L(SCORE_WORD)+' +50 ✨</p>'
             + teaRewardHTML()
             + renderLadder() + '</div>';
         document.getElementById('elo-display').textContent = gameState.elo;
@@ -1494,7 +1496,7 @@ function showFaceSlap(saved) {
             es: { title:'Como la IA, la pasaste por alto.', desc:'También tomaste la ruta más corta — sin parar en casa de la abuela. La hallaron tres días después.', hint:'¿Otra vez? Esta vez, visita esa celda roja.' }
         };
         const t = T[currentLang] || T.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="fs-row fs-ai" style="margin:0 auto">'+t.title+'</p><p class="text-gray-300 text-sm mt-2">'+t.desc+'</p><p class="text-yellow-300 text-sm mt-2">↻ '+t.hint+'</p><p class="fs-elo" style="color:#94a3b8">+20 ELO</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="fs-row fs-ai" style="margin:0 auto">'+t.title+'</p><p class="text-gray-300 text-sm mt-2">'+t.desc+'</p><p class="text-yellow-300 text-sm mt-2">↻ '+t.hint+'</p><p class="fs-elo" style="color:#94a3b8">'+L(SCORE_WORD)+' +20</p></div>';
         document.getElementById('elo-display').textContent = gameState.elo;
     }
 }
@@ -1553,7 +1555,7 @@ function showStory(type) {
             es: { title: '¡La salvaste!', desc: 'Mrs. Garcia se cayó hace 2 días. Tu decisión <span class="text-green-400 font-bold">le salvó la vida</span>.' }
         };
         const t = texts[currentLang] || texts.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">💖</p><p class="text-base text-green-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-green-400 font-bold mt-2">+50 ELO ✨</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">💖</p><p class="text-base text-green-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-green-400 font-bold mt-2">'+L(SCORE_WORD)+' +50 ✨</p></div>';
     } else if (type === 'follow-result') {
         const texts = {
             zh: { title: '你跟隨了 AI', desc: '效率 +15%。但 Mrs. Garcia 被發現時已躺了三天...' },
@@ -1561,7 +1563,7 @@ function showStory(type) {
             es: { title: 'Seguiste a la IA', desc: 'Eficiencia +15%. Pero Mrs. Garcia fue encontrada después de 3 días...' }
         };
         const t = texts[currentLang] || texts.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="text-base text-gray-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-gray-400 mt-2">+20 ELO</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="text-base text-gray-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-gray-400 mt-2">'+L(SCORE_WORD)+' +20</p></div>';
     } else if (type === 'goal') {
         const texts = {
             zh: { title: '配送完成！🎉' },

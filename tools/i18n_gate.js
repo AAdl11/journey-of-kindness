@@ -128,7 +128,7 @@ const CJK_KNOWN = {
         'text: 準備...': 'RUNTIME breath counter',
     },
     'level2/index.html': {
-        'text: 源自國際象棋，被 AlphaGo 採用。代表 AI 與人類智慧決策能力的評分標準。': 'RUNTIME hidden ELO note',
+        'text: 分數 +30': 'RUNTIME checkout result, set per language by script',
         'text: 「下一位得獎者是...」': 'RUNTIME principal speech',
         'text: ✓ 全勤出席 180 天！': 'RUNTIME certificate line',
         'text: 「我想要文具！」': 'RUNTIME student wish',
@@ -146,6 +146,7 @@ const CJK_KNOWN = {
         'text: 🟢 進行中': 'RUNTIME status',
     },
     'level5/index.html': {
+        'text: 分數 +30': 'RUNTIME visit result, set per language by script',
         'text: 第': 'RUNTIME round counter',
         'text: 回合，共 3 回合': 'RUNTIME round counter',
         'text: 你已選了': 'RUNTIME selection counter',
@@ -229,6 +230,23 @@ for (const lvl of LEVELS.concat(['.'])) {
         }
     }
     ok(bad === 0, (lvl === '.' ? 'homepage' : lvl) + ': ' + bad + ' currentLang ternaries do not handle Spanish');
+}
+
+/* ── 3b. 12/28 A1: the per-run score is not an Elo rating ────────────────
+   The badge was labelled ELO but only adds fixed bonuses (no opponent, no
+   expected score), and Level 2 claimed AlphaGo used it. Player-facing text
+   on every page and every shared string file must not bring either back. */
+{
+    const files = ['index.html', 'gallery.html', 'outro.html', 'feedback/index.html', 'feedback/app.js',
+        'level8/strings.js', 'assets/js/l1-dojo.js']
+        .concat(['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8'].map(l => l + '/index.html'));
+    const noComments = src => stripComments(src).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const f of files) {
+        if (!fs.existsSync(path.join(ROOT, f))) continue;
+        const text = noComments(read(f));
+        ok(!/\bELO\b|\bElo\b/.test(text), f + ': "ELO" is back in player-facing text (it is a per-run score, call it 分數 / Score / Puntos)');
+        ok(!/AlphaGo/.test(text), f + ': "AlphaGo" claim is back in player-facing text');
+    }
 }
 
 /* ── 4. every inline script still parses (node --check) ─────────────────── */

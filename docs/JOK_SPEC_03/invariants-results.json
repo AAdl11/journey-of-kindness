@@ -35,6 +35,7 @@
     "timer invalidation on leaving the portico",
     "1212 PR 2: live step counts in the result headline and master line; demo button hidden after handoff",
     "1213 round 2 (PR #16): hint used in a challenge caps that run at 2 stars",
-    "1213 round 2 (PR #16): gender-neutral Spanish opening line"
+    "1213 round 2 (PR #16): gender-neutral Spanish opening line",
+    "1228 A1: score badge and story lines say 分數 / Score / Puntos instead of ELO"
   ]
 }

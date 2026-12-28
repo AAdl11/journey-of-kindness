@@ -30,6 +30,15 @@ AUTHORIZED_1212+=[
  ("    const best0 = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);\n    const capped = gameState.hintUsed && saved && steps <= best0;\n    const tip = capped ? t.tipHint : (s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1));","    const tip = s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1);"),
  ("es:'🚚 Haces voluntariado repartiendo paquetes de alimentos.","es:'🚚 Eres voluntario de paquetes de alimentos."),
 ]
+# 12/28 A1 (authorized by the owner in her 12/28 order): the score badge is not an Elo rating,
+# so the four "+N ELO" lines in these story functions now read the per-language score word.
+# Undo exactly those four strings before comparing; nothing else is allowed.
+AUTHORIZED_1212+=[
+ ("""'<p class="fs-elo">'+L(SCORE_WORD)+' +50 ✨</p>'""","""'<p class="fs-elo">+50 ELO ✨</p>'"""),
+ ("""<p class="fs-elo" style="color:#94a3b8">'+L(SCORE_WORD)+' +20</p></div>';""","""<p class="fs-elo" style="color:#94a3b8">+20 ELO</p></div>';"""),
+ ("""<p class="text-green-400 font-bold mt-2">'+L(SCORE_WORD)+' +50 ✨</p></div>';""","""<p class="text-green-400 font-bold mt-2">+50 ELO ✨</p></div>';"""),
+ ("""<p class="text-gray-400 mt-2">'+L(SCORE_WORD)+' +20</p></div>';""","""<p class="text-gray-400 mt-2">+20 ELO</p></div>';"""),
+]
 for a,b in AUTHORIZED_1212:
  assert new.count(a)==1,('authorized 1212 edit not found exactly once',a[:60])
  new=new.replace(a,b)
@@ -52,5 +61,5 @@ checks['media paths unchanged']=media(base)==media(new)
 checks['stable mobile reference untouched']=not subprocess.check_output(['git','diff','--','level1/level1_STABLE_手機OK.html']).strip()
 checks['homepage, other levels and outro untouched']=not subprocess.check_output(['git','diff','--','index.html','level2','level3','level4','level5','level6','level7','level8','outro']).strip()
 print(json.dumps(checks,ensure_ascii=False,indent=2))
-Path('docs/JOK_SPEC_03/invariants-results.json').write_text(json.dumps({'baseline':'6f2fa87','checks':checks,'authorizedExceptions':['01d portico quote-card language tags and single attribution','01d replay/home buttons with music stop','old rung-menu replaced','stars and race result optimal benchmark use daily map','timer invalidation on leaving the portico','1212 PR 2: live step counts in the result headline and master line; demo button hidden after handoff','1213 round 2 (PR #16): hint used in a challenge caps that run at 2 stars','1213 round 2 (PR #16): gender-neutral Spanish opening line']},ensure_ascii=False,indent=2)+'\n')
+Path('docs/JOK_SPEC_03/invariants-results.json').write_text(json.dumps({'baseline':'6f2fa87','checks':checks,'authorizedExceptions':['01d portico quote-card language tags and single attribution','01d replay/home buttons with music stop','old rung-menu replaced','stars and race result optimal benchmark use daily map','timer invalidation on leaving the portico','1212 PR 2: live step counts in the result headline and master line; demo button hidden after handoff','1213 round 2 (PR #16): hint used in a challenge caps that run at 2 stars','1213 round 2 (PR #16): gender-neutral Spanish opening line','1228 A1: score badge and story lines say 分數 / Score / Puntos instead of ELO']},ensure_ascii=False,indent=2)+'\n')
 assert all(checks.values())
