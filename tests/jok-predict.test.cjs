@@ -41,13 +41,13 @@ check('第三關：正解是打個招呼', pol[stage] === 'approach');
 check('第三關：頁面正解取自價值迭代的結果', h3.includes('correct: h.best.id,') && h3.includes('const bestId = VI_ROUNDS[VI_ROUNDS.length - 1].policy[stageIdx];'));
 check('第三關：選行動之前問', h3.includes('    maybeAskL3Prediction();\n}'));
 
-// 第五關：Devon 的連結從未知補成低，機率怎麼變
+// 第五關：例子是 Devon 的連結從未知補成低，機率怎麼變（12/28 15:45 起題目對第一位拜訪的鄰居問）
 const h5 = read('level5/index.html');
 const devonEv = { Stress: 'high', Interaction: 'new', Behavior: 'busy' };
 const p0 = BN.enumerationAsk('NeedsCare', devonEv).T, p1 = BN.enumerationAsk('NeedsCare', Object.assign({}, devonEv, { Connection: 'low' })).T;
 check('第五關：正解是上升，46% → 56%', p1 > p0 && Math.round(100 * p0) === 46 && Math.round(100 * p1) === 56);
 check('第五關：頁面用貝氏網路現場算方向', h5.includes("const correct = p1 > p0 + 1e-9 ? 'up' : p1 < p0 - 1e-9 ? 'down' : 'same';") && h5.includes("L5BayesNet.enumerationAsk('NeedsCare', ev).T"));
-check('第五關：Devon 拜訪完、公布重算之前問', h5.includes('askDevonPrediction(c, () => showResult(c));'));
+check('第五關：第一位鄰居拜訪完、公布重算之前問（詳細測試在 l5-first-visit-predict）', h5.includes('askVisitPrediction(c, () => showResult(c));'));
 check('第五關：Johnson、陳奶奶那兩句的數字用拜訪前後現場算的', h5.includes(".replace('{before}', u.before).replace('{after}', u.after)") && (h5.match(/limitNote: \{ zh:/g) || []).length === 2);
 console.log(`jok-predict: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

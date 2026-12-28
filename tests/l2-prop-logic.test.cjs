@@ -73,7 +73,13 @@ check('有讓玩家判斷 KB ⊨ C 的按鈕', /guessEntail\(true\)/.test(html) 
 check('側欄不再用 ❌ 代表推不出', !/logic-result[^\n]*❌/.test(html) && !html.includes("valid ? '✓' : '❌'"));
 check('側欄作答前不露答案', html.includes("const k = entailGuess === null ? 'wait'") && html.includes("wait: { zh: '結帳時再判斷'"));
 check('規則句子由前向鏈結算出', html.includes('ruleChainText(r.used)') && html.includes('ruleChainText(b1.used)'));
-check('第一次答對給第二關金幣', html.includes('if (v === entailCheck.entails && typeof JokCoins !== \'undefined\') JokCoins.earn(2, currentLang);'));
+// 12/28 15:39 明暺定案：第二關金幣改到愛心桶加 G 之前那一題
+check('商店結帳那一題不再給金幣', !/function guessEntail[\s\S]*?\n\}/.exec(html)[0].includes('JokCoins.earn'));
+check('愛心桶那一題正解現在是推不出（模型檢查現場算）', L.bucketCheck(false).entails === false && L.bucketCheck(true).entails === true);
+check('愛心桶第一次答對才給第二關金幣，正解取自模型檢查', html.includes("if (v === L2PropLogic.bucketCheck(false).entails && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);") && html.includes('if (state.bucketGuess !== null) return;'));
+check('愛心桶作答前不露表格和答案', /if \(state\.bucketGuess === null\) \{[\s\S]*?return;\n    \}\n[\s\S]*?html \+= modelTable\(b0\)/.test(html));
+check('愛心桶那一題只在重新開始時清空（每次遊玩答一次）', (html.match(/state\.bucketGuess = null;/g) || []).length === 1 && /bucketGuess: null/.test(html));
+check('愛心桶題目三語', ['先猜：現在的 KB 推得出', 'First, guess: can the KB as it stands show that', 'Primero, adivina: ¿la KB, tal como está, demuestra que'].every(t => html.includes(t)));
 check('七欄表可以左右滑，不縮字', (html.match(/class="l2-model-grid" style="overflow-x:auto;max-width:100%;"/g) || []).length === 2);
 check('符號 A、T 三語', ['A = Attendance：拿到全勤獎', 'T = TigerPaw：有 Tiger Paw 點數可以用'].every(t => html.includes(t)));
 check('ELO 預測標籤三語', ['😊 Satisfied', '🙂 Okay', '😢 Over budget'].every(s => html.includes('data-en="' + s + '"')) && !/font-medium">😊 滿意<\/p>/.test(html));

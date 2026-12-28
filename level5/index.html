@@ -548,11 +548,13 @@ const UPDATE_TXT = {
     en: { ev: 'The visit brought new evidence: ', recalc: (a, b) => `The Bayesian network recalculated: ${a}% before the visit → ${b}% after.`, none: p => `This visit brought no new evidence, so the probability stays at ${p}%.`, tag: 'Updated after visit' },
     es: { ev: 'La visita aportó nueva evidencia: ', recalc: (a, b) => `La red bayesiana recalculó la probabilidad: ${a}% antes de la visita → ${b}% después.`, none: p => `Esta visita no aportó evidencia nueva, así que la probabilidad sigue en ${p}%.`, tag: 'Actualizado tras la visita' }
 };
-function updateText(u) {
-    const t = UPDATE_TXT[currentLang] || UPDATE_TXT.en;
+function updateText(u, lang) {
+    const lg = lang || currentLang;
+    const t = UPDATE_TXT[lg] || UPDATE_TXT.en;
+    const loc = v => v[lg] || v.en || v.zh;
     if (!u.changes.length) return t.none(u.after);
-    const ev = u.changes.map(ch => `${localized(BN_NODE[ch.node])} ${localized(bnValueLabel(ch.node, ch.from))} → ${localized(bnValueLabel(ch.node, ch.to))}`).join(currentLang === 'zh' ? '、' : ', ');
-    return t.ev + ev + (currentLang === 'zh' ? '。' : '. ') + t.recalc(u.before, u.after);
+    const ev = u.changes.map(ch => `${loc(BN_NODE[ch.node])} ${loc(bnValueLabel(ch.node, ch.from))} → ${loc(bnValueLabel(ch.node, ch.to))}`).join(lg === 'zh' ? '、' : ', ');
+    return t.ev + ev + (lg === 'zh' ? '。' : '. ') + t.recalc(u.before, u.after);
 }
 
 const BN_VAL = {
@@ -636,38 +638,55 @@ function renderLimitNote(c) {
     box.style.display = 'block';
 }
 
-// 預測題（12/28 B，明暺定案照明覺 14:55 版）：Devon 拜訪完、公布重算之前先猜方向；正解由貝氏網路現場算
-function l5DevonPrediction(c) {
-    const ev = Object.assign({}, c.bayesian.evidence, c.afterVisit);
+// 預測題（12/28 B，明暺 15:39 定案照明覺交接板 15:45）：這次遊玩第一位拜訪的鄰居，對話講完、結果卡出來之前先猜方向；
+// 每次遊玩只問一次，第一次答對才給金幣；正解由貝氏網路現場算（拜訪後減拜訪前），不寫死
+function l5VisitPreview(c) {
+    // 和 applyVisitEvidence 同一套算法，但不改 c：先算出拜訪後會是多少
+    const ev = Object.assign({}, c.bayesian.evidence);
+    const changes = [];
+    for (const [node, v] of Object.entries(c.afterVisit || {})) {
+        const old = node in ev ? ev[node] : 'unknown';
+        if (old === v) continue;
+        changes.push({ node, from: old, to: v });
+        ev[node] = v;
+    }
     const p0 = c.bayesian.posterior, p1 = L5BayesNet.enumerationAsk('NeedsCare', ev).T;
     const correct = p1 > p0 + 1e-9 ? 'up' : p1 < p0 - 1e-9 ? 'down' : 'same';
-    const before = Math.round(100 * p0), after = Math.round(100 * p1);
-    const node = Object.keys(c.afterVisit)[0], val = c.afterVisit[node];
-    return { correct, before, after, valLabel: bnValueLabel(node, val) };
+    return { correct, update: { before: c.bayesian.probability, after: Math.round(100 * p1), changes } };
 }
-function askDevonPrediction(c, then) {
-    if (typeof JokPredict === 'undefined' || c.id !== 'devon' || 'Connection' in c.bayesian.evidence) return then();
-    const d = l5DevonPrediction(c);
+function l5PredictionFeedback(c, d, right, l) {
     const DIR = { up: { zh: '上升', en: 'goes up', es: 'sube' }, down: { zh: '下降', en: 'goes down', es: 'baja' }, same: { zh: '不變', en: 'stays the same', es: 'se queda igual' } };
+    const head = right ? { zh: '答對了。', en: 'Right. ', es: 'Correcto. ' }[l]
+                       : { zh: `網路算出來是${DIR[d.correct].zh}。`, en: `The network says it ${DIR[d.correct].en}. `, es: `La red dice que ${DIR[d.correct].es}. ` }[l];
+    let text = head + updateText(d.update, l);
+    // 第一位剛好是 Devon、而且連結原本未知時，再加 14:55 那兩句（只在 Devon 出現）
+    const conn = d.update.changes.find(ch => ch.node === 'Connection' && ch.from === 'unknown');
+    if (c.id === 'devon' && conn) {
+        const v = bnValueLabel('Connection', conn.to), u = d.update;
+        text += {
+            zh: `原本連結未知，網路把高、低、無三種可能照機率加起來算。現在確定是${v.zh}，機率從 ${u.before}% 變成 ${u.after}%。`,
+            en: ` With the connection unknown, the network added up all three possibilities by their probability. Now that it is known to be ${v.en.toLowerCase()}, the number moves from ${u.before}% to ${u.after}%.`,
+            es: ` Con la conexión desconocida, la red sumó las tres posibilidades según su probabilidad. Ahora que se sabe que es ${v.es.toLowerCase()}, el número pasa de ${u.before}% a ${u.after}%.`
+        }[l];
+    }
+    return text;
+}
+function askVisitPrediction(c, then) {
+    if (typeof JokPredict === 'undefined' || state.round !== 1 || state.currentVisitIndex !== 0 || c.visited) return then();
+    const d = l5VisitPreview(c);
+    const nm = l => c.name[l] || c.name.en;
+    // 中文句子裡：英文名字前後留空格（Maria），中文名字不留（陳奶奶）
+    const zhName = /^[\x00-\x7F]+$/.test(nm('zh')) ? ` ${nm('zh')} ` : nm('zh');
     JokPredict.ask({
-        id: 'l5-devon', level: 5, lang: currentLang,
-        question: { zh: '先猜：Devon 的社區連結從「未知」補成「' + d.valLabel.zh + '」之後，網路算他需要關懷的機率會怎麼變？', en: "First, guess: Devon's community connection goes from Unknown to " + d.valLabel.en + ". What happens to the network's probability that he needs care?", es: 'Primero, adivina: la conexión comunitaria de Devon pasa de Desconocida a ' + d.valLabel.es + '. ¿Qué pasa con la probabilidad, según la red, de que necesite cuidado?' },
+        id: 'l5-first-visit', level: 5, lang: currentLang,
+        question: { zh: `先猜：加上剛才聽到的事，網路算${zhName}需要關懷的機率會怎麼變？`, en: `First, guess: with what you just heard, what happens to the network's probability that ${nm('en')} needs care?`, es: `Primero, adivina: con lo que acabas de escuchar, ¿qué pasa con la probabilidad, según la red, de que ${nm('es')} necesite cuidado?` },
         options: [
             { id: 'up', label: { zh: '上升', en: 'Goes up', es: 'Sube' } },
             { id: 'down', label: { zh: '下降', en: 'Goes down', es: 'Baja' } },
             { id: 'same', label: { zh: '不變', en: 'Stays the same', es: 'Se queda igual' } }
         ],
         correct: d.correct,
-        feedback: (chosen, right, l) => {
-            const why = {
-                zh: `原本連結未知，網路把高、低、無三種可能照機率加起來算。現在確定是${d.valLabel.zh}，機率從 ${d.before}% 變成 ${d.after}%。`,
-                en: `With the connection unknown, the network added up all three possibilities by their probability. Now that it is known to be ${d.valLabel.en.toLowerCase()}, the number moves from ${d.before}% to ${d.after}%.`,
-                es: `Con la conexión desconocida, la red sumó las tres posibilidades según su probabilidad. Ahora que se sabe que es ${d.valLabel.es.toLowerCase()}, el número pasa de ${d.before}% a ${d.after}%.`
-            }[l];
-            if (right) return ({ zh: '答對了。', en: 'Right. ', es: 'Correcto. ' }[l]) + why;
-            const head = { zh: `網路算出來是${DIR[d.correct].zh}：${d.before}% → ${d.after}%。`, en: `The network says it ${DIR[d.correct].en}: ${d.before}% to ${d.after}%. `, es: `La red dice que ${DIR[d.correct].es}: de ${d.before}% a ${d.after}%. ` }[l];
-            return head + why;
-        },
+        feedback: (chosen, right, l) => l5PredictionFeedback(c, d, right, l),
         onDone: then
     });
 }
@@ -835,7 +854,7 @@ function nextDialogue() {
     if(state.dialogueIndex < localized(c.dialogues).length) {
         document.getElementById('dialogue-text').textContent = localized(c.dialogues)[state.dialogueIndex];
     } else {
-        askDevonPrediction(c, () => showResult(c));
+        askVisitPrediction(c, () => showResult(c));
     }
 }
 

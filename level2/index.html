@@ -1143,7 +1143,8 @@ const state = {
     bucket: 0,          // 愛心桶：同學捐的點數
     lowLeft: {},        // 點數不夠的同學，結帳後還剩幾點
     donated: false,
-    bucketStage: 0
+    bucketStage: 0,
+    bucketGuess: null   // 愛心桶那一題：玩家的答案（null 是還沒答）
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1385,8 +1386,7 @@ function guessEntail(v) {
     if (entailGuess !== null) return;
     entailGuess = v;
     renderSidebarEntail();
-    // 12/28 B：第一次答對「KB ⊨ C 嗎？」給第二關的金幣（每關只給一次）
-    if (v === entailCheck.entails && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);
+    // 12/28 15:39 明暺定案：金幣改到愛心桶那一題（商店每次結帳正解都是推得出，一直按就拿得到），這裡只練習不給金幣
     renderEntail();
     document.querySelectorAll('#entail-choices button').forEach(b => { b.disabled = true; b.style.opacity = '0.5'; });
     document.getElementById('entail-next').style.display = '';
@@ -1616,6 +1616,8 @@ const BUCKET_TXT = {
         sym: ['A = Attendance：拿到全勤獎', 'T = TigerPaw：有 Tiger Paw 點數可以用', 'H = HasItems：購物車裡有東西', 'W = WithinBudget：沒超過點數', 'F = 差額補上（愛心桶加上老師的班級基金）', 'G = 老師確認平常有好表現', 'C = CanCheckout：可以結帳'],
         before: names => `現在的 KB 推不出 ${names} 可以結帳：還有一種情況是差額沒補上，C 是假的。`,
         addG: '加上 G：老師確認平常有好表現',
+        q: names => `先猜：現在的 KB 推得出 ${names} 可以結帳嗎？`, yes: '⊨ 推得出', no: '⊭ 推不出',
+        right: '答對了。', wrong: v => `不對，${v ? '推得出' : '推不出'}。`,
         after: '加上新事實 G，只剩一種情況，C 一定是真的。KB ⊨ C。',
         split: (d, t, g) => `同學捐了 ${d} 點，老師的班級基金補了 ${t} 點，一共 ${g} 點。`,
         enough: (d, g) => `同學捐了 ${d} 點，差額 ${g} 點已經夠了，老師的班級基金這次不用補。`,
@@ -1630,6 +1632,8 @@ const BUCKET_TXT = {
         sym: ['A = Attendance: got the Perfect Attendance Award', 'T = TigerPaw: has Tiger Paw points to spend', 'H = HasItems: the cart is not empty', 'W = WithinBudget: the cart fits the points', 'F = the gap is covered (the Kindness Bucket plus the teacher\'s class fund)', 'G = the teacher confirms everyday good deeds', 'C = CanCheckout: checkout is allowed'],
         before: names => `The KB can't yet show that ${names} can check out: in one case the gap isn't covered, and C is false.`,
         addG: 'Add G: the teacher confirms everyday good behavior',
+        q: names => `First, guess: can the KB as it stands show that ${names} can check out?`, yes: '⊨ Yes, it follows', no: '⊭ No',
+        right: 'Right.', wrong: v => `Not quite. ${v ? 'It does follow.' : 'It does not follow.'}`,
         after: 'With the new fact G, only one case is left, and C must be true. KB ⊨ C.',
         split: (d, t, g) => `Classmates gave ${d} points and the teacher's class fund added ${t}, ${g} in all.`,
         enough: (d, g) => `Classmates gave ${d} points, enough for the ${g}-point gap, so the teacher's class fund wasn't needed this time.`,
@@ -1644,6 +1648,8 @@ const BUCKET_TXT = {
         sym: ['A = Attendance: recibió el premio de asistencia perfecta', 'T = TigerPaw: tiene puntos Tiger Paw para gastar', 'H = HasItems: el carrito no está vacío', 'W = WithinBudget: los puntos disponibles alcanzan para pagar el contenido del carrito', 'F = se cubre la diferencia (el Bote de Bondad más el fondo de clase de su docente)', 'G = su docente confirma buenas acciones de cada día', 'C = CanCheckout: se puede pagar'],
         before: names => `La KB todavía no demuestra que ${names} puedan pagar. En uno de los casos, la diferencia no se cubre y C es falsa.`,
         addG: 'Agregar G: su docente confirma buenas acciones de cada día',
+        q: names => `Primero, adivina: ¿la KB, tal como está, demuestra que ${names} pueden pagar?`, yes: '⊨ Sí, se deduce', no: '⊭ No se deduce',
+        right: 'Correcto.', wrong: v => `No. ${v ? 'Sí se deduce.' : 'No se deduce.'}`,
         after: 'Con el nuevo hecho G, queda un solo caso y C tiene que ser verdadera. KB ⊨ C.',
         split: (d, t, g) => `Los compañeros donaron ${d} puntos y el fondo de la clase aportó ${t}: ${g} en total.`,
         enough: (d, g) => `Los compañeros donaron ${d} puntos, suficientes para cubrir la diferencia de ${g} puntos. Esta vez no hizo falta recurrir al fondo de la clase.`,
@@ -1697,8 +1703,19 @@ function renderBucket() {
         + `<p class="mb-2">${t.intro(state.bucket)}</p>`
         + plan.lows.map(x => `<p class="mb-1">${x.s.avatar} ${x.s.deed[currentLang] || x.s.deed.en}</p>`).join('')
         + plan.lows.map(x => `<p class="mb-1">${x.item.emoji} ${t.gap(x.s.name, x.item.name[currentLang] || x.item.name.en, x.gap)}</p>`).join('')
-        + `<div class="text-xs text-gray-700 my-2">${symbols.map(x => `<p>${x}</p>`).join('')}</div>`
-        + modelTable(L2PropLogic.bucketCheck(false))
+        + `<div class="text-xs text-gray-700 my-2">${symbols.map(x => `<p>${x}</p>`).join('')}</div>`;
+    const b0 = L2PropLogic.bucketCheck(false);
+    // 12/28 第二關金幣（明暺 15:39 定案）：加 G 之前先猜 KB ⊨ C；作答前不露表格和答案，正解由模型檢查現場算，第一次答對才給
+    if (state.bucketGuess === null) {
+        html += `<p class="mono text-purple-800 my-1">KB = { ${b0.kbText.join(', ')} }</p>`
+            + `<p class="mb-2 font-bold">${t.q(names)}</p>`
+            + `<div class="flex gap-2 justify-center"><button type="button" class="btn btn-secondary px-4 py-2" onclick="bucketGuessEntail(true)">${t.yes}</button>`
+            + `<button type="button" class="btn btn-secondary px-4 py-2" onclick="bucketGuessEntail(false)">${t.no}</button></div>`;
+        document.getElementById('bucket-body').innerHTML = html;
+        return;
+    }
+    if (!state.bucketStage) html += `<p class="mb-2 font-bold ${state.bucketGuess === b0.entails ? 'text-green-700' : 'text-pink-600'}">${state.bucketGuess === b0.entails ? t.right : t.wrong(b0.entails)}</p>`;
+    html += modelTable(b0)
         + `<p class="mb-2">${t.before(names)}</p>`;
     if (!state.bucketStage) {
         html += `<div class="text-center"><button type="button" class="btn btn-primary px-6 py-2" onclick="bucketAddG()">${t.addG}</button></div>`;
@@ -1719,6 +1736,13 @@ function openBucket() {
     state.bucketStage = 0;
     renderBucket();
     document.getElementById('bucket-overlay').style.display = 'flex';
+}
+
+function bucketGuessEntail(v) {
+    if (state.bucketGuess !== null) return;
+    state.bucketGuess = v;
+    if (v === L2PropLogic.bucketCheck(false).entails && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);
+    renderBucket();
 }
 
 function bucketAddG() {
@@ -1821,6 +1845,7 @@ function resetState() {
     state.donateLeft = 0;
     state.donated = false;
     state.bucketStage = 0;
+    state.bucketGuess = null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
