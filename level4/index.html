@@ -457,7 +457,7 @@
                 <button class="diff-btn active" id="tier-basic" onclick="setTier('basic')"><span data-en="Pure Logic" data-zh="純邏輯" data-es="Lógica pura">純邏輯</span></button>
                 <button class="diff-btn" id="tier-challenge" onclick="setTier('challenge')"><span data-en="Uncertainty" data-zh="不確定" data-es="Incertidumbre">不確定</span></button>
                 <button class="diff-btn" id="tier-master" onclick="setTier('master')"><span data-en="Unassisted" data-zh="裸推理" data-es="Sin ayuda">裸推理</span></button>
-                <button class="diff-btn" id="diff-6" onclick="setDifficulty(6)"><span data-en="6×6 · Endurance" data-zh="6×6 · 耐力" data-es="6×6 · Resistencia">6×6 · 耐力</span></button>
+                <button class="diff-btn" id="diff-6" onclick="setDifficulty(6)"><span class="gate-lock" aria-hidden="true"></span><span data-en="6×6 · Endurance" data-zh="6×6 · 耐力" data-es="6×6 · Resistencia">6×6 · 耐力</span></button>
             </div>
             <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
 
@@ -592,7 +592,7 @@
             <button class="btn btn-secondary" onclick="choosePostMission('reset')" data-en="🔄 Reset same world" data-zh="🔄 重置同一世界" data-es="🔄 Reiniciar el mismo mundo">🔄 重置同一世界</button>
             <button class="btn btn-secondary" onclick="choosePostMission('ai_demo')" data-en="🤖 Watch AI demo" data-zh="🤖 觀看 AI 演示" data-es="🤖 Ver demo de IA">🤖 觀看 AI 演示</button>
             <button class="btn btn-secondary" onclick="choosePostMission('new_world')" data-en="🎲 New world" data-zh="🎲 新世界" data-es="🎲 Mundo nuevo">🎲 新世界</button>
-            <button class="btn btn-secondary" onclick="choosePostMission('endurance')" data-en="🧭 6×6 endurance" data-zh="🧭 6×6 耐力挑戰" data-es="🧭 Resistencia 6×6">🧭 6×6 耐力挑戰</button>
+            <button class="btn btn-secondary" id="post-endurance" onclick="choosePostMission('endurance')"><span class="gate-lock" aria-hidden="true"></span><span data-en="🧭 6×6 endurance" data-zh="🧭 6×6 耐力挑戰" data-es="🧭 Resistencia 6×6">🧭 6×6 耐力挑戰</span></button>
             <button class="btn btn-primary" style="grid-column:1/-1;" onclick="choosePostMission('ataraxy')" data-en="🙏 Enter Ataraxy Portico" data-zh="🙏 進入靜心之門" data-es="🙏 Entrar al Portal de la Serenidad">🙏 進入靜心之門</button>
         </div>
     </div>
@@ -1643,7 +1643,7 @@ function movePlayer(dx, dy) {
             progressSave(L => { L.rescues++; L.lastTier = TIER;
                                 if (L.bestSteps === null || agent.steps < L.bestSteps) L.bestSteps = agent.steps; });
             // 第四關的金幣：玩家自己把家庭護送回 (1,1)，每個人只給一次
-            if (typeof JokCoins !== 'undefined') JokCoins.earn(4, currentLang);
+            if (typeof JokCoins !== 'undefined') { JokCoins.earn(4, currentLang); renderGateLocks(); }
         }
         const bonus = Math.max(20, 100 - agent.steps * 2);
         agent.elo += bonus;
@@ -1897,7 +1897,21 @@ function setTier(t) {
     document.body.classList.toggle('tier-master', t === 'master');
     newRandomWorld();
 }
+// 12/28 B2：6×6 耐力要集滿 4 枚金幣才開，兩個入口（難度列、救援完成選單）都擋；裸推理維持開放
+const GATE_ENDURANCE = 4;
+function enduranceLocked() {
+    return typeof JokCoins !== 'undefined' && JokCoins.total() < GATE_ENDURANCE;
+}
+function renderGateLocks() {
+    const locked = enduranceLocked();
+    document.querySelectorAll('#diff-6 .gate-lock, #post-endurance .gate-lock').forEach(el => { el.textContent = locked ? '🔒 ' : ''; });
+    ['diff-6', 'post-endurance'].forEach(id => { const b = document.getElementById(id); if (b) b.dataset.locked = locked ? 'true' : 'false'; });
+}
 function setDifficulty(size) {
+    if (size === 6 && enduranceLocked()) {
+        showStory('🔒 ' + JokCoins.text('needFmt', currentLang, { n: GATE_ENDURANCE, m: JokCoins.total() }));
+        return;
+    }
     GRID_SIZE = size; TIER = 'endurance';
     document.body.classList.remove('tier-master');
     document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
@@ -2056,6 +2070,7 @@ function showCompletionMenu(stats) {
         es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Demostradas hacia atrás: ${stats.bc} · Hechos KB: ${stats.kb} · Puntos: +${stats.bonus}`
     };
     document.getElementById('completion-stats').textContent = labels[currentLang] || labels.en;
+    renderGateLocks();
     document.getElementById('completion-menu').style.display = 'flex';
 }
 
@@ -2159,6 +2174,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
         JokCoins.mountChip({ mount: slot, getLang: function () { return currentLang; } });
     });
+    renderGateLocks();
 });
 </script>
 </body>

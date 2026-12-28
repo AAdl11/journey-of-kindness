@@ -267,7 +267,8 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ Engineer view (collapsed by default) ═══ -->
 <div class="engineer" id="engineer">
-  <button class="btn-secondary" style="width:100%;" id="btn-engineer" onclick="toggleEngineer()"><span data-str="engineerView"></span></button>
+  <button class="btn-secondary" style="width:100%;" id="btn-engineer" onclick="toggleEngineer()"><span class="gate-lock" aria-hidden="true"></span><span data-str="engineerView"></span></button>
+  <p id="engineer-lock" class="engineer-lock" role="status" style="display:none;text-align:center;color:#fde68a;font-size:.85rem;margin:6px 0 0;"></p>
   <div class="engineer-body" id="engineer-body">
     <p><b data-str="engineerIters"></b></p>
     <div class="iter-btns" id="iter-btns"></div>
@@ -337,7 +338,7 @@ let awaitingPlayer = false;               /* true only while a MAX turn waits fo
 function t(key) { return (STR[lang] && STR[lang][key]) || STR.en[key] || key; }
 function fmt(key) { let s = t(key); for (let i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]); return s; }
 function setLang(next) {
-  setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
+  setTimeout(function () { if (typeof JokCoins !== 'undefined') { JokCoins.refresh(); renderEngineerLock(); } }, 0);
   lang = next;
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === next));
   document.querySelectorAll('[data-str]').forEach(el => { el.textContent = t(el.dataset.str); });
@@ -400,7 +401,27 @@ function showScreen(id) {
 function narrate(msg) { document.getElementById('narrator').textContent = msg; }
 function goHome() { window.location.href = '../index.html'; }
 function togglePause() { document.getElementById('pause-overlay').classList.toggle('open'); }
-function toggleEngineer() { document.getElementById('engineer-body').classList.toggle('open'); }
+/* 12/28 B2: the Engineer View opens at 5 coins; below that the button says how many are needed */
+const GATE_ENGINEER = 5;
+function engineerLocked() { return typeof JokCoins !== 'undefined' && JokCoins.total() < GATE_ENGINEER; }
+function renderEngineerLock() {
+  const locked = engineerLocked();
+  const mark = document.querySelector('#btn-engineer .gate-lock');
+  if (mark) mark.textContent = locked ? '🔒 ' : '';
+  const note = document.getElementById('engineer-lock');
+  if (note && (!locked || note.style.display === 'none')) { note.style.display = 'none'; }
+  else if (note) note.textContent = JokCoins.text('needFmt', lang, { n: GATE_ENGINEER, m: JokCoins.total() });
+  if (locked) document.getElementById('engineer-body').classList.remove('open');
+}
+function toggleEngineer() {
+  if (engineerLocked()) {
+    const note = document.getElementById('engineer-lock');
+    note.textContent = JokCoins.text('needFmt', lang, { n: GATE_ENGINEER, m: JokCoins.total() });
+    note.style.display = '';
+    return;
+  }
+  document.getElementById('engineer-body').classList.toggle('open');
+}
 function setGoal(id, key) {
   const el = document.getElementById(id);
   if (!key) { el.style.display = 'none'; delete el.dataset.str; el.textContent = ''; return; }
@@ -805,7 +826,7 @@ function onTerminal() {
     /* 12/28 B1: winning Act 1 gives the Level 8 coin, once per player (the demo never reaches here) */
     if (win) {
       saveL8Level({ act1Won: true });
-      if (typeof JokCoins !== 'undefined') JokCoins.earn(8, lang);
+      if (typeof JokCoins !== 'undefined') { JokCoins.earn(8, lang); renderEngineerLock(); }
     }
     openResult(win ? t('act1WinTitle') : t('act1LoseTitle'),
       (win ? t('act1WinBody') : t('act1LoseBody')) + ' · ' + fmt('utilityFmt', u),
@@ -1175,6 +1196,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
         JokCoins.mountChip({ mount: slot, getLang: function () { return lang; } });
     });
+    renderEngineerLock();
 });
 </script>
 </body>

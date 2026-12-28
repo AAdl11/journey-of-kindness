@@ -148,7 +148,7 @@ assert(html.includes("track('post_complete_choice'"), 'post-completion player ch
 
 // 12/28 B1：玩家自己護送回 (1,1) 才算救援、給第四關金幣；AI 演示走過的一局不算
 const W = require(path.join(__dirname, '..', 'assets', 'js', 'jok-coins.js'));
-context.JokCoins = { earn: (level) => W.award(level, localStorage) };
+context.JokCoins = { earn: (level) => W.award(level, localStorage), total: () => W.total(localStorage), text: W.text };
 function progress4() { return (JSON.parse(localStorage.getItem('jok_progress') || '{}').levels || {})['4'] || {}; }
 function familyNextDoor() {
   resetSafeFixture();
@@ -173,5 +173,26 @@ run('resetGame()');
 assert.strictEqual(run('aiTouchedRun'), false, 'reset clears the AI flag');
 run('aiStep()');
 assert.strictEqual(run('aiTouchedRun'), true, 'one AI step marks the run as AI-assisted');
+
+// 12/28 B2：6×6 耐力要 4 枚金幣，兩個入口都擋；裸推理不擋
+localStorage.data.clear();
+W.award(4, localStorage);                      // 只有 1 枚
+resetSafeFixture();
+run("GRID_SIZE = 4; TIER = 'basic'; setDifficulty(6)");
+assert.strictEqual(run('GRID_SIZE'), 4, '6×6 must stay closed below 4 coins');
+assert(getElement('story-box').innerHTML.includes('集滿 4 枚開啟，目前 1 枚'), 'locked 6×6 shows how many coins are needed');
+run('renderGateLocks()');
+assert.strictEqual(getElement('diff-6').dataset.locked, 'true', 'difficulty-row 6×6 button shows locked');
+assert.strictEqual(getElement('post-endurance').dataset.locked, 'true', 'completion-menu 6×6 button shows locked');
+run("GRID_SIZE = 4; choosePostMission('endurance')");
+assert.strictEqual(run('GRID_SIZE'), 4, 'the completion-menu entrance is gated too');
+assert(!/function setTier\([^)]*\) \{[^}]*enduranceLocked/.test(html), 'Unassisted (setTier) stays open, with no coin gate');
+localStorage.setItem('jok_progress', JSON.stringify({ levels: { '1': { passed: { break: true, predict: true, race: true } }, '4': { coin: true } } }));
+document.body = getElement('body');
+run('setDifficulty(6)');
+assert.strictEqual(run('GRID_SIZE'), 6, '6×6 opens at 4 coins');
+run('renderGateLocks()');
+assert.strictEqual(getElement('diff-6').dataset.locked, 'false', 'the lock mark goes away at 4 coins');
+assert(html.includes('id="post-endurance"') && html.includes("choosePostMission('endurance')"), 'both 6×6 entrances keep their buttons');
 
 console.log('LEVEL 4 INTERACTION TESTS PASSED — tap movement, completion choice dialog, Clarity Treasure, Resolution query, no D-pad');
