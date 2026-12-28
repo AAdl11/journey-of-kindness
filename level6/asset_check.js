@@ -73,7 +73,7 @@ while ((match = refPattern.exec(html))) {
   if (!ref || /^(?:data:|https?:|#)/.test(ref) || ref.includes('${')) continue;
   staticRefs.add(ref);
 }
-const ALLOWED_SHARED = new Set(['../assets/js/l6-fol-chain.js', '../assets/js/jok-coins.js']);
+const ALLOWED_SHARED = new Set(['../assets/js/l6-fol-chain.js', '../assets/js/jok-coins.js', '../assets/js/jok-predict.js']);
 for (const ref of staticRefs) {
   if (ref.startsWith('../') && !ALLOWED_SHARED.has(ref)) failures.push(`external runtime dependency forbidden: ${ref}`);
   if (!fs.existsSync(path.resolve(root, ref))) failures.push(`broken local reference: ${ref}`);

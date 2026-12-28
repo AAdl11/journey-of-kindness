@@ -422,6 +422,7 @@
         <p id="result-message" class="text-lg text-gray-600 mb-4"></p>
         <div class="bg-purple-50 rounded-lg p-4 mb-4 border-2 border-purple-200"><p id="result-insight" class="text-purple-700 text-sm"></p></div>
         <div class="rounded-lg p-3 mb-4 border-2 border-pink-200" style="background:#fdf2f8"><p id="result-update" class="text-pink-700 text-sm"></p></div>
+        <div id="result-limit-box" class="rounded-lg p-3 mb-4 border-2 border-gray-300" style="background:#f9fafb;display:none"><p id="result-limit" class="text-gray-700 text-sm"></p></div>
         <p id="result-elo" class="text-2xl font-bold text-orange-500 mb-4">分數 +30</p>
         <button onclick="nextRound()" class="btn-primary text-lg"><span data-en="Continue" data-zh="繼續" data-es="Continuar">繼續</span> →</button>
     </div>
@@ -484,7 +485,9 @@ const characters = [
     { id: 'johnson', afterVisit: { Stress: 'high' }, name: { en: 'Mr. Johnson', zh: 'Johnson 先生', es: 'Sr. Johnson' }, avatar: 'assets/images/P1_MrJonson.png', location: { en: 'Park Bench', zh: '公園長椅', es: 'Banco del parque' }, scene: 'assets/images/p6_公園長椅場景_cleaned.png', scenePosition: '70% center',
       bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Normal', zh: '正常', es: 'Normal' }, evidence: { Stress: 'low', Connection: 'high', Interaction: 'daily', Behavior: 'normal' } },
       truth: 'surprise', dialogues: { zh: ['（Johnson 先生坐在長椅上，看著遠方）', '「啊，是你啊。坐吧。」', '「我每天都來這裡... 其實是因為家裡太安靜了。」', '「老伴上個月走了，我不想讓人擔心，所以每天假裝很好。」', '「謝謝你過來。其實... 我很需要有人說說話。」'], en: ['(Mr. Johnson sits on the bench, gazing into the distance)', '"Oh, it\'s you. Have a seat."', '"I come here every day... actually because home is too quiet."', '"My wife passed last month. I pretend I\'m fine."', '"Thank you for coming. I really needed someone to talk to."'], es: ['(El Sr. Johnson está sentado en el banco, mirando a lo lejos)', '«Ah, eres tú. Siéntate.»', '«Vengo aquí todos los días... en realidad porque la casa está demasiado silenciosa.»', '«Mi esposa falleció el mes pasado. Finjo estar bien.»', '«Gracias por venir. De verdad necesitaba hablar con alguien.»'] },
-      resultTitle: { en: 'Hidden Grief', zh: '隱藏的悲傷', es: 'Dolor oculto' }, resultMessage: { en: 'Data can\'t see a broken heart.', zh: '數據看不見破碎的心。', es: 'Los datos no ven un corazón roto.' }, insight: { en: 'P(NeedsCare|Evidence) was LOW. But some evidence is invisible.', zh: 'P(需要關懷|證據) 很低。但有些證據是看不見的。', es: 'P(NecesitaCuidado|Evidencia) era BAJA. Pero hay evidencia invisible.' } },
+      resultTitle: { en: 'Hidden Grief', zh: '隱藏的悲傷', es: 'Dolor oculto' }, resultMessage: { en: 'Data can\'t see a broken heart.', zh: '數據看不見破碎的心。', es: 'Los datos no ven un corazón roto.' }, insight: { en: 'P(NeedsCare|Evidence) was LOW. But some evidence is invisible.', zh: 'P(需要關懷|證據) 很低。但有些證據是看不見的。', es: 'P(NecesitaCuidado|Evidencia) era BAJA. Pero hay evidencia invisible.' },
+      // 12/28 明暺定案：網路量不到的事照實講；{before}/{after} 由貝氏網路現場算
+      limitNote: { zh: '這次聽到的是失去老伴的悲傷。這個網路沒有「悲傷」或「孤單」的節點，最接近的只有「壓力」，所以只把壓力改成高，數字只從 {before}% 動到 {after}%。網路量不到這件事。', en: 'What you heard on this visit was grief over losing his partner. This network has no node for grief or loneliness. The closest is Stress, so only Stress changed to high, and the number moved only from {before}% to {after}%. The network cannot measure this.', es: 'Lo que escuchaste en esta visita fue el dolor por la pérdida de su pareja. Esta red no tiene un nodo para el dolor ni para la soledad. Lo más cercano es el Estrés, así que solo el Estrés cambió a alto, y el número solo pasó de {before}% a {after}%. La red no puede medir esto.' } },
     { id: 'maria', afterVisit: { Stress: 'medium' }, name: { en: 'Maria', zh: 'Maria', es: 'Maria' }, avatar: 'assets/images/P2_Maria.png', location: { en: 'Apartment', zh: '公寓門口', es: 'Apartamento' }, scene: 'assets/images/p_7_公寓門口場景.png', scenePosition: '28% center',
       bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'Low', zh: '低', es: 'Baja' }, interaction: { en: 'Rare', zh: '很少', es: 'Rara' }, behavior: { en: 'Rushing', zh: '匆忙', es: 'Apurada' }, evidence: { Stress: 'high', Connection: 'low', Interaction: 'rare', Behavior: 'rushing' } },
       truth: 'touching', dialogues: { zh: ['（Maria 抱著兩袋菜，匆匆忙忙）', '「我沒事！真的！」', '（你幫她提了一袋菜）', '「...謝謝。」', '「其實我剛找到新工作了。事情在好轉。」', '「謝謝你關心。」'], en: ['(Maria holds two grocery bags, rushing)', '"I\'m fine! Really!"', '(You help carry her bags)', '"...Thank you."', '"Actually, I just got a new job. Things are looking up."', '"Thank you for caring."'], es: ['(Maria lleva dos bolsas del mercado, con prisa)', '«¡Estoy bien! ¡De verdad!»', '(La ayudas con una bolsa)', '«...Gracias.»', '«Acabo de conseguir un nuevo trabajo. Las cosas van mejorando.»', '«Gracias por preocuparte.»'] },
@@ -496,7 +499,8 @@ const characters = [
     { id: 'chen', afterVisit: { Interaction: 'rare' }, name: { en: 'Mrs. Chen', zh: '陳奶奶', es: 'Sra. Chen' }, avatar: 'assets/images/p4_陳奶奶.png', location: { en: 'Garden', zh: '社區菜園', es: 'Huerto comunitario' }, scene: 'assets/images/p9_社區菜園場景_cleaned.png', scenePosition: '66% center',
       bayesian: { stress: { en: 'Low', zh: '低', es: 'Bajo' }, connection: { en: 'High', zh: '高', es: 'Alta' }, interaction: { en: 'Daily', zh: '每天', es: 'Diaria' }, behavior: { en: 'Happy', zh: '開心', es: 'Feliz' }, evidence: { Stress: 'low', Connection: 'high', Interaction: 'daily', Behavior: 'happy' } },
       truth: 'touching', dialogues: { zh: ['（陳奶奶在菜園裡澆水，笑瞇瞇的）', '「來來來！吃青菜！」', '「沒事沒事！我很好！」', '（她突然安靜下來）', '「...其實我每天來這裡，是因為想念台灣的家。」', '「這些菜，是我媽媽教我種的。」', '「謝謝你聽我說。很久沒人跟我聊天了。」'], en: ['(Mrs. Chen waters plants, smiling)', '"Come! Eat vegetables!"', '"I\'m fine!"', '(She suddenly goes quiet)', '"I come here because I miss Taiwan."', '"My mother taught me to grow these."', '"Thank you for listening."'], es: ['(La Sra. Chen riega el huerto, sonriendo)', '«¡Ven, ven! ¡Come verduras!»', '«¡Estoy bien!»', '(De pronto se queda callada)', '«Vengo aquí porque extraño Taiwán.»', '«Estas verduras me las enseñó a cultivar mi madre.»', '«Gracias por escucharme.»'] },
-      resultTitle: { en: 'Hidden Loneliness', zh: '隱藏的寂寞', es: 'Soledad oculta' }, resultMessage: { en: 'Beneath the smile was a longing.', zh: '笑容下是思念。', es: 'Bajo la sonrisa había nostalgia.' }, insight: { en: 'Outward behavior ≠ inner state.', zh: '外顯行為 ≠ 內心狀態。', es: 'Comportamiento externo ≠ estado interior.' } },
+      resultTitle: { en: 'Hidden Loneliness', zh: '隱藏的寂寞', es: 'Soledad oculta' }, resultMessage: { en: 'Beneath the smile was a longing.', zh: '笑容下是思念。', es: 'Bajo la sonrisa había nostalgia.' }, insight: { en: 'Outward behavior ≠ inner state.', zh: '外顯行為 ≠ 內心狀態。', es: 'Comportamiento externo ≠ estado interior.' },
+      limitNote: { zh: '這次聽到的是想念台灣的家，也很久沒人聊天。這個網路沒有「想家」或「孤單」的節點，只能把互動改成很少，數字只從 {before}% 動到 {after}%。網路量不到這件事。', en: 'What you heard was that she misses her home in Taiwan and has had no one to talk to for a long time. This network has no node for homesickness or loneliness, so only Interaction changed to rare, and the number moved only from {before}% to {after}%. The network cannot measure this.', es: 'Lo que escuchaste es que extraña su hogar en Taiwán y que hace mucho que no tiene con quién hablar. Esta red no tiene un nodo para la nostalgia ni para la soledad, así que solo la Interacción cambió a rara, y el número solo pasó de {before}% a {after}%. La red no puede medir esto.' } },
     { id: 'devon', afterVisit: { Connection: 'low' }, name: { en: 'Devon', zh: 'Devon', es: 'Devon' }, avatar: 'assets/images/p5_Devon.png', location: { en: 'Moving Truck', zh: '搬家卡車旁', es: 'Camión de mudanza' }, scene: 'assets/images/p10_搬家場景_cleaned.png', scenePosition: '70% center',
       bayesian: { stress: { en: 'High', zh: '高', es: 'Alto' }, connection: { en: 'Unknown', zh: '未知', es: 'Desconocida' }, interaction: { en: 'New', zh: '新來的', es: 'Recién llegado' }, behavior: { en: 'Busy', zh: '忙碌', es: 'Ocupado' }, evidence: { Stress: 'high', Interaction: 'new', Behavior: 'busy' } },
       truth: 'touching', dialogues: { zh: ['（Devon 搬著箱子，滿頭大汗）', '「嘿！需要幫忙嗎？」', '「真的可以嗎？」', '（你幫他搬了幾個箱子）', '「謝謝！我們剛搬來。」', '「這個社區感覺很溫暖。謝謝你！」'], en: ['(Devon carries boxes, sweating)', '"Hey! Need help?"', '"Really?"', '(You help with boxes)', '"Thanks! We just moved here."', '"This community feels warm. Thank you!"'], es: ['(Devon carga cajas, sudando)', '«¡Hola! ¿Necesitas ayuda?»', '«¿En serio?»', '(Lo ayudas con unas cajas)', '«¡Gracias! Acabamos de mudarnos.»', '«Esta comunidad se siente cálida. ¡Gracias!»'] },
@@ -619,7 +623,53 @@ function setLang(lang) {
     const lc = characters.find(x => x.id === lastBayesId);
     if (lc) renderBayesCalc(lc);
     renderBayesCpt(lc);
-    if (lastResultChar && lastResultChar.lastUpdate) document.getElementById('result-update').textContent = updateText(lastResultChar.lastUpdate);
+    if (lastResultChar && lastResultChar.lastUpdate) { document.getElementById('result-update').textContent = updateText(lastResultChar.lastUpdate); renderLimitNote(lastResultChar); }
+}
+
+// 拜訪聽到的事，網路沒有對應的節點時照實說（數字用這次拜訪前後現場算的）
+function renderLimitNote(c) {
+    const box = document.getElementById('result-limit-box');
+    if (!box) return;
+    const u = c.lastUpdate;
+    if (!c.limitNote || !u) { box.style.display = 'none'; return; }
+    document.getElementById('result-limit').textContent = localized(c.limitNote).replace('{before}', u.before).replace('{after}', u.after);
+    box.style.display = 'block';
+}
+
+// 預測題（12/28 B，明暺定案照明覺 14:55 版）：Devon 拜訪完、公布重算之前先猜方向；正解由貝氏網路現場算
+function l5DevonPrediction(c) {
+    const ev = Object.assign({}, c.bayesian.evidence, c.afterVisit);
+    const p0 = c.bayesian.posterior, p1 = L5BayesNet.enumerationAsk('NeedsCare', ev).T;
+    const correct = p1 > p0 + 1e-9 ? 'up' : p1 < p0 - 1e-9 ? 'down' : 'same';
+    const before = Math.round(100 * p0), after = Math.round(100 * p1);
+    const node = Object.keys(c.afterVisit)[0], val = c.afterVisit[node];
+    return { correct, before, after, valLabel: bnValueLabel(node, val) };
+}
+function askDevonPrediction(c, then) {
+    if (typeof JokPredict === 'undefined' || c.id !== 'devon' || 'Connection' in c.bayesian.evidence) return then();
+    const d = l5DevonPrediction(c);
+    const DIR = { up: { zh: '上升', en: 'goes up', es: 'sube' }, down: { zh: '下降', en: 'goes down', es: 'baja' }, same: { zh: '不變', en: 'stays the same', es: 'se queda igual' } };
+    JokPredict.ask({
+        id: 'l5-devon', level: 5, lang: currentLang,
+        question: { zh: '先猜：Devon 的社區連結從「未知」補成「' + d.valLabel.zh + '」之後，網路算他需要關懷的機率會怎麼變？', en: "First, guess: Devon's community connection goes from Unknown to " + d.valLabel.en + ". What happens to the network's probability that he needs care?", es: 'Primero, adivina: la conexión comunitaria de Devon pasa de Desconocida a ' + d.valLabel.es + '. ¿Qué pasa con la probabilidad, según la red, de que necesite cuidado?' },
+        options: [
+            { id: 'up', label: { zh: '上升', en: 'Goes up', es: 'Sube' } },
+            { id: 'down', label: { zh: '下降', en: 'Goes down', es: 'Baja' } },
+            { id: 'same', label: { zh: '不變', en: 'Stays the same', es: 'Se queda igual' } }
+        ],
+        correct: d.correct,
+        feedback: (chosen, right, l) => {
+            const why = {
+                zh: `原本連結未知，網路把高、低、無三種可能照機率加起來算。現在確定是${d.valLabel.zh}，機率從 ${d.before}% 變成 ${d.after}%。`,
+                en: `With the connection unknown, the network added up all three possibilities by their probability. Now that it is known to be ${d.valLabel.en.toLowerCase()}, the number moves from ${d.before}% to ${d.after}%.`,
+                es: `Con la conexión desconocida, la red sumó las tres posibilidades según su probabilidad. Ahora que se sabe que es ${d.valLabel.es.toLowerCase()}, el número pasa de ${d.before}% a ${d.after}%.`
+            }[l];
+            if (right) return ({ zh: '答對了。', en: 'Right. ', es: 'Correcto. ' }[l]) + why;
+            const head = { zh: `網路算出來是${DIR[d.correct].zh}：${d.before}% → ${d.after}%。`, en: `The network says it ${DIR[d.correct].en}: ${d.before}% to ${d.after}%. `, es: `La red dice que ${DIR[d.correct].es}: de ${d.before}% a ${d.after}%. ` }[l];
+            return head + why;
+        },
+        onDone: then
+    });
 }
 
 // 第二輪 25：回合與已選人數寫成完整句子
@@ -785,7 +835,7 @@ function nextDialogue() {
     if(state.dialogueIndex < localized(c.dialogues).length) {
         document.getElementById('dialogue-text').textContent = localized(c.dialogues)[state.dialogueIndex];
     } else {
-        showResult(c);
+        askDevonPrediction(c, () => showResult(c));
     }
 }
 
@@ -805,6 +855,7 @@ function showResult(c) {
     document.getElementById('result-message').textContent = localized(c.resultMessage);
     document.getElementById('result-insight').textContent = localized(c.insight);
     document.getElementById('result-update').textContent = updateText(c.lastUpdate);
+    renderLimitNote(c);
     document.getElementById('result-elo').textContent = ({ en: 'Score ', zh: '分數 ', es: 'Puntos ' }[currentLang] || 'Score ') + '+' + elo;
     document.getElementById('result-overlay').style.display = 'flex';
     
@@ -891,6 +942,7 @@ window.jokAnalytics = (function(level) {
 if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => jokAnalytics.abandon());
 </script>
 <script src="../assets/js/jok-coins.js"></script>
+<script src="../assets/js/jok-predict.js"></script>
 <script>
 // 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
 document.addEventListener('DOMContentLoaded', function () {

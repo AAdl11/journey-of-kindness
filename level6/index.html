@@ -527,7 +527,7 @@
             </div>
         </div>
         
-        <button class="btn-primary mt-8" onclick="goToScreen('screen-judgment')">
+        <button class="btn-primary mt-8" onclick="askVerdictPrediction()">
             <span data-zh="查看系統判決" data-en="View System Judgment" data-es="Ver el juicio del sistema">查看系統判決</span> →
         </button>
     </div>
@@ -1093,6 +1093,43 @@ function renderFol() {
     if (a) a.hidden = L6Fol.systemVerdict(L6Fol.tell(l6KB, ['Completed', 'Marcus']), 'Marcus').status !== 'on-hold';
 }
 
+// === 預測題（12/28 B，明暺定案照草稿）：判決出來前先猜 Marcus；正解由知識庫現場推 ===
+const L6_PREDICT = {
+    q: { zh: '判決出來前先猜：知識庫推得出 Marcus 符合資格嗎？', en: 'Before the verdict, guess: can the knowledge base derive that Marcus is eligible?', es: 'Antes del veredicto, adivina: ¿puede la base de conocimiento derivar que Marcus es elegible?' },
+    opts: [
+        { id: 'eligible', label: { zh: '推得出符合', en: 'Derivable: eligible', es: 'Derivable: elegible' } },
+        { id: 'not-eligible', label: { zh: '推得出不符合', en: 'Derivable: not eligible', es: 'Derivable: no elegible' } },
+        { id: 'not-derivable', label: { zh: '推不出', en: 'Not derivable', es: 'No derivable' } }
+    ]
+};
+function l6PredictAnswer(kb) {
+    // 這個知識庫只有「如果…就…」的規則，推不出任何人「不符合」，所以正解只會是前後兩個之一
+    return L6Fol.ask(kb, ['Eligible', 'Marcus']) === 'derivable' ? 'eligible' : 'not-derivable';
+}
+function l6PredictFeedback(kb, chosen, right, l) {
+    const v = L6Fol.systemVerdict(kb, 'Marcus');
+    const miss = (v.missingForEligible || []).join(', ');
+    const T = {
+        rightNo: { zh: `答對了。知識庫裡沒有 ${miss}，所以推不出 Eligible(Marcus)。`, en: `Right. The knowledge base has no ${miss}, so Eligible(Marcus) cannot be derived.`, es: `Correcto. La base de conocimiento no tiene ${miss}, así que Eligible(Marcus) no se puede derivar.` },
+        wrongYes: { zh: `再想想：Marcus 有 Registered，但知識庫裡沒有 ${miss}，規則一的前提不齊，所以推不出。`, en: `Not quite. Marcus has Registered, but the knowledge base has no ${miss}, so rule 1 is missing a premise and nothing follows.`, es: `Piénsalo otra vez. Marcus tiene Registered, pero la base de conocimiento no tiene ${miss}, así que a la regla 1 le falta una premisa y no se deriva nada.` },
+        wrongNeg: { zh: '再想想：這個知識庫只有「如果…就…」的規則，推不出任何人不符合。推不出 Marcus 符合，那叫「推不出」。', en: 'Not quite. This knowledge base only has "if ... then" rules, so it can never derive that anyone is not eligible. Failing to derive eligible is "not derivable."', es: 'Piénsalo otra vez. Esta base de conocimiento solo tiene reglas de tipo «si... entonces», así que nunca puede derivar que alguien no es elegible. No poder derivar que es elegible se llama «no derivable».' }
+    };
+    const pk = o => o[l] || o.en;
+    if (l6PredictAnswer(kb) === 'eligible') return '∴ Eligible(Marcus)' + (l === 'zh' ? '：' : ': ') + L6Fol.view.TEXT.derivable[l === 'zh' ? 'zh' : l];
+    if (right) return pk(T.rightNo);
+    return chosen === 'eligible' ? pk(T.wrongYes) : pk(T.wrongNeg);
+}
+function askVerdictPrediction() {
+    const go = () => goToScreen('screen-judgment');
+    if (typeof JokPredict === 'undefined') return go();
+    JokPredict.ask({
+        id: 'l6-marcus', level: 6, lang: currentLang, question: L6_PREDICT.q, options: L6_PREDICT.opts,
+        correct: l6PredictAnswer(l6KB),
+        feedback: (chosen, right, l) => l6PredictFeedback(l6KB, chosen, right, l),
+        onDone: go
+    });
+}
+
 // === 語言切換 ===
 function setLang(lang) {
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
@@ -1288,6 +1325,7 @@ if (typeof window.addEventListener === 'function') window.addEventListener('page
 </script>
 
 <script src="../assets/js/jok-coins.js"></script>
+<script src="../assets/js/jok-predict.js"></script>
 <script>
 // 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
 document.addEventListener('DOMContentLoaded', function () {

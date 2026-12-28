@@ -832,6 +832,7 @@ function renderActions() {
     
     document.getElementById('execute-btn').style.display = 'inline-block';
     document.getElementById('execute-btn').disabled = true;
+    maybeAskL3Prediction();
 }
 
 function selectAction(actionId) {
@@ -960,6 +961,10 @@ function viHint(stageIdx) {
     return null;
 }
 function viHintHTML(stageIdx, L) {
+    const t = viHintText(stageIdx, L);
+    return t ? `<p class="text-sm text-blue-200 mt-3 text-left" id="vi-hint">${t}</p>` : '';
+}
+function viHintText(stageIdx, L) {
     const h = viHint(stageIdx);
     if (!h) return '';
     const n = a => a[L] || a.en;
@@ -968,7 +973,30 @@ function viHintHTML(stageIdx, L) {
         en: () => `The option that looks best is "${n(h.look)}" (${h.why === 'joy' ? 'most joy right now' : 'highest chance to grow'}), but value iteration also counts the weeks ahead and recommends "${n(h.best)}".`,
         es: () => `La opción que parece mejor es «${n(h.look)}» (${h.why === 'joy' ? 'más alegría ahora' : 'mayor probabilidad de crecer'}), pero la iteración de valores también cuenta las semanas siguientes y recomienda «${n(h.best)}».`
     };
-    return `<p class="text-sm text-blue-200 mt-3 text-left" id="vi-hint">${(W[L] || W.en)()}</p>`;
+    return (W[L] || W.en)();
+}
+
+// 預測題（12/28 B，明暺定案照草稿）：第一個「最佳和看起來最好的不一樣」的階段，選行動之前先猜；正解由價值迭代現場算
+function l3PredictStage() {
+    for (let i = 0; i < STAGES.length; i++) if (viHint(i)) return i;
+    return -1;
+}
+function maybeAskL3Prediction() {
+    if (typeof JokPredict === 'undefined' || currentStage !== l3PredictStage()) return;
+    const acts = ACTIONS[STAGES[currentStage].id];
+    const h = viHint(currentStage);
+    const idx = currentStage;
+    JokPredict.ask({
+        id: 'l3-vi', level: 3, lang: currentLang,
+        question: { zh: '先猜：在這個階段，價值迭代會建議哪一個行動？', en: 'First, guess: at this stage, which action will value iteration recommend?', es: 'Primero, adivina: en esta etapa, ¿qué acción recomendará la iteración de valores?' },
+        options: acts.map(a => ({ id: a.id, label: { zh: a.emoji + ' ' + a.zh, en: a.emoji + ' ' + a.en, es: a.emoji + ' ' + a.es } })),
+        correct: h.best.id,
+        feedback: (chosen, right, l) => {
+            const best = h.best[l] || h.best.en;
+            const head = right ? { zh: '答對了。', en: 'Right.', es: 'Correcto.' }[l] : { zh: `價值迭代建議的是「${best}」。`, en: `Value iteration recommends "${best}".`, es: `La iteración de valores recomienda «${best}».` }[l];
+            return head + (l === 'zh' ? '' : ' ') + viHintText(idx, l);
+        }
+    });
 }
 
 function updateStats() {
@@ -1149,6 +1177,7 @@ if (typeof window.addEventListener === 'function') window.addEventListener('page
 </script>
 
 <script src="../assets/js/jok-coins.js"></script>
+<script src="../assets/js/jok-predict.js"></script>
 <script>
 // 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
 document.addEventListener('DOMContentLoaded', function () {
