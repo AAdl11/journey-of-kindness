@@ -9,7 +9,7 @@ const TEXT={
  predictDesc:['Guess which cell AI expands next.','猜 AI 下一步展開哪一格。','Adivina qué casilla expande la IA.'],
  raceDesc:['Visit Grandma, then match A*.','經過阿嬤，再追平 A*。','Visita a la abuela e iguala A*.'],
  tuneDesc:['⛰ Hills cost 3 steps. One run per map: explore less, keep the cheapest route.','⛰ 上坡一格算 3 步。每張圖只能跑一次：少探索，又要最省。','⛰ Las colinas cuestan 3 pasos. Una prueba por mapa: explora menos y conserva la ruta más barata.'],
- cost:['Requires {n} coins','需要 {n} 枚金幣','Requiere {n} monedas'],
+ cost:['Opens at {n} coins','集滿 {n} 枚開啟','Se abre con {n} monedas'],
  unlocked:['Unlocked','已解鎖','Desbloqueado'],locked:['Locked','尚未解鎖','Bloqueado'],passed:['Passed','已通過','Superado'],
  lockHint:['Pass the previous trial to unlock this mode.','通過上一層的考驗就能解鎖。','Supera la prueba anterior para desbloquear este modo.'],
  economy:['Each trial awards one coin, once. Coins unlock the next card.','每個考驗首次通過給一枚金幣，用來解鎖下一張卡。','Cada prueba da una moneda solo la primera vez. Las monedas desbloquean la siguiente tarjeta.'],
@@ -23,7 +23,13 @@ const TEXT={
  predictTask:['👉 Tap the cell A* will expand next. Get {n} of {total} right to earn a coin.','👉 點 A* 下一步會展開的格子。{total} 題答對 {n} 題，就拿到 1 枚金幣。','👉 Toca la casilla que A* expandirá. Acierta {n} de {total} para ganar una moneda.'],
  tuneTask:['👉 You tune the weight w. After you press Run A*, watch two numbers: cost C must be as low as with w = 1, and cells explored E must be at least 30% fewer than with w = 1. Do it on 2 maps in a row to pass and earn a coin. ⛰ hills cost 3 steps.','👉 要調的是權重 w。按「跑 A*」後看兩個數字：總成本 C 要和 w = 1 一樣低，探索格數 E 要比 w = 1 少三成以上。連續兩張圖都做到就過關，拿 1 枚金幣。⛰ 上坡一格算 3 步。','👉 Ajustas el peso w. Después de pulsar Ejecutar A*, mira dos números: el costo C debe ser tan bajo como con w = 1, y las casillas exploradas E deben ser al menos un 30% menos que con w = 1. Lógralo en 2 mapas seguidos para superar la prueba y ganar una moneda. ⛰ las colinas cuestan 3 pasos.'],
  tuneBonus:['Bonus challenge: Tune it (optional)','加分挑戰：調參（可跳過）','Desafío extra: Ajustar (opcional)'],
- tuneSkip:['Stuck? This is a bonus challenge. Go on to Level 2 and come back later.','卡住了？這一層是加分挑戰，先去第二關，之後再回來。','¿Te atascaste? Este es un desafío extra. Sigue al nivel 2 y vuelve después.'],
+ tuneSkip:['This one is a bonus challenge. You can skip it.','這一項是加分挑戰，可以跳過。','Este es un desafío extra. Puedes saltarlo.'],
+ toLevel2Arrow:['Go to Level 2 →','前往第二關 →','Ir al nivel 2 →'],
+ allPassed:['All four dojo trials passed.','道場四項全過。','Superaste las cuatro pruebas del dojo.'],
+ tuneStep1:['① Watch the demo first','① 先看示範','① Primero mira la demostración'],
+ tuneStep2:['② Drag the weight w','② 拖權重 w','② Arrastra el peso w'],
+ tuneStep3:['③ Press Run A* to see the result. You don’t tap cells here.','③ 按「跑 A*」看結果。這一項不用點格子。','③ Pulsa Ejecutar A* para ver el resultado. Aquí no tocas casillas.'],
+ tuneLegend:['Dark blue cells: explored; their count is E. Gold cells: the route found. Green cells: not explored yet. Yellow-edged cells: candidates; the number in the corner is their f. ⛰ = hill, 3 steps.','深藍格是已探索的格子，數量就是 E。金色格是找到的路線。綠色格還沒探索。黃框格是候選格，角落的數字是它的 f。⛰ 是上坡，算 3 步。','Casillas azul oscuro: exploradas; su cantidad es E. Casillas doradas: la ruta encontrada. Casillas verdes: aún sin explorar. Casillas con borde amarillo: candidatas; el número de la esquina es su f. ⛰ = colina, 3 pasos.'],
  toLevel2:['Go to Level 2','前往第二關','Ir al nivel 2'],
  demoPlaying:['🎬 The AI shows you first. Your turn starts in a moment.','🎬 AI 先示範一次，馬上換你。','🎬 La IA te muestra primero. Enseguida es tu turno.'],
  breakDemoPick:['🎬 The AI taps a road cell on the route. That drops a roadblock.','🎬 AI 點路線上的一格道路，放下一個路障。','🎬 La IA toca una calle de la ruta y pone un obstáculo.'],
@@ -31,8 +37,11 @@ const TEXT={
  yourTurnBreak:['✋ Your turn. Tap a road cell to add a roadblock. Tap it again to remove it.','✋ 換你了。點一格道路放路障，再點一次就移除。','✋ Tu turno. Toca una calle para poner un obstáculo. Tócalo otra vez para quitarlo.'],
  predictDemo:['🎬 Watch: A* always expands the open cell with the lowest f (the small number in the corner).','🎬 看好：A* 每次都展開候選格裡 f 最小的那一格（格子角落的小數字）。','🎬 Mira: A* siempre expande la casilla abierta con la f más baja (el número pequeño de la esquina).'],
  yourTurnPredict:['✋ Your turn. Tap the cell with the lowest f.','✋ 換你了。點 f 最小的那一格。','✋ Tu turno. Toca la casilla con la f más baja.'],
- tuneDemo:['🎬 Watch: w = 0 explores {e0} cells. w = 1 explores {e1}.','🎬 看好：w = 0 探索 {e0} 格，w = 1 探索 {e1} 格。','🎬 Mira: w = 0 explora {e0} casillas. w = 1 explora {e1}.'],
- yourTurnTune:['✋ Your turn. Map {r} of 2. One run per map, so think before you press Run.','✋ 換你了。第 {r} 張圖，共 2 張。每張只能跑一次，先想清楚再按。','✋ Tu turno. Mapa {r} de 2. Una sola prueba por mapa: piensa antes de pulsar Ejecutar.'],
+ tuneDemo1:['🎬 Demo 1/4: first, w goes to 0. With w = 0 the search ignores the goal and spreads out by path cost.','🎬 示範 1/4：先把 w 拖到 0。w = 0 不看終點，只照走過的成本往外找。','🎬 Demostración 1/4: primero, w va a 0. Con w = 0 la búsqueda ignora la meta y se expande según el costo del camino.'],
+ tuneDemo2:['🎬 Demo 2/4: w = 0 explored {e} cells (E), cost {c} (C). Keep these two numbers in mind.','🎬 示範 2/4：w = 0 探索了 {e} 格（E），總成本 {c}（C）。記住這兩個數字。','🎬 Demostración 2/4: w = 0 exploró {e} casillas (E), costo {c} (C). Recuerda estos dos números.'],
+ tuneDemo3:['🎬 Demo 3/4: now w goes to 1. That is A*. It uses h to search toward the goal.','🎬 示範 3/4：再把 w 拖到 1，就是 A*。它會參考 h，往終點的方向找。','🎬 Demostración 3/4: ahora w va a 1. Eso es A*. Usa h para buscar hacia la meta.'],
+ tuneDemo4:['🎬 Demo 4/4: w = 1 explored {e} cells, cost {c}. Compared with w = 0: E went from {e0} to {e}, C from {c0} to {c}.','🎬 示範 4/4：w = 1 探索了 {e} 格，總成本 {c}。跟 w = 0 比：E 從 {e0} 變 {e}，C 從 {c0} 變 {c}。','🎬 Demostración 4/4: w = 1 exploró {e} casillas, costo {c}. Comparado con w = 0: E pasó de {e0} a {e}, C de {c0} a {c}.'],
+ yourTurnTune:['Your turn: drag the weight w, then press Run A*. You don’t tap cells here. Map {r} of 2, one run per map.','換你了：拖權重 w，再按『跑 A*』。這一項不用點格子。第 {r} 張圖，共 2 張，每張只能跑一次。','Tu turno: arrastra el peso w y luego pulsa Ejecutar A*. Aquí no tocas casillas. Mapa {r} de 2, una sola prueba por mapa.'],
  raceDemo:['🎬 Watch the AI’s route to Grandma first. Then it’s your turn.','🎬 先看 AI 怎麼走到阿嬤家，然後換你。','🎬 Primero mira la ruta de la IA hasta la abuela. Luego es tu turno.'],
  showMe:['▶ Show me how','▶ 示範給我看','▶ Muéstrame cómo'],
  backToBoard:['Back to the board','回到地圖','Volver al tablero'],
@@ -125,8 +134,18 @@ function hintBlock(id){return `<details class="dojo-hint"><summary>${tag('hint')
 function shell(m,vars={}){
     restoreStats();
     setView(m);gameState.mode='dojo';
-    $('dojo-shell').innerHTML=`<section class="dojo-panel"><div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>${m==='tune'?`<div class="dojo-hint-box dojo-skip"><p>${tag('tuneSkip')}</p><div class="dojo-actions">${button('toLevel2','level2',true)}</div></div>`:''}<p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
-    $('dojo-panelstats').appendChild(statsGroup);
+    const top=`<div class="dojo-top">${button('menu','menu')}<div class="dojo-coins">${tag('coins',{n:state.coins})}</div></div><h1 class="dojo-mode-title">${tag(m)}</h1>`;
+    if(m==='tune'){
+        // 12/28: three steps in the order the player acts; the board needs no taps here.
+        $('dojo-shell').innerHTML=`<section class="dojo-panel">${top}<p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p>
+<div class="dojo-step"><p class="dojo-step-title">${tag('tuneStep1')}</p><div class="dojo-actions">${button('showMe','showme')}</div></div>
+<div class="dojo-step"><p class="dojo-step-title">${tag('tuneStep2')}</p><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojo-extra"></div></div>
+<div class="dojo-step"><p class="dojo-step-title">${tag('tuneStep3')}</p><div class="dojo-actions"><button class="dojo-btn primary" id="dojo-run" data-dojo-action="tunerun">${tag('runTune')}</button></div><p class="dojo-help" id="dojo-task">${tag('tuneTask')}</p></div>
+<div id="dojo-metrics" class="dojo-metrics"></div><p id="dojo-baseline" class="dojo-help"></p><div id="dojoboard"></div><p class="dojo-legend">${tag('tuneLegend')}</p><div id="dojo-result"></div><div id="dojo-skip"></div><div id="dojo-bottom"></div></section>`;
+    }else{
+        $('dojo-shell').innerHTML=`<section class="dojo-panel">${top}<p class="dojo-task" id="dojo-task">${tag(m+'Task',vars)}</p><p class="dojo-status" id="dojo-notice" aria-live="polite">${notice}</p><div id="dojo-metrics" class="dojo-metrics"></div><div class="dojo-panelstats" id="dojo-panelstats"></div><div id="dojo-extra"></div><p id="dojo-status" class="dojo-status dojo-turn" aria-live="polite"></p><div id="dojoboard"></div><div id="dojo-result"></div><div id="dojo-bottom"></div></section>`;
+        $('dojo-panelstats').appendChild(statsGroup);
+    }
     sticky(true);
     $('dojo-shell').scrollIntoView({block:'start'});
 }
@@ -282,12 +301,12 @@ function tuneBoardFor(){
     return {walls:map.walls,costs:[]};
 }
 function tuneSearch(w){return C.search(tuneBoard.walls,w,C.START,C.GOAL,tuneBoard.costs);}
-function tuneShow(w){
+function tuneShow(w,speed=80){
     const base=tuneSearch(1),r=tuneSearch(w);
     $('dojo-weight-value').textContent=w;
     $('dojo-metrics').innerHTML=tag('explored',{n:r.explored})+tag('routeCost',{n:r.cost??'—'});
     $('dojo-baseline').innerHTML=tag('baseline',{e:base.explored,l:base.cost});
-    mount(w,null,true,80,tuneBoard);
+    mount(w,null,true,speed,tuneBoard);
     return {base,r};
 }
 function tuneCommit(){
@@ -298,30 +317,56 @@ function tuneCommit(){
     const ok=r.path&&r.cost===base.cost&&r.explored<=max;
     state.tuneAttempt++;
     const again=`<div class="dojo-actions">${button('nextMap','tunenext',true)}${button('menu','menu')}</div>`;
-    if(ok&&state.tuneStreak===1){state.tuneStreak=0;persist();const first=award('tune',{w,explored:r.explored,baseline_explored:base.explored});result('tunePass',first,'tune');return;}
+    if(ok&&state.tuneStreak===1){state.tuneStreak=0;persist();const first=award('tune',{w,explored:r.explored,baseline_explored:base.explored});tunePassCard(first);return;}
     if(ok){state.tuneStreak=1;persist();$('dojo-result').innerHTML=`<div class="dojo-success"><p>${tag('tuneRoundPass')}</p>${again}</div>`;}
-    else{state.tuneStreak=0;persist();$('dojo-result').innerHTML=`<div class="dojo-hint-box"><p>${r.cost!==base.cost?tag('tuneWrongCost',{c:r.cost??'—',b:base.cost}):tag('tuneWrongExplore',{e:r.explored,max})}</p>${again}</div>`;}
-    $('dojo-result').scrollIntoView({block:'center',behavior:'smooth'});
+    else{state.tuneStreak=0;persist();tuneFailed=true;$('dojo-result').innerHTML=`<div class="dojo-hint-box"><p>${r.cost!==base.cost?tag('tuneWrongCost',{c:r.cost??'—',b:base.cost}):tag('tuneWrongExplore',{e:r.explored,max})}</p>${again}</div>`;tuneSkipBox();}
+    showResult();
 }
+// 12/28: the bonus-skip box appears only right after a failed run, under the result, and never once Tune is passed.
+let tuneFailed=false;
+function tuneSkipBox(){
+    const box=$('dojo-skip');if(!box)return;
+    box.innerHTML=tuneFailed&&!state.passed.tune?`<div class="dojo-hint-box dojo-skip"><p>${tag('tuneSkip')}</p><div class="dojo-actions">${button('toLevel2Arrow','level2',true)}</div></div>`:'';
+}
+function tunePassCard(first){
+    const all=C.MODES.every(m=>state.passed[m]);
+    $('dojo-skip').innerHTML='';
+    $('dojo-result').innerHTML=`<div class="dojo-success" id="dojo-pass"><h3>${tag(first?'tunePass':'againPass')}</h3>${first?`<p>${tag('coinEarned',{n:state.coins})}</p>`:''}${all?`<p>${tag('allPassed')}</p>`:''}<div class="dojo-actions">${button('toLevel2Arrow','level2',true)}${button('playAgain','retry')}${button('menu','menu')}</div></div>`;
+    updateCoins();showResult();
+}
+// Keep a result card fully clear of the fixed bottom bar on phones.
+function showResult(){const skip=$('dojo-skip'),el=skip&&skip.innerHTML?skip:$('dojo-result');if(el)el.scrollIntoView({block:'end',behavior:'smooth'});}
 function tuneDemo(){
     if(demoActive)return;
-    const version=runId,slider=$('dojo-weight'),e0=tuneSearch(0).explored,e1=tuneSearch(1).explored;
+    const version=runId,slider=$('dojo-weight'),r0=tuneSearch(0),r1=tuneSearch(1),SPEED=170;
     demoActive=true;slider.disabled=true;$('dojo-run').disabled=true;
     demoCleanup=()=>{if($('dojo-weight')&&!tuneLocked){$('dojo-weight').disabled=false;$('dojo-run').disabled=false;}};
-    showStatus('demoPlaying');
     const alive=()=>version===runId&&mode==='tune'&&demoActive;
-    setTimeout(()=>{if(!alive())return;slider.value='0';tuneShow(0);showStatus('tuneDemo',{e0,e1});},1200);
-    setTimeout(()=>{if(!alive())return;slider.value='1';tuneShow(1);},4200);
-    setTimeout(()=>{if(!alive())return;demoCleanup=null;demoActive=false;
-        // Clear the demo's numbers so the player chooses w from the map, not from E.
-        slider.value='1';$('dojo-weight-value').textContent='1';$('dojo-metrics').innerHTML='';mount(1,null,false,80,tuneBoard);
-        if(!tuneLocked){slider.disabled=false;$('dojo-run').disabled=false;}
-        state.tuneDemoSeen=true;persist();showStatus('yourTurnTune',{r:state.tuneStreak+1});},7000);
+    const later=(ms,f)=>setTimeout(()=>{if(alive())f();},ms);
+    // Each run plays at SPEED ms per step; wait for the renderer to finish before the next sentence.
+    const play=(w,then)=>{slider.value=String(w);const v=tuneShow(w,SPEED);let called=false;const next=()=>{if(called)return;called=true;then();};
+        view.onDone(()=>later(600,next));view.onNoPath(()=>later(600,next));};
+    $('dojo-status').scrollIntoView({block:'center',behavior:'smooth'});
+    showStatus('tuneDemo1');
+    later(2500,()=>play(0,()=>{
+        showStatus('tuneDemo2',{e:r0.explored,c:r0.cost});
+        later(3500,()=>{showStatus('tuneDemo3');
+            later(2500,()=>play(1,()=>{
+                showStatus('tuneDemo4',{e:r1.explored,c:r1.cost,e0:r0.explored,c0:r0.cost});
+                later(5000,()=>{demoCleanup=null;demoActive=false;
+                    // Clear the demo's numbers so the player chooses w from the map, not from E.
+                    slider.value='1';$('dojo-weight-value').textContent='1';$('dojo-metrics').innerHTML='';mount(1,null,false,80,tuneBoard);
+                    if(!tuneLocked){slider.disabled=false;$('dojo-run').disabled=false;}
+                    state.tuneDemoSeen=true;persist();showStatus('yourTurnTune',{r:state.tuneStreak+1});});
+            }));
+        });
+    }));
 }
 function tuneMode(){
-    shell('tune');tuneBoard=tuneBoardFor();tuneLocked=false;trialPassed=false;
-    $('dojo-extra').innerHTML=`<p class="dojo-help mono">f = g + w·h · ${tag('slowLegend')}</p><label for="dojo-weight">${tag('weight')}: <strong id="dojo-weight-value">1</strong></label><input id="dojo-weight" class="dojo-range" type="range" min="0" max="3" step="0.5" value="1"><div class="dojo-weight-labels">${tag('dijkstra')}${tag('astar')}${tag('greedy')}</div><div class="dojo-actions"><button class="dojo-btn primary" id="dojo-run" data-dojo-action="tunerun">${tag('runTune')}</button></div><p id="dojo-baseline" class="dojo-help"></p><p class="dojo-note">${tag('tuneNote')}</p>`;
-    $('dojo-bottom').innerHTML=hintBlock('weightHint')+`<div class="dojo-actions">${button('showMe','showme')}</div>`;
+    shell('tune');tuneBoard=tuneBoardFor();tuneLocked=false;trialPassed=false;tuneFailed=false;
+    $('dojo-extra').innerHTML=`<label for="dojo-weight">${tag('weight')}: <strong id="dojo-weight-value">1</strong></label><input id="dojo-weight" class="dojo-range" type="range" min="0" max="3" step="0.5" value="1"><div class="dojo-weight-labels">${tag('dijkstra')}${tag('astar')}${tag('greedy')}</div><p class="dojo-help mono">f = g + w·h · ${tag('slowLegend')}</p>`;
+    $('dojo-bottom').innerHTML=`<details class="dojo-hint"><summary>${tag('hint')}</summary><p>${tag('tuneNote')}</p><p>${tag('weightHint')}</p>${button('backToBoard','board')}</details>`;
+    tuneSkipBox();
     $('dojo-weight').addEventListener('input',e=>{$('dojo-weight-value').textContent=e.target.value;});
     $('dojo-baseline').innerHTML=tag('baseline',{e:tuneSearch(1).explored,l:tuneSearch(1).cost});
     mount(1,null,false,80,tuneBoard);
@@ -391,7 +436,7 @@ window.L1Dojo={menu,enter,tuneBoard:()=>tuneBoard,prepareDemo,finishDemo,resetAc
     // Tune is an optional bonus; once Race is passed the player may go to the portico from Tune or the menu.
     canEnterPortico:()=>(mode==='race'&&gameState.savedGarcia&&gameState.reachedGoal&&gameState.steps<=gameState.raceOptimal)||((mode==='tune'||mode==='menu')&&!!state.passed.race),
     breathEpoch:()=>epoch,
-    beforePortico(){stopView();sticky(false);mode='portico';document.body.dataset.dojoView='portico';$('dojo-race-compare').hidden=true;}
+    beforePortico(){stopView();sticky(false);restoreStats();mode='portico';document.body.dataset.dojoView='portico';$('dojo-race-compare').hidden=true;$('dojo-shell').hidden=true;$('dojo-shell').innerHTML='';window.scrollTo(0,0);}
 };
 const originalLang=setLang;
 setLang=function(lang){originalLang(lang);raceCompare();if(mode==='race'&&!gameState.reachedGoal)setSub(text('raceHelp',{n:gameState.raceOptimal}),'A*');};

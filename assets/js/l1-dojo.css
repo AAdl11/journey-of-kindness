@@ -80,3 +80,14 @@ body:has(#dojo-sticky:not([hidden])) .jok-astar-cell{scroll-margin-bottom:90px}
 .jok-astar-cell.dojo-slow{background:#f3e3c3;color:#7a4e12}
 .dojo-hint-box{border:1px solid #e5c07b;background:#fff8e6;color:#24352a;border-radius:12px;padding:12px;margin:10px 0}
 .dojo-hint-box p{margin:0 0 10px}
+
+/* 12/28 Tune: three steps in the order the player acts. */
+.dojo-step{margin:12px 0;padding:10px 12px;border:1px solid #5f7a69;border-radius:12px;background:#1c3a31}
+.dojo-step-title{font-size:18px;font-weight:800;line-height:1.35;margin:0 0 8px;color:#ffe6a8}
+.dojo-step .dojo-actions{justify-content:flex-start}
+.dojo-step .dojo-turn{margin:0 0 8px}
+.dojo-legend{font-size:13px;line-height:1.55;color:#c6d7be;margin:4px 0 10px}
+/* Result cards stop above the fixed bottom bar when scrolled into view. */
+#dojo-result,#dojo-skip{scroll-margin-bottom:96px}
+/* 12/28: keep the coin pill clear of the fixed 🏠 button in the top-right corner. */
+@media(max-width:800px){.dojo-top{padding-right:48px}}

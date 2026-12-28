@@ -231,6 +231,8 @@
             .lang-btn { padding: 0.2rem 0.55rem; font-size: 0.72rem; }
             /* 遊戲畫面頂部讓出空間給語言鈕 */
             #game-screen { padding-top: 40px !important; overflow-x: hidden; }
+            /* 12/28：靜心之門標題讓開最上方的語言鈕 */
+            #ataraxy-screen { padding-top: 44px !important; }
             .max-w-6xl { max-width: 100% !important; }
             .game-header { flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem 0.5rem; }
             .ai-subtitle .sub-text { font-size: clamp(0.82rem, 4vw, 0.95rem); }
@@ -430,9 +432,9 @@
     
     <!-- Button at stairs area -->
     <div class="relative z-10" style="margin-bottom: 8%;">
-        <button id="continue-btn" onclick="continueJourney()" class="btn btn-primary text-base px-6 py-2" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);"><span data-en="Continue Journey" data-zh="繼續旅程" data-es="Continuar Viaje">繼續旅程</span> →</button>
+        <button id="continue-btn" onclick="continueJourney()" class="btn btn-primary text-base px-6 py-2" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);"><span data-en="Go to Level 2" data-zh="前往第二關" data-es="Ir al nivel 2">前往第二關</span> →</button>
         <div class="dojo-race-actions">
-            <button class="btn btn-secondary" onclick="replayDojo()"><span data-en="Play Again" data-zh="再玩一次" data-es="Jugar de nuevo">再玩一次</span></button>
+            <button class="btn btn-secondary" onclick="replayDojo()"><span data-en="Back to the Dojo" data-zh="回道場" data-es="Volver al dojo">回道場</span></button>
             <button class="btn btn-secondary" onclick="leavePorticoHome()"><span data-en="Home" data-zh="回首頁" data-es="Inicio">回首頁</span></button>
         </div>
     </div>

@@ -89,10 +89,13 @@ function sandbox(state) {
     analytics(name) { ctx.analyticsLog.push(name); },
     button() { return ''; }, tag(k) { return k; },
     result(id, first, m) { ctx.results.push({ id, first, m }); },
+    // 12/28: Tune's pass card has its own next step (Go to Level 2); it reports like result().
+    tunePassCard(first) { ctx.results.push({ id: 'tunePass', first, m: 'tune' }); },
+    tuneSkipBox() {}, showResult() {},
     tuneShow() { return ctx.runs.shift(); }
   };
   vm.createContext(ctx);
-  vm.runInContext('var demoActive=false,tuneLocked=false,trialPassed=false,lastTune=null;\n' + awardSrc + '\n' + commitSrc, ctx);
+  vm.runInContext('var demoActive=false,tuneLocked=false,trialPassed=false,lastTune=null,tuneFailed=false;\n' + awardSrc + '\n' + commitSrc, ctx);
   ctx.play = run => { ctx.tuneLocked = false; ctx.runs.push(run); ctx.tuneCommit(); };
   return ctx;
 }
