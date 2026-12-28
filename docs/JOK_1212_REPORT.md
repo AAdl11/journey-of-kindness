@@ -2,6 +2,73 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 12/28 空海回報（五）：第二關照交接板 18:15 改版，孩子自己捐，大人退場
+這一則接在回報（四）上面，最新的在最上面。第二關以這一則為準，取代回報（三）（四）裡第二關知識庫和愛心桶的部分。候選分支最新是 20c0605，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 18:34 的話：「第二關照明覺交接板 18:15 那則改，那一則取代今天之前所有關於第二關知識庫的內容。」「交接板上標明要給我看的三句文字，先擬稿給我看，不要自己定案。畫風這一輪不動。」
+
+一、新的知識庫（照 18:15，五個符號、三條規則）
+1. H 購物車裡有東西、W 自己的點數夠、B 愛心桶的點數夠補差額、P 付得起、C 可以結帳。R1 W ⇒ P、R2 B ⇒ P、R3 H ∧ P ⇒ C。A、T、F、G 和班級基金全部拿掉。（讀碼）
+2. 四種事實組合和明覺重算一致：H、W 2 列 ⊨（R1、R3）；H、¬W、B 未知 4 列 1 列 C 假 ⊭；H、¬W、B 1 列 ⊨（R2、R3）；H、¬W、¬B 3 列 1 列 C 假 ⊭，前向鏈結推不出任何東西。（測試，另外寫 32 列真值表比對）
+3. 商店結帳時還不知道愛心桶，B 不放進 KB。結帳結果和原本的算術規則一致（3,525 組）。（測試）
+
+二、畫面改了什麼
+1. 進商店前多一張卡：「Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。」按鈕「進商店」。（實測）
+2. 側欄和結帳那一題的符號換成 H、W、B、P、C。推不出時的說明改成「W 是假的，還不知道 B」；購物車空的另外一句。（實測）
+3. 全勤獎留在典禮那一幕，不給點數。程式註解「全勤 +20」改成「這一週的 Tiger Paw 點數」。Marcus 和 Mai 的 deed 兩句刪掉。（讀碼）
+4. 愛心桶：「愛心桶裡現在有 N 點，是同學捐出來的。」接著列兩位的差額。Mai 和 Marcus 各自判斷，差額小的先補，夠才補。每一位都有自己的 KB、五欄表和結果。（實測）
+5. 推得出的那一位：前向鏈結的句子、擬稿那句（規則沒有改……），再加「買到想要的了！」。推不出的那一位：「{名字} 這一次買不到想要的東西。愛心桶還差 N 點。」不寫心情。（實測）
+6. 只要有一位推不出，而且有人選了留著，就出現「再選一次」。四位可以逐一改成捐或留著，購物車不變，按「重新判斷」就重算。四位全捐了還是不夠，就出現擬稿那句和「重玩這一關」。兩個按鈕可能同時出現。也可以直接按「看結局」。（實測）
+7. 結局照實算：全部留著時 4/6，全部捐時 6/6。（實測）
+8. 金幣那一題移到愛心桶判斷第一位（差額小的那位）之前。題目照 18:15 的寫法，KB 那一行寫成「…, H, ¬W, B 還是 ¬B？」，所以作答前不露答案。正解由模型檢查現場算：桶 15 點時推得出，桶 14 點時推不出。第一次答對才給金幣，「再選一次」之後不再問。（實測、測試）
+
+三、驗收 a 到 h
+a. 畫面和程式裡找不到 A ⇒ T、G ⇒ F、班級基金、老師確認、deed 兩句、全勤 +20。i18n 檢查 138 項通過。（測試）
+b. 四種事實組合的列數、⊨／⊭、每次推得出用的兩條規則都鎖進測試，l2-prop-logic 88 項通過。（測試）
+c. 用遊戲資料算的差額是 Mai 15、Marcus 40，和明覺試算一樣。桶 0 點兩位都推不出；15 點只夠 Mai；54 點只夠 Mai，Marcus 還差 1；55 點兩位都夠。（測試）
+d. 全部按留著可以走到結局，顯示 4/6，沒有當機。（實測）
+e. 「再選一次」改成全捐之後結果跟著變（0 點變 248 點，兩位都買到）。四位全捐仍不夠時出現「重玩這一關」，按下去回到開頭並清空。（實測，l2-kindness-bucket 20 項通過）
+f. 金幣題的正解在桶夠和不夠時不同，都是現場算的。（測試、實測）
+g. 手機寬度 390 和 412、中英西都跑過，0 錯誤。五欄表 311px 放進 311px、333px 放進 333px。「再選一次」畫面改成名字一行、按鈕一行，390 放得下。（實測，雲端瀏覽器模擬，真手機還沒試）
+h. 新西文 23 條已加進樞衡的審稿清單和 Doc。（讀回比對過）
+其他測試全過，只有原本就壞的 l1-dojo-browser（缺 Playwright）。feedback 和 GA4 檢查通過，第一關不變量 25 項全真。
+
+四、我自己決定、請明覺看的地方
+1. 18:15 沒寫到、我補的文字：進商店按鈕、「B 還是 ¬B？」、桶裡剩幾點夠不夠補的兩句、模型數那句、「{名字} 這一次買不到想要的東西。」、再選一次畫面的三個字串、商店推不出的兩句。中英西全文都在下面第六節。
+2. 「再選一次」只在有人選留著時出現（全捐了再選也不會變）。「重玩這一關」照 18:15，在四位全捐仍不夠時出現。
+3. 點數不夠的同學如果超過點數沒買成，點數照原本記，不記成 0。頁面本來就擋住超過點數的購物車，實際玩不會發生。
+4. 412 寬時商店畫面整頁寬 421px，比螢幕寬 9px。回報（三）就記過，這一輪沒有動。
+
+五、等明暺定案的三句（已先擬稿給她，畫面先放擬稿）
+1. 推得出那一句：規則沒有改。是同學捐的點數讓 B 變成真的，所以 {名字} 可以結帳。
+2. 重玩這一關那一句：這一次，大家剩下的點數全部捐出來也不夠。重玩時，每個人買什麼由你決定。
+3. 結尾的總結：沒有提到老師、班級基金或「全部買到」。只有「做好事，隨時都算數。」是當初和老師那條一起加的，我建議留著。另一個寫法是「給出去的點數，也是做好事。」
+
+六、新增或改動的文字（中｜英｜西）
+1. Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。｜Tiger Paw points are for how students did in class this week, and the teacher gives them every day. On Friday at noon, the store opens.｜Los puntos Tiger Paw reflejan cómo les fue en clase esta semana, y su docente los da cada día. El viernes al mediodía, abre la tienda.
+2. 進商店｜Go to the store｜Ir a la tienda
+3. W = WithinBudget：自己的點數夠｜W = WithinBudget: their own points are enough｜W = WithinBudget: sus propios puntos alcanzan
+4. B = Bucket：愛心桶的點數夠補差額｜B = Bucket: the Kindness Bucket has enough to cover the gap｜B = Bucket: el Bote de Bondad alcanza para cubrir la diferencia
+5. P = CanPay：付得起｜P = CanPay: can pay for it｜P = CanPay: puede pagarlo
+6. 推不出：W 是假的，還不知道 B｜Not derivable: W is false and B is not known yet｜No se deduce: W es falsa y todavía no se sabe B
+7. 推不出：購物車是空的｜Not derivable: the cart is empty｜No se deduce: el carrito está vacío
+8. 有一個模型裡 C 為假，所以 KB ⊭ C。W 是假的，這時還不知道 B，推不出 P，所以推不出可以結帳。｜C is false in one model, so KB ⊭ C. W is false and B is not known yet, so P cannot be derived, and neither can checkout.｜C es falsa en un modelo, así que KB ⊭ C. W es falsa y todavía no se sabe B, así que no se deduce P ni que se pueda pagar.
+9. 有 {N} 個模型裡 C 為假，所以 KB ⊭ C。購物車是空的（¬H），所以推不出可以結帳。｜C is false in {N} models, so KB ⊭ C. The cart is empty (¬H), so checkout does not follow.｜C es falsa en {N} modelos, así que KB ⊭ C. El carrito está vacío (¬H), así que no se deduce que se pueda pagar.
+10. 愛心桶裡現在有 {N} 點，是同學捐出來的。｜The Kindness Bucket now holds {N} points, given by classmates.｜El Bote de Bondad tiene ahora {N} puntos, donados por los compañeros.
+11. B 還是 ¬B？｜B or ¬B?｜¿B o ¬B?
+12. 愛心桶現在有 {桶} 點，{名字} 還差 {差額} 點。先猜：KB 推得出 {名字} 可以結帳嗎？｜The Kindness Bucket has {bucket} points, and {name} still needs {gap}. First, guess: can the KB show that {name} can check out?｜El Bote de Bondad tiene {bote} puntos y a {nombre} le faltan {diferencia}. Primero, adivina: ¿la KB demuestra que {nombre} puede pagar?
+13. 桶裡剩 {N} 點，夠補 {名字} 的 {差額} 點，所以 B 是真的。｜The bucket has {N} points left, enough for {name}'s {gap}, so B is true.｜Al bote le quedan {N} puntos, suficientes para los {diferencia} de {nombre}, así que B es verdadera.
+14. 桶裡剩 {N} 點，不夠補 {名字} 的 {差額} 點，所以 B 是假的。｜The bucket has {N} points left, not enough for {name}'s {gap}, so B is false.｜Al bote le quedan {N} puntos, no alcanzan para los {diferencia} de {nombre}, así que B es falsa.
+15. 有 {N} 個模型裡 C 為假，所以 KB ⊭ C。｜C is false in one model / {N} models, so KB ⊭ C.｜C es falsa en un modelo / {N} modelos, así que KB ⊭ C.
+16. （擬稿）規則沒有改。是同學捐的點數讓 B 變成真的，所以 {名字} 可以結帳。｜The rules did not change. The points classmates gave made B true, so {name} can check out.｜Las reglas no cambiaron. Los puntos que donaron los compañeros hicieron verdadera a B, así que {nombre} puede pagar.
+17. {名字} 這一次買不到想要的東西。｜{name} can't get what they wanted this time.｜{nombre} no puede conseguir lo que quería esta vez.
+18. 愛心桶還差 {N} 點。｜The bucket is {N} points short.｜Al bote le faltan {N} puntos.
+19. 再選一次｜Choose again｜Elegir otra vez
+20. {名字} 剩 {N} 點｜{name}: {N} points left｜A {nombre} le quedan {N} puntos
+21. 重新判斷｜Check again｜Comprobar otra vez
+22. 重玩這一關｜Replay this level｜Volver a jugar este nivel
+23. （擬稿）這一次，大家剩下的點數全部捐出來也不夠。重玩時，每個人買什麼由你決定。｜This time, even all the leftover points together were not enough. When you replay, you decide what everyone buys.｜Esta vez, ni siquiera todos los puntos que sobraron juntos alcanzaron. Cuando vuelvas a jugar, tú decides qué compra cada uno.
+
 ## 12/28 空海回報（四）：第二關金幣改到愛心桶、第五關題目照交接板 15:45 改好
 這一則接在回報（三）上面，最新的在最上面。候選分支最新是 a8090bb，PR #31 跟上，沒有合併，main 還是 1af569a。
 
