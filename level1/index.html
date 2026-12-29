@@ -818,9 +818,9 @@ function subtitleContent() {
                 es: '¡Llegó a Mrs. Garcia (paso ' + st.g + ')! La IA se detiene a verla — este gesto costó solo unos pasos más. Pulsa ⏩ para planear la ruta a la meta.'
             },
             goal: {
-                zh: '找到全程了!先看阿嬤、再送達,總共只要 ' + (gameState.aiPath.length - 1) + ' 步——跟「跳過阿嬤」幾乎一樣快。關懷,並不比較慢。再按 ⏩ 看它走一遍。',
-                en: 'Full route found! Visit Garcia, then deliver — just ' + (gameState.aiPath.length - 1) + ' steps, nearly as fast as skipping her. Kindness is not slower. Press ⏩ to watch it walk.',
-                es: '¡Ruta completa! Visitar a García y entregar — solo ' + (gameState.aiPath.length - 1) + ' pasos, casi tan rápido como saltarla. La bondad no es más lenta. Pulsa ⏩ para verla caminar.'
+                zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。最短的路不只一條，這一條沒有經過阿嬤家。再按 ⏩ 看它走一遍。',
+                en: 'Route found! ' + (gameState.aiPath.length - 1) + ' steps to deliver, the shortest. There is more than one shortest path, and this one does not pass Grandma\'s house. Press ⏩ to watch it walk.',
+                es: '¡Ruta encontrada! ' + (gameState.aiPath.length - 1) + ' pasos para entregar, la más corta. Hay más de una ruta más corta, y esta no pasa por la casa de la abuela. Pulsa ⏩ para verla caminar.'
             }
         };
         let kind;
@@ -931,7 +931,7 @@ const aiLines = {
     premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries — and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
     think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 I\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
     done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
-    cold:   { zh:'🤖 阿嬤家不在最短路上,所以我不會過去。我只看見「距離」——這是我的極限。', en:'🤖 Grandma\'s house isn\'t on the shortest path, so I won\'t go. I only see "distance" — that\'s my limit.', es:'🤖 La casa de la abuela no está en la ruta corta, así que no iré. Solo veo "distancia" — ese es mi límite.' },
+    cold:   { zh:'🤖 最短的路不只一條。我挑了其中一條，沒有經過阿嬤家。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. I picked one, and it does not pass Grandma\'s house. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. Elegí una, y no pasa por la casa de la abuela. Solo veo "distancia": ese es mi límite.' },
     arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
     handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
@@ -1530,9 +1530,9 @@ function showFaceSlap(saved) {
     } else {
         gameState.elo += 20;
         const T = {
-            zh: { title:'你跟 AI 一樣,錯過了她。', desc:'你也走了最短路——沒繞去阿嬤家。三天後,她才被發現。', hint:'再玩一次?這次,走去看看那個閃紅的格子。' },
-            en: { title:'Like the AI, you missed her.', desc:'You also took the shortest path — never stopping at Grandma\'s. She was found three days later.', hint:'Play again? This time, visit that flashing red cell.' },
-            es: { title:'Como la IA, la pasaste por alto.', desc:'También tomaste la ruta más corta — sin parar en casa de la abuela. La hallaron tres días después.', hint:'¿Otra vez? Esta vez, visita esa celda roja.' }
+            zh: { title:'你跟 AI 一樣,錯過了她。', desc:'你的路也沒有經過阿嬤家。三天後,她才被發現。', hint:'再玩一次?這次,走去看看那個閃紅的格子。' },
+            en: { title:'Like the AI, you missed her.', desc:'Your route did not pass Grandma\'s house either. She was found three days later.', hint:'Play again? This time, visit that flashing red cell.' },
+            es: { title:'Como la IA, la pasaste por alto.', desc:'Tu ruta tampoco pasó por la casa de la abuela. La hallaron tres días después.', hint:'¿Otra vez? Esta vez, visita esa celda roja.' }
         };
         const t = T[currentLang] || T.en;
         storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="fs-row fs-ai" style="margin:0 auto">'+t.title+'</p><p class="text-gray-300 text-sm mt-2">'+t.desc+'</p><p class="text-yellow-300 text-sm mt-2">↻ '+t.hint+'</p><p class="fs-elo" style="color:#94a3b8">'+L(SCORE_WORD)+' +20</p></div>';
