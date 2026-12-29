@@ -757,6 +757,23 @@ function showOptimal(n) {
 }
 const fillN = (text, n) => text.replace(/\{n\}/g, n);
 
+// 戊二 3：經過阿嬤家的最短步數 = 起點→阿嬤 + 阿嬤→終點，都用 A* 在目前地圖上當場算。
+// 這個數等於最短步數時，冷血那句和「找到路線了」字幕多說「經過阿嬤家的那一條也是 N 步」；不相等就用原本的句子。
+function shortestLen(from, to) {
+    const r = AStarEngine.astarSteps(levelGrid(from, to, 'fifo'));
+    return Array.isArray(r) ? r[r.length - 1].path.length - 1 : Infinity;
+}
+function viaGarciaOptimal() {
+    return shortestLen({x: 0, y: 0}, gameState.garcia) + shortestLen(gameState.garcia, gameState.goal);
+}
+function garciaOnAShortestPath() {
+    const n = normalOptimal();
+    return n > 0 && viaGarciaOptimal() === n;
+}
+function coldLine() {
+    return garciaOnAShortestPath() ? fillN(L(aiLines.coldSame), normalOptimal()) : L(aiLines.cold);
+}
+
 // 戊一 6a：側欄清單的標題跟著清單內容走。示範和「A* 想一想」列的是 A* 探索過的格子 →「探索」；
 // 換玩家走之後列的是玩家走過的格子 →「你走過的格子」。
 const EXPLORED_TITLE = {
@@ -826,7 +843,11 @@ function subtitleContent() {
                 en: 'To goal: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward the goal. ' + st.open.length + ' candidates.',
                 es: 'A la meta: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia la meta. ' + st.open.length + ' candidatos.'
             },
-            goal: {
+            goal: garciaOnAShortestPath() ? {
+                zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。經過阿嬤家的那一條也是 ' + (gameState.aiPath.length - 1) + ' 步，這一條沒有經過。再按 ⏩ 看它走一遍。',
+                en: 'Route found! ' + (gameState.aiPath.length - 1) + ' steps to deliver, the shortest. The route past Grandma\'s house is also ' + (gameState.aiPath.length - 1) + ' steps; this one does not pass it. Press ⏩ to watch it walk.',
+                es: '¡Ruta encontrada! ' + (gameState.aiPath.length - 1) + ' pasos para entregar, la más corta. La que pasa por la casa de la abuela también tiene ' + (gameState.aiPath.length - 1) + ' pasos; esta no pasa por ahí. Pulsa ⏩ para verla caminar.'
+            } : {
                 zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。最短的路不只一條，這一條沒有經過阿嬤家。再按 ⏩ 看它走一遍。',
                 en: 'Route found! ' + (gameState.aiPath.length - 1) + ' steps to deliver, the shortest. There is more than one shortest path, and this one does not pass Grandma\'s house. Press ⏩ to watch it walk.',
                 es: '¡Ruta encontrada! ' + (gameState.aiPath.length - 1) + ' pasos para entregar, la más corta. Hay más de una ruta más corta, y esta no pasa por la casa de la abuela. Pulsa ⏩ para verla caminar.'
@@ -940,6 +961,7 @@ const aiLines = {
     think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 I\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
     done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
     cold:   { zh:'🤖 最短的路不只一條。我挑了其中一條，沒有經過阿嬤家。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. I picked one, and it does not pass Grandma\'s house. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. Elegí una, y no pasa por la casa de la abuela. Solo veo "distancia": ese es mi límite.' },
+    coldSame:{ zh:'🤖 最短的路不只一條。經過阿嬤家的那一條也是 {n} 步。我挑了另一條。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. The one past Grandma\'s house is also {n} steps. I picked another. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. La que pasa por la casa de la abuela también tiene {n} pasos. Elegí otra. Solo veo "distancia": ese es mi límite.' },
     arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
     handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
@@ -1013,7 +1035,7 @@ function actCold() {
         // 行進到離阿嬤家最近的那一刻:冷血台詞 + 阿嬤家暗下去(AI 無視她)
         if (manhattan(pos, gameState.garcia) <= 3 && !gameState.garciaDimmed) {
             gameState.garciaDimmed = true;
-            setSub(L(aiLines.cold), '❄️');
+            setSub(coldLine(), '❄️');
             renderGrid();
             cinematic.timer = setTimeout(actCold, 1900); // 停久一點,讓冷血感沉澱
             return;
