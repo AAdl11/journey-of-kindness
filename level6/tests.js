@@ -145,6 +145,10 @@ for (const line of ['有一天，在發放現場的角落，一個孩子拿起�
 }
 assert(!/走廊|hallway|pasillo|等不及|兩三天|黃淑玲/.test(html), 'opening must not say hallway, could not wait, two or three days, or a misspelled name');
 
+// 丁一 3：第六關沒有分數變數，所以畫面上不能出現寫死的分數（例如「分數 +50」）
+assert(!/data-(?:zh|en|es)="[^"]*(?:分數|Score|Puntos)[^"]*"/.test(html), 'Level 6 has no score variable, so no score line may be shown');
+assert(!/[>"](?:分數|Score|Puntos)\s*[:：]?\s*\+\d/.test(html), 'no hardcoded score bonus text in Level 6');
+
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
