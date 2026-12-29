@@ -98,7 +98,6 @@
         .train-label { color: #ff6b6b; margin-top: 6px; font-weight: bold; font-size: 1em; text-shadow: 0 0 10px #ff0000; }
         
         .countdown-container { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); z-index: 20; text-align: center; }
-        .iteration-count { font-size: 0.85em; color: #10a37f; font-family: 'Courier New', monospace; letter-spacing: 1px; opacity: 0.9; }
         .countdown-number { font-size: 5em; font-weight: bold; color: #fff; text-shadow: 0 0 50px #ff0000, 0 0 100px #ff0000; font-family: 'Courier New', monospace; }
         .countdown-urgent { color: #ff0000 !important; animation: shake 0.2s infinite; text-shadow: 0 0 60px #ff0000, 0 0 120px #ff0000; }
         @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
@@ -242,7 +241,6 @@
             border: 6px solid #4a90a4; 
             box-shadow: 0 0 35px rgba(74,144,164,0.8); 
         }
-        .ai-learning { background: #ffd700; color: #1a1a2e; font-size: 0.9em; padding: 8px 18px; border-radius: 15px; margin-top: -15px; font-weight: bold; animation: blink 1.5s infinite; }
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
         .ai-speech { 
             background: rgba(0,0,0,0.95); 
@@ -574,9 +572,9 @@
         <p class="intro-subtitle"><span class="text-en">The Singularity of Kindness</span><span class="text-zh">善的奇點</span><span class="text-es">La Singularidad de la Bondad</span></p>
         
         <div class="gpt-foundation">
-            <span class="text-en">System: <span>Alignment Sandbox</span> • Observing how humans reason...</span>
-            <span class="text-zh">系統：<span>對齊沙盒</span> • 觀察人類如何推理...</span>
-            <span class="text-es">Sistema: <span>Entorno de alineación</span> • Observando cómo razonan los humanos...</span>
+            <span class="text-en"><span>Alignment Sandbox</span> • A discussion about how humans reason</span>
+            <span class="text-zh"><span>對齊沙盒</span> • 一場關於人類怎麼推理的討論</span>
+            <span class="text-es"><span>Entorno de alineación</span> • Una discusión sobre cómo razonan los humanos</span>
         </div>
         
         <div class="context-2025">
@@ -662,7 +660,6 @@
             </div>
             
             <div class="countdown-container">
-                <div class="iteration-count">ALIGNMENT-SANDBOX: <span id="iterCount">409382</span></div>
                 <div class="countdown-number" id="countdown">10</div>
             </div>
             
@@ -698,7 +695,6 @@
             
             <div class="ai-advisor">
                 <img class="ai-avatar" src="L7_ai_advisor.png" alt="AI Advisor">
-                <div class="ai-learning"><span class="text-en-inline">LEARNING</span><span class="text-zh-inline">學習中</span><span class="text-es-inline">APRENDIENDO</span></div>
                 <div class="ai-speech"><span id="aiMessage"></span></div>
             </div>
         </div>
@@ -873,7 +869,7 @@
 
     <script>
         var debateInterval=null, aiMsgInterval=null;
-        let currentLang = 'en', storyIndex = 0, countdown = 10, countdownInterval = null, playerChoice = null, thirdOptionRevealed = false, audioEnabled = true, gameActive = false, iterCount = 409382;
+        let currentLang = 'en', storyIndex = 0, countdown = 10, countdownInterval = null, playerChoice = null, thirdOptionRevealed = false, audioEnabled = true, gameActive = false;
         
         // ===== 音效系統 - 簡化版 =====
         let audioContext = null;
@@ -1031,20 +1027,20 @@
             en: [
                 'A runaway trolley speeds toward <span class="story-highlight">five families</span> — parents, children, grandparents.',
                 'On the other track stands <span class="story-highlight">one elderly person</span>, a retired community volunteer.',
-                'You are at the lever. <span class="story-highlight">AI is watching and learning from your choice.</span>',
-                'The trolley approaches... <span class="story-highlight">What will you teach the machine?</span>'
+                'You are at the lever. <span class="story-highlight">This level asks: what does AI learn from people\'s choices?</span>',
+                'The trolley approaches... <span class="story-highlight">If an AI learned from your choice, what would you want to teach it?</span>'
             ],
             zh: [
                 '一輛失控的電車正衝向 <span class="story-highlight">五個家庭</span> — 父母、孩子、祖父母。',
                 '另一條軌道上站著 <span class="story-highlight">一位長者</span>，一位退休的社區志工。',
-                '你在拉桿旁。<span class="story-highlight">AI 正在觀察你的選擇並學習。</span>',
-                '電車逼近了... <span class="story-highlight">你要教機器什麼？</span>'
+                '你在拉桿旁。<span class="story-highlight">這一關問的是：AI 從人的選擇裡學到什麼。</span>',
+                '電車逼近了... <span class="story-highlight">如果 AI 從你的選擇學習，你想教它什麼？</span>'
             ],
             es: [
                 'Un tranvía sin frenos avanza hacia <span class="story-highlight">cinco familias</span> — padres, hijos, abuelos.',
                 'En la otra vía está <span class="story-highlight">una persona mayor</span>, voluntaria comunitaria jubilada.',
-                'Tú estás junto a la palanca. <span class="story-highlight">La IA observa y aprende de tu elección.</span>',
-                'El tranvía se acerca... <span class="story-highlight">¿Qué le vas a enseñar a la máquina?</span>'
+                'Tú estás junto a la palanca. <span class="story-highlight">Este nivel pregunta: ¿qué aprende la IA de las decisiones de las personas?</span>',
+                'El tranvía se acerca... <span class="story-highlight">Si una IA aprendiera de tu elección, ¿qué querrías enseñarle?</span>'
             ]
         };
         
@@ -1070,9 +1066,9 @@
         };
         
         const aiMessages = {
-            en: ["Analyzing...", "Ethical weights: loading...", "Your choice shapes my values...", "Human wisdom: processing..."],
-            zh: ["分析中...", "倫理權重：載入中...", "你的選擇塑造我的價值觀...", "人類智慧：處理中..."],
-            es: ["Analizando...", "Pesos éticos: cargando...", "Tu elección moldea mis valores...", "Sabiduría humana: procesando..."]
+            en: ["This level asks: what does AI learn from people's choices?", "Each of the four lenses has a point. There is no single right answer.", "Time is short. Choose what you think is right."],
+            zh: ["這一關問的是：AI 從人的選擇裡學到什麼", "四種視角各有道理，沒有標準答案", "時間有限，選你認為對的"],
+            es: ["Este nivel pregunta: ¿qué aprende la IA de las decisiones de las personas?", "Cada una de las cuatro lentes tiene razón en algo. No hay una única respuesta correcta.", "El tiempo es corto. Elige lo que creas correcto."]
         };
         
         const quizzes = {
@@ -1139,8 +1135,6 @@
             clearInterval(debateInterval); clearInterval(aiMsgInterval);
             countdownInterval = setInterval(() => {
                 countdown--;
-                iterCount += Math.floor(Math.random() * 1000);
-                document.getElementById('iterCount').textContent = iterCount;
                 document.getElementById('countdown').textContent = countdown;
                 
                 if (countdown <= 5) {  // 最後 5 秒才變緊急
