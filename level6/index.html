@@ -311,6 +311,9 @@
             background: linear-gradient(135deg, #f59e0b, #f97316); 
             color: white; 
         }
+        /* 12/29 fix: 44px tap target; coin toast sits below the top controls */
+        .lang-btn { min-height: 44px; }
+        .jok-coin-toast { top: 72px !important; width: max-content; }
         
         /* === 呼吸環 === */
         .breath-ring {
@@ -1132,8 +1135,10 @@ function askVerdictPrediction() {
 
 // === 語言切換 ===
 function setLang(lang) {
+    if (!['zh', 'en', 'es'].includes(lang)) return;
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    try { localStorage.setItem('jok-lang', lang); } catch (_) {}
     const label = lang === 'zh' ? '中文' : lang === 'es' ? 'ES' : 'EN';
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.textContent.includes(label));
@@ -1302,7 +1307,9 @@ function celebrateConfetti() {
 
 // === 初始化 ===
 document.addEventListener('DOMContentLoaded', () => {
-    setLang('zh');
+    let startLang = 'zh';
+    try { const saved = localStorage.getItem('jok-lang'); if (['zh', 'en', 'es'].includes(saved)) startLang = saved; } catch (_) {}
+    setLang(startLang);
 });
 
 </script>
