@@ -1360,8 +1360,8 @@ function renderPercepts() {
 function backwardChain(x, y, kb) {
     const r = L4Horn.backwardChain(kb || hornKB(), L4Horn.S.safe(x, y));
     if (r.entailed) {
-        // 前向鏈結（updateKB）可能已經先把這格標成安全；反向鏈結自己證出來的也記一筆，結算畫面的數字才是真的
-        addFact(`BC_Proved(${x},${y})`);
+        // 前向鏈結（updateKB）可能已經先把這格標成安全；反向鏈結自己證出來的也記一筆，結算畫面的數字才是真的。
+        // 這筆紀錄只放 agent.bcProved，不寫進知識庫：知識庫的數字只算事實和推出的結論（戊一 5）
         agent.bcProved.add(posKey(x, y));
         if (!agent.safe.has(posKey(x, y))) {
             addFact(`Safe(${x},${y})`);
