@@ -349,7 +349,7 @@
                     </div>
                     <div class="scorecard sc-best">
                         <span class="sc-icon">✨</span>
-                        <div class="sc-body"><p class="sc-label" data-en="Best" data-zh="最優" data-es="Mejor">最優</p><p class="sc-value mono">12</p></div>
+                        <div class="sc-body"><p class="sc-label" data-en="Best" data-zh="最優" data-es="Mejor">最優</p><p id="best-steps" class="sc-value mono">-</p></div>
                     </div>
                 </div>
                 
@@ -402,7 +402,7 @@
                     <div class="stat-card"><p class="text-xs text-gray-400">g(n)</p><p id="g-value" class="stat-value text-blue-400 mono">0</p></div>
                     <div class="stat-card"><p class="text-xs text-gray-400">h(n)</p><p id="h-value" class="stat-value text-green-400 mono">12</p></div>
                     <div class="stat-card"><p class="text-xs text-gray-400">f(n)</p><p id="f-value" class="stat-value text-yellow-400 mono">12</p></div>
-                    <div class="stat-card"><p class="text-xs text-gray-400" data-en="Optimal" data-zh="最優" data-es="Óptimo">最優</p><p class="stat-value text-purple-400 mono">12</p></div>
+                    <div class="stat-card"><p class="text-xs text-gray-400" data-en="Optimal" data-zh="最優" data-es="Óptimo">最優</p><p id="optimal-steps" class="stat-value text-purple-400 mono">-</p></div>
                 </div>
                 <div class="bg-purple-900/50 rounded-lg p-2">
                     <p class="text-xs font-bold text-purple-300 mb-1">🧠 Heuristic</p>
@@ -750,6 +750,12 @@ function computeAStarPath() {
     const result = AStarEngine.astarSteps(levelGrid({x: 0, y: 0}, gameState.goal, 'fifo'));
     return Array.isArray(result) ? result[result.length - 1].path : [];
 }
+// 12/29 丁一 2：「12 步」「最優 12」「🤖 12/12」不再寫死，取自 A* 在目前地圖上當場算出的步數
+function normalOptimal() { return Math.max(computeAStarPath().length - 1, 0); }
+function showOptimal(n) {
+    ['best-steps', 'optimal-steps'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n; });
+}
+const fillN = (text, n) => text.replace(/\{n\}/g, n);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // A* SEARCH RECORDER — 跟 computeAStarPath 同一套邏輯,但把「思考過程」逐步記下來
@@ -879,7 +885,8 @@ function enterChallenge(hard) {
     gameState.challengeMode = true;
     gameState.hintUsed = false;
     gameState.hardMode = !!hard;
-    gameState.stepBudget = hard ? MAP_MASTER.saveOptimal : 12;
+    const aiSteps = normalOptimal();
+    gameState.stepBudget = hard ? MAP_MASTER.saveOptimal : aiSteps;
     gameState.player = {x: 0, y: 0};
     gameState.steps = 0;
     gameState.visited = [{x: 0, y: 0}];
@@ -893,16 +900,16 @@ function enterChallenge(hard) {
     document.getElementById('ai-auto-btn').innerHTML = '🤖 AI';
     setCardActive('you');
     const T = {
-        zh: '🎮 換你了!自己規劃路徑:經過阿嬤 👵,再送到終點 🏠。挑戰 AI 的 12 步——你能又救人、又打平嗎?下方 g/h/f 幫你算。',
-        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s 12 steps — can you save her AND tie it? The g/h/f below helps you.',
-        es: '🎮 ¡Tu turno! Planea tu ruta: pasa por la abuela 👵 y llega a la meta 🏠. Iguala los 12 pasos de la IA — ¿puedes salvarla Y empatar? La g/h/f abajo te ayuda.'
+        zh: '🎮 換你了!自己規劃路徑:經過阿嬤 👵,再送到終點 🏠。挑戰 AI 的 ' + aiSteps + ' 步——你能又救人、又打平嗎?下方 g/h/f 幫你算。',
+        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s ' + aiSteps + ' steps — can you save her AND tie it? The g/h/f below helps you.',
+        es: '🎮 ¡Tu turno! Planea tu ruta: pasa por la abuela 👵 y llega a la meta 🏠. Iguala los ' + aiSteps + ' pasos de la IA — ¿puedes salvarla Y empatar? La g/h/f abajo te ayuda.'
     };
     const TH = {
-        zh: '⚡ 大師挑戰:跳過阿嬤只要 12 步;救她,最少要 16 步——而且整張地圖只存在一條 16 步的路。油料正好 16,零容錯。關懷的代價是 4 步,而通往它的路,只有一條。',
-        en: '⚡ Master challenge: skipping Grandma takes 12 steps; saving her takes at least 16 — and exactly ONE 16-step route exists on this map. Fuel: exactly 16, zero margin. Kindness costs 4 extra steps, and only one path leads there.',
-        es: '⚡ Desafío maestro: saltarte a la abuela toma 12 pasos; salvarla, al menos 16 — y solo existe UNA ruta de 16 pasos en este mapa. Combustible: exactamente 16, sin margen. La bondad cuesta 4 pasos extra, y solo un camino llega ahí.'
+        zh: '⚡ 大師挑戰:跳過阿嬤只要 ' + MAP_MASTER.skipOptimal + ' 步;救她,最少要 ' + MAP_MASTER.saveOptimal + ' 步——而且整張地圖只存在一條 ' + MAP_MASTER.saveOptimal + ' 步的路。油料正好 ' + MAP_MASTER.saveOptimal + ',零容錯。關懷的代價是 ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' 步,而通往它的路,只有一條。',
+        en: '⚡ Master challenge: skipping Grandma takes ' + MAP_MASTER.skipOptimal + ' steps; saving her takes at least ' + MAP_MASTER.saveOptimal + ' — and exactly ONE ' + MAP_MASTER.saveOptimal + '-step route exists on this map. Fuel: exactly ' + MAP_MASTER.saveOptimal + ', zero margin. Kindness costs ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' extra steps, and only one path leads there.',
+        es: '⚡ Desafío maestro: saltarte a la abuela toma ' + MAP_MASTER.skipOptimal + ' pasos; salvarla, al menos ' + MAP_MASTER.saveOptimal + ' — y solo existe UNA ruta de ' + MAP_MASTER.saveOptimal + ' pasos en este mapa. Combustible: exactamente ' + MAP_MASTER.saveOptimal + ', sin margen. La bondad cuesta ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' pasos extra, y solo un camino llega ahí.'
     };
-    setSub((hard ? TH : T)[currentLang] || (hard ? TH : T).en, hard ? '⚡ 12' : '🎯');
+    setSub((hard ? TH : T)[currentLang] || (hard ? TH : T).en, hard ? '⚡ ' + MAP_MASTER.skipOptimal : '🎯');
     renderGrid();
     updateButtonStates();
 }
@@ -923,9 +930,9 @@ const aiLines = {
     intro:  { zh:'🤖 讓我先示範:A* 最短路徑。看好每一步「為什麼」。', en:'🤖 Let me show you first: the A* shortest path. Watch the "why" of each step.', es:'🤖 Déjame mostrarte: la ruta más corta A*. Observa el "porqué" de cada paso.' },
     premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries — and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
     think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 Computing f = g + h… always the lowest total cost. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
-    done:   { zh:'🤖 算完了:12 步,最短路徑。開始送達。', en:'🤖 Done: 12 steps, the shortest path. Delivering now.', es:'🤖 Listo: 12 pasos, la ruta más corta. Entregando.' },
+    done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
     cold:   { zh:'🤖 阿嬤家不在最短路上,所以我不會過去。我只看見「距離」——這是我的極限。', en:'🤖 Grandma\'s house isn\'t on the shortest path, so I won\'t go. I only see "distance" — that\'s my limit.', es:'🤖 La casa de la abuela no está en la ruta corta, así que no iré. Solo veo "distancia" — ese es mi límite.' },
-    arrive: { zh:'🤖 送達,12 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, 12 steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, 12 pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
+    arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
     handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
 const L = (obj) => obj[currentLang] || obj.en;
@@ -976,7 +983,7 @@ function actWorship() {
         },
         onDone() {
             if (!cinematic.active) return;
-            setSub(L(aiLines.done), '🧠 ' + searchViz.steps.length + '/' + searchViz.steps.length);
+            setSub(fillN(L(aiLines.done), gameState.aiPath.length - 1), '🧠 ' + searchViz.steps.length + '/' + searchViz.steps.length);
             searchViz.phase = 'walk';
             gameState.aiPathIndex = 0;
             gameState.player = {x: 0, y: 0};
@@ -1006,7 +1013,7 @@ function actCold() {
         renderGrid();
         cinematic.timer = setTimeout(actCold, 480);
     } else {
-        setSub(L(aiLines.arrive), '🤖 12/12');
+        setSub(fillN(L(aiLines.arrive), gameState.aiPathIndex), '🤖 ' + gameState.aiPathIndex + '/' + (gameState.aiPath.length - 1));
         cinematic.timer = setTimeout(handoffToPlayer, 2000);
     }
 }
@@ -1381,7 +1388,7 @@ function showHardFail() {
 // ⭐ 星星獎勵:扣回 A* —— 越貼近「跟著最小 f 走」的最優路徑,星星越多
 function getStars(steps, saved) {
     if (!saved) return 0;
-    const best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
+    const best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
     const raw = steps <= best ? 3 : (steps <= best + 2 ? 2 : 1);
     return gameState.hintUsed ? Math.min(raw, 2) : raw;
 }
@@ -1402,7 +1409,7 @@ function renderStars(steps, saved) {
         es: { got:'Estrellas', best:'Mejor', tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.', tipHint:'Dos estrellas. Tu ruta es tan corta como la de A*, pero esta vez usaste una pista, así que el máximo es dos. Recórrela otra vez sin la pista para ganar todas las estrellas.' }
     };
     const t = T[currentLang] || T.en;
-    const best0 = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
+    const best0 = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
     const capped = gameState.hintUsed && saved && steps <= best0;
     const tip = capped ? t.tipHint : (s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1));
     return '<div class="star-box">'
@@ -1416,7 +1423,7 @@ function showChallengeResult() {
     const storyArea = document.getElementById('story-area');
     storyArea.classList.remove('hidden');
     document.getElementById('ai-subtitle').classList.add('hidden');
-    const steps = gameState.steps, saved = gameState.savedGarcia, best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
+    const steps = gameState.steps, saved = gameState.savedGarcia, best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
     let icon, title, aiLine, tone;
     const T = {
         zh: {
@@ -1643,6 +1650,7 @@ function resetLevel() {
     gameState.challengeMode = false;
     gameState.hardMode = false;
     applyMap(false);   // 重置回原地圖
+    showOptimal(normalOptimal());
     document.querySelectorAll('.scorecard').forEach(c => c.classList.remove('card-active'));
     gameState.aiPath = [];
     gameState.aiPathIndex = 0;
@@ -1751,6 +1759,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 初始化遊戲
     gameState.aiPath = computeAStarPath();
+    showOptimal(normalOptimal());
     renderGrid();
     // 開場立意:先讓學生知道「送食物包 = 送關心」
     setSub(L(aiLines.premise), '🚚');

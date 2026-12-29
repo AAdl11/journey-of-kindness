@@ -1,6 +1,19 @@
 from pathlib import Path
 import re,subprocess,json,hashlib
 p='level1/index.html';base=subprocess.check_output(['git','show','6f2fa87:'+p]).decode();new=Path(p).read_text()
+# 12/29 丁段（交接板 12/29 11:30，明暺 12/29「照現在的方向先整個修好，再逐字看」）。每一項自己一段，(new 文字, af8d000 文字, 次數)；
+# 先把這一項的改動退回 af8d000 的樣子，後面再退回更早已授權的改動，其餘故事程式照舊凍結。
+# 丁一 2：「12 步」「🤖 12/12」「最優 12」改成取自 A* 當場算出的步數
+for a,b,n in [
+ ("done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },","done:   { zh:'🤖 算完了:12 步,最短路徑。開始送達。', en:'🤖 Done: 12 steps, the shortest path. Delivering now.', es:'🤖 Listo: 12 pasos, la ruta más corta. Entregando.' },",1),
+ ("arrive: { zh:'🤖 送達,{n} 步。","arrive: { zh:'🤖 送達,12 步。",1),
+ ("en:'🤖 Delivered, {n} steps.","en:'🤖 Delivered, 12 steps.",1),
+ ("es:'🤖 Entregado, {n} pasos.","es:'🤖 Entregado, 12 pasos.",1),
+ ("setSub(fillN(L(aiLines.arrive), gameState.aiPathIndex), '🤖 ' + gameState.aiPathIndex + '/' + (gameState.aiPath.length - 1));","setSub(L(aiLines.arrive), '🤖 12/12');",1),
+ ("MAP_MASTER.saveOptimal : normalOptimal())","MAP_MASTER.saveOptimal : 12)",3),
+]:
+ assert new.count(a)==n,('authorized 12/29 edit not found the expected number of times',a[:60],new.count(a))
+ new=new.replace(a,b)
 # 12/12 PR 2 (authorized by the owner): the result headline and the master line now use step
 # counts computed in code, and the demo button hides after the handoff. Undo exactly those edits
 # before comparing, so every other line of these story functions stays frozen.

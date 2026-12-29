@@ -404,7 +404,7 @@ function raceMode(){
     setView('race');startingRace=true;
     try{enterChallenge(false);}finally{startingRace=false;}
     gameState.obstacles=combined().map(p=>({...p}));gameState.garcia={...C.GARCIA};
-    gameState.raceOptimal=C.race(combined()).length;statsGroup.lastElementChild.querySelector('.stat-value').textContent=gameState.raceOptimal;gameState.aiPath=C.search(combined()).path;
+    gameState.raceOptimal=C.race(combined()).length;showOptimal(gameState.raceOptimal);gameState.aiPath=C.search(combined()).path;
     gameState.nearGarcia=false;gameState.garciaHint=true;
     // enterChallenge used the old map; force the shared renderer to mount the daily map.
     if(gridRenderer){gridRenderer.destroy();gridRenderer=null;}gridSignature='';
@@ -425,8 +425,7 @@ function enter(m){
 function prepareDemo(){
     restoreStats();
     stopView();stopMeditation();setView('demo');gameState.raceOptimal=undefined;gameState.challengeMode=false;gameState.hardMode=false;
-    if(statsGroup)statsGroup.lastElementChild.querySelector('.stat-value').textContent=12;
-    applyMap(false);gameState.steps=0;gameState.reachedGoal=false;gameState.savedGarcia=false;
+    applyMap(false);showOptimal(normalOptimal());gameState.steps=0;gameState.reachedGoal=false;gameState.savedGarcia=false;
     if(gridRenderer){gridRenderer.destroy();gridRenderer=null;}gridSignature='';
 }
 function finishDemo(){state.seenDemo=true;persist();menu();}
