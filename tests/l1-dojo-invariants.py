@@ -1,6 +1,12 @@
 from pathlib import Path
 import re,subprocess,json,hashlib
 p='level1/index.html';base=subprocess.check_output(['git','show','6f2fa87:'+p]).decode();new=Path(p).read_text()
+# 12/29 己段（交接板 12/29 17:35）己一 1：「你走過的格子」記走到的那一格，makeChoice 改成先移動、再記錄。先退回這一項。
+for a,b,n in [
+ ("        gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; \n        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); \n","        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); \n        gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; \n",1),
+]:
+ assert new.count(a)==n,('authorized 12/29 己一 1 edit not found the expected number of times',a[:60],new.count(a))
+ new=new.replace(a,b)
 # 12/29 丁段（交接板 12/29 11:30，明暺 12/29「照現在的方向先整個修好，再逐字看」）。每一項自己一段，(new 文字, af8d000 文字, 次數)；
 # 先把這一項的改動退回 af8d000 的樣子，後面再退回更早已授權的改動，其餘故事程式照舊凍結。
 # 丁一 2：「12 步」「🤖 12/12」「最優 12」改成取自 A* 當場算出的步數

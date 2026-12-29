@@ -1134,8 +1134,8 @@ function movePlayer(dx, dy) {
     const newY = gameState.player.y + dy;
     
     if (isValidMove(newX, newY)) {
-        gameState.visited.push({x: gameState.player.x, y: gameState.player.y});
         gameState.player = {x: newX, y: newY};
+        gameState.visited.push({x: newX, y: newY});
         gameState.steps++;
         
         playFootstep();
@@ -1377,8 +1377,8 @@ function movePlayer(x, y) {
     if (gameState.mode !== 'player' || !isAdjacent(x, y) || !isValidMove(x, y)) return;
     if (gameState.madeChoice === 'follow' && x === gameState.garcia.x && y === gameState.garcia.y) return;
     
-    gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
     gameState.player = {x: x, y: y}; 
+    gameState.visited.push({x: x, y: y}); // 記走到的那一格（起點在開始時已列一次）
     gameState.steps++;
     playFootstep();
     
@@ -1651,8 +1651,8 @@ function showStory(type) {
 function makeChoice(choice) {
     gameState.madeChoice = choice;
     if (choice === 'override') {
-        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
         gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; 
+        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
         gameState.steps++;
         gameState.elo += 50; 
         playRescueSound(); 
