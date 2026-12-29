@@ -27,6 +27,23 @@ AUTHORIZED_1212=[
  ("'🤖 '+steps+' pasos impecables y la salvaste.","'🤖 12 pasos impecables y la salvaste."),
  ("'🤖 A flawless '+steps+', and you saved her.","'🤖 A flawless 12, and you saved her."),
 ]
+# 12/29 丁段（交接板 12/29 11:30，明暺 12/29「照現在的方向先整個修好，再逐字看」）。每一項自己一段，(new 文字, af8d000 文字, 次數)；
+# 先把這一項的改動退回 af8d000 的樣子，後面再退回更早已授權的改動，其餘故事程式照舊凍結。
+# 丁一文字（第一關，ENGLISH.md 建議英文；西文跟著意思改；中文不動）
+for a,b,n in [
+ ("en:'🤖 I\\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.'","en:'🤖 Computing f = g + h… always the lowest total cost. Watch.'",1),
+ ("ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives saved</b>'","ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives</b>'",1),
+ ("punch:'Same delivery run. The AI reached an address. You reached a person\\'s heart.'","punch:'Same delivery run — the AI reached an address, you reached a heart.'",1),
+ ("ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas salvadas</b>'","ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas</b>'",1),
+ ("perfect_t:'🏅 You matched the optimal route and saved a life!',","perfect_t:'🏅 You matched the optimal — and saved a life!',",1),
+ ("perfect_ai:'🤖 I admit it. You weighed efficiency and kindness at the same time, and that is something I cannot do. Well done.',","perfect_ai:'🤖 I admit it — you computed efficiency AND kindness at once. That is what I cannot do. Beautifully done.',",1),
+ ("good_ai:(d)=>'🤖 You saved her, and nothing matters more. You took '+steps+' steps; the optimal route is '+best+'. Think: is there a route that saves her and trims '+d+' steps? Try again?',","good_ai:(d)=>'🤖 You saved her — nothing matters more. You took '+steps+' steps; optimal is '+best+'. Think — is there a route that saves her AND trims '+d+' steps? Try again?',",1),
+ ("perfect_t:'🏅 ¡Igualaste la ruta óptima y salvaste una vida!',","perfect_t:'🏅 ¡Igualaste lo óptimo — y salvaste una vida!',",1),
+ ("perfect_ai:'🤖 Lo admito. Tuviste en cuenta la eficiencia y la bondad a la vez, y eso es algo que yo no puedo hacer. Bien hecho.',","perfect_ai:'🤖 Lo admito — calculaste eficiencia Y bondad a la vez. Eso yo no puedo. Bien hecho.',",1),
+ ("¿hay una ruta que la salve y ahorre '+d+' pasos?","¿hay una ruta que la salve Y ahorre '+d+' pasos?",1),
+]:
+ assert new.count(a)==n,('authorized 12/29 edit not found the expected number of times',a[:60],new.count(a))
+ new=new.replace(a,b)
 # 12/12 PR 3 (L1 concepts, authorized by the owner): the star tips no longer claim that picking the
 # lowest-f neighbour is how A* moves.
 AUTHORIZED_1212+=[("tip3:'滿星!你的路跟 A* 找到的最短路一樣短。A* 每次從所有候選格裡挑 f 最小的,不只看身邊那幾格。', tip2:'兩星!離最短只差一點,想想哪一段可以少繞?', tip1:'一星!你救了人。下次試著找出跟 A* 一樣短的路。'","tip3:'滿星!你每一步都選了 f 最小的格子——這正是 A* 的走法。', tip2:'兩星!離最優只差一點,再想想哪一步的 f 可以更小?', tip1:'一星!你救了人。下次試著讓每步的 f 都最小,就能追上 A*。'"),("tip3:'Full stars! Your route is as short as the one A* finds. A* always picks the lowest f among all candidates, not only the cells next to it.', tip2:'Two stars! Almost the shortest. Which part of the route could skip a detour?', tip1:'One star! You saved her. Next time, look for a route as short as the one A* finds.'","tip3:'Full stars! Every step you chose the lowest f — exactly how A* moves.', tip2:'Two stars! Almost optimal — which step could have a smaller f?', tip1:'One star! You saved her. Next time keep each step\\u2019s f minimal to match A*.'"),("tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.'","tip3:'¡Estrellas llenas! Elegiste la f más baja en cada paso — así se mueve A*.', tip2:'¡Dos estrellas! Casi óptimo — ¿qué paso pudo tener menor f?', tip1:'¡Una estrella! La salvaste. La próxima, mantén cada f mínima para igualar A*.'")]

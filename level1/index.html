@@ -379,10 +379,10 @@
                 <div class="instructions-box">
                     <p class="font-bold text-green-300 mb-1 text-center text-xs">📖 <span data-en="How to Play" data-zh="遊戲說明" data-es="Cómo Jugar">遊戲說明</span></p>
                     <div class="grid grid-cols-2 gap-1">
-                        <div class="instruction-item"><span class="instruction-icon bg-blue-500">🚚</span><span data-en="Click green" data-zh="點綠色格" data-es="Clic verde">點綠色格</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-pink-500">👵</span><span data-en="Visit Garcia" data-zh="經過阿嬤" data-es="Visitar García">經過阿嬤</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-orange-500">🏠</span><span data-en="Deliver" data-zh="送到終點" data-es="Entregar">送到終點</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-gray-500">🏢</span><span data-en="Avoid" data-zh="避開障礙" data-es="Evitar">避開障礙</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-blue-500">🚚</span><span data-en="Tap a green cell" data-zh="點綠色格" data-es="Toca una casilla verde">點綠色格</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-pink-500">👵</span><span data-en="Visit Mrs. Garcia" data-zh="經過阿嬤" data-es="Visita a Mrs. Garcia">經過阿嬤</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-orange-500">🏠</span><span data-en="Deliver to the end" data-zh="送到終點" data-es="Entrega en la meta">送到終點</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-gray-500">🏢</span><span data-en="Avoid obstacles" data-zh="避開障礙" data-es="Evita los obstáculos">避開障礙</span></div>
                     </div>
                 </div>
                 
@@ -395,7 +395,7 @@
                     <div class="text-xs text-gray-300 space-y-0.5">
                         <p>• <span class="text-blue-400">g(n)</span> = <span data-en="cost from start" data-zh="起點成本" data-es="costo desde inicio">起點成本</span></p>
                         <p>• <span class="text-green-400">h(n)</span> = <span data-en="heuristic" data-zh="啟發估計" data-es="heurística">啟發估計</span></p>
-                        <p>• <span class="text-yellow-400">f(n)</span> = <span data-en="total" data-zh="總成本" data-es="total">總成本</span></p>
+                        <p>• <span class="text-yellow-400">f(n)</span> = <span data-en="estimated total cost" data-zh="估計的總成本" data-es="costo total estimado">估計的總成本</span></p>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-1">
@@ -929,7 +929,7 @@ const cinematic = { active: false, timer: null };
 const aiLines = {
     intro:  { zh:'🤖 讓我先示範:A* 最短路徑。看好每一步「為什麼」。', en:'🤖 Let me show you first: the A* shortest path. Watch the "why" of each step.', es:'🤖 Déjame mostrarte: la ruta más corta A*. Observa el "porqué" de cada paso.' },
     premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries — and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
-    think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 Computing f = g + h… always the lowest total cost. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
+    think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 I\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
     done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
     cold:   { zh:'🤖 阿嬤家不在最短路上,所以我不會過去。我只看見「距離」——這是我的極限。', en:'🤖 Grandma\'s house isn\'t on the shortest path, so I won\'t go. I only see "distance" — that\'s my limit.', es:'🤖 La casa de la abuela no está en la ruta corta, así que no iré. Solo veo "distancia" — ese es mi límite.' },
     arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
@@ -1436,19 +1436,19 @@ function showChallengeResult() {
             retry:'🎮 點上方「你」再挑戰一次'
         },
         en: {
-            perfect_t:'🏅 You matched the optimal — and saved a life!',
-            perfect_ai:'🤖 I admit it — you computed efficiency AND kindness at once. That is what I cannot do. Beautifully done.',
+            perfect_t:'🏅 You matched the optimal route and saved a life!',
+            perfect_ai:'🤖 I admit it. You weighed efficiency and kindness at the same time, and that is something I cannot do. Well done.',
             good_t:'💚 You saved her!',
-            good_ai:(d)=>'🤖 You saved her — nothing matters more. You took '+steps+' steps; optimal is '+best+'. Think — is there a route that saves her AND trims '+d+' steps? Try again?',
+            good_ai:(d)=>'🤖 You saved her, and nothing matters more. You took '+steps+' steps; the optimal route is '+best+'. Think: is there a route that saves her and trims '+d+' steps? Try again?',
             missed_t:'🚚 You delivered, as fast as me.',
             missed_ai:'🤖 You took the shortest path — like me. But did you notice someone on it needed one more glance? Walk it again; watch the flashing cell.',
             retry:'🎮 Tap "You" above to try again'
         },
         es: {
-            perfect_t:'🏅 ¡Igualaste lo óptimo — y salvaste una vida!',
-            perfect_ai:'🤖 Lo admito — calculaste eficiencia Y bondad a la vez. Eso yo no puedo. Bien hecho.',
+            perfect_t:'🏅 ¡Igualaste la ruta óptima y salvaste una vida!',
+            perfect_ai:'🤖 Lo admito. Tuviste en cuenta la eficiencia y la bondad a la vez, y eso es algo que yo no puedo hacer. Bien hecho.',
             good_t:'💚 ¡La salvaste!',
-            good_ai:(d)=>'🤖 La salvaste — nada importa más. Diste '+steps+' pasos; lo óptimo es '+best+'. Piensa — ¿hay una ruta que la salve Y ahorre '+d+' pasos? ¿Otra vez?',
+            good_ai:(d)=>'🤖 La salvaste — nada importa más. Diste '+steps+' pasos; lo óptimo es '+best+'. Piensa — ¿hay una ruta que la salve y ahorre '+d+' pasos? ¿Otra vez?',
             missed_t:'🚚 Entregaste, tan rápido como yo.',
             missed_ai:'🤖 Tomaste la ruta más corta — como yo. ¿Notaste que alguien necesitaba una mirada más? Camínala otra vez; observa la celda que parpadea.',
             retry:'🎮 Toca "Tú" arriba para reintentar'
@@ -1513,8 +1513,8 @@ function showFaceSlap(saved) {
         gameState.elo += 50;
         const T = {
             zh: { big: sameSteps ? '同樣 '+aiSteps+' 步。' : 'AI 走 '+aiSteps+' 步,你走 '+yourSteps+' 步。', ai:'AI:'+aiSteps+' 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
-            en: { big: sameSteps ? 'Same '+aiSteps+' steps.' : 'AI: '+aiSteps+' steps. You: '+yourSteps+' steps.', ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run — the AI reached an address, you reached a heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
-            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
+            en: { big: sameSteps ? 'Same '+aiSteps+' steps.' : 'AI: '+aiSteps+' steps. You: '+yourSteps+' steps.', ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives saved</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run. The AI reached an address. You reached a person\'s heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
+            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas salvadas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
         };
         const t = T[currentLang] || T.en;
         storyArea.innerHTML = '<div class="text-center faceslap"><p class="fs-big">💥 '+t.big+'</p>'
