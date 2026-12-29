@@ -277,8 +277,31 @@
         }
         .astar-think-btn { touch-action: manipulation; font-size: clamp(.8rem, 3.2vw, .95rem); width: 100%; }
         .astar-think-btn:disabled { opacity: .5; }
+        /* 12/29 走查修正（版面）：Tailwind 的 .hidden 被 .ctrl-btn{display:flex} 蓋掉，✓ 鈕一直看得到 */
+        .ctrl-btn.hidden { display: none; }
     </style>
     <link rel="stylesheet" href="../assets/js/l1-dojo.css">
+    <style>
+        /* 12/29 走查修正（版面，只限手機寬度）：固定元素不要蓋住結算內容 */
+        @media (max-width: 800px) {
+            /* 競速結算：右上「A*／你」即時計步框在結算出現後收起（結算裡已有同樣的步數），不再蓋住評星文字 */
+            body[data-dojo-view="race"]:has(#story-area:not(.hidden) .faceslap) #dojo-race-compare { display: none !important; }
+            /* 競速結算自動捲動時，把控制列（↻ ✓ 🔊）也留在底部固定列上方 */
+            body[data-dojo-view="race"] .dojo-race-actions { scroll-margin-bottom: 170px; }
+            /* 調參任務句右側讓出固定 🏠 鈕的位置 */
+            body[data-dojo-view="tune"] #dojo-task { padding-right: 52px; }
+            /* 調參結果自動捲動時，結果下面的「為什麼？」也留在底部固定列上方 */
+            body[data-dojo-view="tune"] #dojo-result, body[data-dojo-view="tune"] #dojo-skip { scroll-margin-bottom: 160px; }
+        }
+        /* 12/29 走查修正（觸控目標，只限手機寬度）：語言鈕、🏠、「← 選單」至少 44px */
+        @media (max-width: 640px) {
+            .lang-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            body > button[onclick="leavePorticoHome()"] { min-height: 44px; min-width: 44px; }
+            .game-header > button.btn { min-height: 44px; }
+            /* 語言鈕變高後，靜心之門標題再往下讓一點 */
+            #ataraxy-screen { padding-top: 62px !important; }
+        }
+    </style>
 </head>
 <body class="text-white min-h-screen" translate="no">
 
