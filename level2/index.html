@@ -616,7 +616,7 @@
     <div class="max-w-3xl w-full">
         <div class="game-header mb-5">
             <div class="text-center flex-1">
-                <span class="font-bold text-lg text-purple-700">🏆 <span data-en="Perfect Attendance Award" data-zh="全勤獎頒獎典禮" data-es="Premio de Asistencia Perfecta">全勤獎頒獎典禮</span></span>
+                <span class="font-bold text-lg text-purple-700">🏆 <span data-en="Perfect Attendance Award Ceremony" data-zh="全勤獎頒獎典禮" data-es="Ceremonia del Premio de Asistencia Perfecta">全勤獎頒獎典禮</span></span>
             </div>
             <div class="flex items-center gap-3">
                 <div class="elo-info">
@@ -840,7 +840,7 @@
 <div id="shop-intro-overlay" class="result-overlay" style="display: none;">
     <div class="result-card ok slide-up" style="max-width: 440px;">
         <p class="text-4xl mb-2">🐯</p>
-        <p class="text-base text-gray-700 mb-4" data-en="Tiger Paw points are for how students did in class this week, and the teacher gives them every day. On Friday at noon, the store opens." data-zh="Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。" data-es="Los puntos Tiger Paw reflejan cómo les fue en clase esta semana, y su docente los da cada día. El viernes al mediodía, abre la tienda.">Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。</p>
+        <p class="text-base text-gray-700 mb-4" data-en="Tiger Paw points show how students did in class this week. The teacher gives them out every day. On Friday at noon, the store opens." data-zh="Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。" data-es="Los puntos Tiger Paw reflejan cómo les fue en clase esta semana, y su docente los da cada día. El viernes al mediodía, abre la tienda.">Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。</p>
         <button type="button" class="btn btn-primary text-lg px-8 py-3" onclick="document.getElementById('shop-intro-overlay').style.display='none'">
             <span data-en="Go to the store" data-zh="進商店" data-es="Ir a la tienda">進商店</span> →
         </button>
@@ -1066,7 +1066,7 @@ const awardStudents = [
 const shopStudents = [
     // 👧🏿 Aaliyah - 這一週的 Tiger Paw 點數：38 點
     { name: "Aaliyah", avatar: "👧🏿", grade: "Grade 3", points: 38, 
-      wish: { en: "I want crayons and notebook!", zh: "我想要蠟筆和筆記本！", es: "¡Quiero crayones y cuaderno!" }, 
+      wish: { en: "I want crayons and a notebook!", zh: "我想要蠟筆和筆記本！", es: "¡Quiero crayones y un cuaderno!" }, 
       hint: { en: "🎉 Perfect attendance! She enjoys coming to school.", zh: "🎉 全勤獎！她喜歡來上學。", es: "🎉 ¡Asistencia perfecta! Le gusta venir a la escuela." },
       isLowPoints: false },
     
@@ -1112,7 +1112,7 @@ const products = [
     { emoji: "🖍️", name: { en: "Crayons", zh: "蠟筆", es: "Crayones" }, price: 20 },
     { emoji: "📒", name: { en: "Notebook", zh: "筆記本", es: "Cuaderno" }, price: 15 },
     { emoji: "🎨", name: { en: "Paint Set", zh: "顏料組", es: "Set de Pintura" }, price: 35 },
-    { emoji: "⚽", name: { en: "Ball", zh: "足球", es: "Pelota" }, price: 40 },
+    { emoji: "⚽", name: { en: "Soccer Ball", zh: "足球", es: "Balón de fútbol" }, price: 40 },
     { emoji: "🏀", name: { en: "Basketball", zh: "籃球", es: "Balón de baloncesto" }, price: 60 },
     { emoji: "🪀", name: { en: "Jump Rope", zh: "跳繩", es: "Cuerda" }, price: 25 },
     { emoji: "🔮", name: { en: "Marbles", zh: "彈珠", es: "Canicas" }, price: 10 },
@@ -1164,7 +1164,7 @@ function startGame() {
 function loadCeremonyStudent(idx) {
     const s = awardStudents[idx];
     const texts = {
-        perfect: { en: `Perfect: ${s.days} days!`, zh: `全勤 ${s.days} 天！`, es: `¡Perfecto: ${s.days} días!` },
+        perfect: { en: `Perfect attendance: ${s.days} days!`, zh: `全勤 ${s.days} 天！`, es: `¡Asistencia perfecta: ${s.days} días!` },
         next: { en: `"Next award: ${s.name}!"`, zh: `「下一位：${s.name}！」`, es: `"¡Siguiente premio: ${s.name}!"` }
     };
     document.getElementById('ceremony-avatar').textContent = s.avatar;
@@ -1317,8 +1317,8 @@ function updateCart() {
 
 const ENTAIL_TXT = {
     zh: { right: '答對了！', wrong: '不對。', head: n => `模型檢查：KB 為真的模型有 ${n} 個`, yes: '每一個模型裡 C 都為真，所以 KB ⊨ C。', no: '有一個模型裡 C 為假，所以 KB ⊭ C。W 是假的，這時還不知道 B，推不出 P，所以推不出可以結帳。', noH: n => `有 ${n} 個模型裡 C 為假，所以 KB ⊭ C。購物車是空的（¬H），所以推不出可以結帳。`, first: '先選一個答案，再看模型檢查。' },
-    en: { right: 'Right!', wrong: 'Not right.', head: n => `Model check: KB is true in ${n} model(s)`, yes: 'C is true in every model, so KB ⊨ C.', no: 'C is false in one model, so KB ⊭ C. W is false and B is not known yet, so P cannot be derived, and neither can checkout.', noH: n => `C is false in ${n} models, so KB ⊭ C. The cart is empty (¬H), so checkout does not follow.`, first: 'Pick an answer first, then see the model check.' },
-    es: { right: '¡Correcto!', wrong: 'No es correcto.', head: n => `Verificación de modelos: KB es verdadera en ${n} modelo(s)`, yes: 'C es verdadera en todos los modelos, así que KB ⊨ C.', no: 'C es falsa en un modelo, así que KB ⊭ C. W es falsa y todavía no se sabe B, así que no se deduce P ni que se pueda pagar.', noH: n => `C es falsa en ${n} modelos, así que KB ⊭ C. El carrito está vacío (¬H), así que no se deduce que se pueda pagar.`, first: 'Elige una respuesta y luego mira la verificación de modelos.' }
+    en: { right: 'Right!', wrong: 'Not right.', head: n => `Model check: KB is true in ${n} ${n === 1 ? 'model' : 'models'}`, yes: 'C is true in every model, so KB ⊨ C.', no: 'C is false in one model, so KB ⊭ C. W is false and B is not known yet, so P cannot be derived, and neither can checkout.', noH: n => `C is false in ${n} models, so KB ⊭ C. The cart is empty (¬H), so checkout does not follow.`, first: 'Pick an answer first, then see the model check.' },
+    es: { right: '¡Correcto!', wrong: 'No es correcto.', head: n => `Verificación de modelos: KB es verdadera en ${n} ${n === 1 ? 'modelo' : 'modelos'}`, yes: 'C es verdadera en todos los modelos, así que KB ⊨ C.', no: 'C es falsa en un modelo, así que KB ⊭ C. W es falsa y todavía no se sabe B, así que no se deduce P ni que se pueda pagar.', noH: n => `C es falsa en ${n} modelos, así que KB ⊭ C. El carrito está vacío (¬H), así que no se deduce que se pueda pagar.`, first: 'Elige una respuesta y luego mira la verificación de modelos.' }
 };
 let entailGuess = null, entailKey = null, entailCheck = null;
 
@@ -1370,9 +1370,9 @@ function renderSidebarEntail() {
     if (!el || !entailCheck) return;
     const T = {
         wait: { zh: '結帳時再判斷', en: 'Decide at checkout', es: 'Se decide al pagar' },
-        yes: { zh: '推得出 ✓', en: 'Derivable ✓', es: 'Se deduce ✓' },
-        no: { zh: '推不出：W 是假的，還不知道 B', en: 'Not derivable: W is false and B is not known yet', es: 'No se deduce: W es falsa y todavía no se sabe B' },
-        noH: { zh: '推不出：購物車是空的', en: 'Not derivable: the cart is empty', es: 'No se deduce: el carrito está vacío' }
+        yes: { zh: '推得出 ✓', en: 'Yes, entailed ✓', es: 'Sí, es consecuencia lógica ✓' },
+        no: { zh: '推不出：W 是假的，還不知道 B', en: 'Not entailed: W is false and B is not known yet', es: 'No es consecuencia lógica: W es falsa y todavía no se sabe B' },
+        noH: { zh: '推不出：購物車是空的', en: 'Not entailed: the cart is empty', es: 'No es consecuencia lógica: el carrito está vacío' }
     };
     const k = entailGuess === null ? 'wait' : entailCheck.entails ? 'yes' : entailCheck.facts.H ? 'no' : 'noH';
     el.textContent = T[k][currentLang] || T[k].en;
@@ -1514,13 +1514,16 @@ function showCheckoutResult() {
         cartExceeds: { en: 'Cart exceeds points!', zh: '超過可用點數！', es: '¡El carrito excede los puntos!' },
         // 12/29 甲（明暺 19:10 原則）：標題和內文只寫事實，不寫心情；表情符號照舊
         notWish: { en: (name, item) => `${name} did not get the ${item.toLowerCase()} this time.`, zh: (name, item) => `${name} 這一次沒有買到${item}。`, es: (name, item) => `Esta vez, ${name} no consiguió este artículo: ${item.toLowerCase()}.` },
-        bought: { en: (name, items) => `${name} bought: ${items}.`, zh: (name, items) => `${name} 買了${items}。`, es: (name, items) => `${name} compró: ${items}.` },
+        bought: { en: (name, items) => `${name} bought ${items}.`, zh: (name, items) => `${name} 買了${items}。`, es: (name, items) => `${name} compró: ${items}.` },
         used: { en: (n, left) => `Used ${n} points, ${left} left.`, zh: (n, left) => `用了 ${n} 點，還剩 ${left} 點。`, es: (n, left) => `Usó ${n} puntos y le quedan ${left}.` }
     };
     const L = currentLang;
     const pick = k => resultTexts[k][L] || resultTexts[k].en;
     const itemNames = state.cart.map(i => products[i].name[L] || products[i].name.en);
-    const itemList = itemNames.map(x => L === 'zh' ? x : x.toLowerCase()).join(L === 'zh' ? '、' : ', ');
+    // 12/29 丁一文字：英文寫成句子（a notebook、crayons and a notebook），不用冒號加清單
+    const enItem = x => { const w = x.toLowerCase(); return /s$/.test(w) ? w : (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w; };
+    const enList = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
+    const itemList = L === 'en' ? enList(itemNames.map(enItem)) : itemNames.map(x => L === 'zh' ? x : x.toLowerCase()).join(L === 'zh' ? '、' : ', ');
     
     // 🎓 教育設計：真實呈現，不說教
     // 讓玩家自己感受反差，自己找方向
@@ -1625,7 +1628,7 @@ const BUCKET_TXT = {
         end: '看結局'
     },
     en: {
-        ask: (name, n) => `${name} has ${n} points left.`, give: 'Put them in', keep: 'Keep them',
+        ask: (name, n) => `${name} has ${n} points left.`, give: 'Give them to the Kindness Bucket', keep: 'Keep them',
         count: n => `🪣 Kindness Bucket: ${n} points`,
         title: '🪣 Kindness Bucket',
         intro: n => `The Kindness Bucket now holds ${n} points, given by classmates.`,
@@ -1637,14 +1640,14 @@ const BUCKET_TXT = {
         bFact: (name, before, gap, B) => B ? `The bucket has ${before} points left, enough for ${name}'s ${gap}, so B is true.` : `The bucket has ${before} points left, not enough for ${name}'s ${gap}, so B is false.`,
         notEntails: n => `C is false in ${n === 1 ? 'one model' : n + ' models'}, so KB ⊭ C.`,
         madeTrue: name => `The rules did not change by a single word. The points classmates gave made "the bucket covers the gap" (B) true, so ${name} can check out.`,
-        got: name => `${name} got what they wanted!`,
-        notThisTime: name => `${name} can't get what they wanted this time.`, short: n => `The bucket is ${n} points short.`,
+        got: (name, item) => `${name} got the ${item.toLowerCase()}!`,
+        notThisTime: (name, item) => `${name} can't get the ${item.toLowerCase()} this time.`, short: n => `The bucket is ${n} points short.`,
         again: 'Choose again', row: (name, n) => `${name}: ${n} points left`, recheck: 'Check again',
         replay: 'Replay this level', replayWhy: 'This time, even all the leftover points together were not enough.',
         end: 'See the ending'
     },
     es: {
-        ask: (name, n) => `A ${name} le quedan ${n} puntos.`, give: 'Ponerlos', keep: 'Guardarlos',
+        ask: (name, n) => `A ${name} le quedan ${n} puntos.`, give: 'Donarlos al Bote de Bondad', keep: 'Guardarlos',
         count: n => `🪣 Bote de Bondad: ${n} puntos`,
         title: '🪣 Bote de Bondad',
         intro: n => `El Bote de Bondad tiene ahora ${n} puntos, donados por los compañeros.`,
@@ -1758,10 +1761,10 @@ function renderBucket() {
         if (x.check.entails) {
             html += `<p class="mb-1">${ET.yes}${zhJoin()}${ruleChainText(x.check.used)}</p>`
                 + `<p class="mb-1 font-bold text-green-700">${t.madeTrue(x.name)}</p>`
-                + `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${t.got(x.name)}</p>`;
+                + `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${t.got(x.name, x.item.name[currentLang] || x.item.name.en)}</p>`;
         } else {
             html += `<p class="mb-1">${t.notEntails(x.check.models.filter(m => !m.C).length)}</p>`
-                + `<p class="mb-1">${t.notThisTime(x.name)}${zhJoin()}${t.short(x.short)}</p>`;
+                + `<p class="mb-1">${t.notThisTime(x.name, x.item.name[currentLang] || x.item.name.en)}${zhJoin()}${t.short(x.short)}</p>`;
         }
         html += '</div>';
     }

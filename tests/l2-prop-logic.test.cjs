@@ -101,5 +101,7 @@ for (const bad of ['有點難過', '超開心', '還算滿意', '還可以！', 
   check(`畫面上找不到「${bad}」`, !html.includes(bad));
 check('結果卡：沒買到想要的那位寫「這一次沒有買到 X」和買了什麼', html.includes("title = pick('notWish')(s.name, wish.name[L] || wish.name.en);") && html.includes("msg = pick('bought')(s.name, itemList);"));
 check('願望台詞是故事，沒有動', html.includes('我好想要那個籃球... 🏀') && html.includes('好希望能買到顏料組... 🎨'));
+// 12/29 丁一 7：⊨ 是蘊涵，英文側欄寫 entailed（不是證明用語 Derivable）；中文「推得出／推不出」不動
+check('側欄英文寫 entailed，不再寫 Derivable；中文照舊', html.includes("en: 'Yes, entailed ✓'") && html.includes("en: 'Not entailed: the cart is empty'") && !/Derivable|derivable/.test(html) && html.includes("zh: '推得出 ✓'"));
 console.log(`l2-prop-logic: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

@@ -63,7 +63,7 @@ check('捐點數的同學有四位', g0.shopStudents.filter(x => !x.isLowPoints)
   g.buy('Marcus', [P('Pencil')], true);
   g.buy('Sofia', [P('Plush Toy')], false);
   g.buy('Mai', [P('Pencil')], true);
-  g.buy('Tane', [P('Ball')], false);
+  g.buy('Tane', [P('Soccer Ball')], false);
   check('全部留著：桶 0 點，兩位都推不出', g.bucketPlan().bucket === 0 && !g.result().Mai && !g.result().Marcus);
   check('全部留著：四位捐點數的同學都記下來，可以「再選一次」', Object.keys(g.state.gifts).length === 4 && Object.values(g.state.gifts).every(x => !x.gave));
   // 驗收 e：再選一次，改成全部捐 → 結果跟著變
@@ -81,7 +81,7 @@ check('捐點數的同學有四位', g0.shopStudents.filter(x => !x.isLowPoints)
   g.buy('Marcus', [P('Pencil')], true);                     // 剩 15，不問捐
   g.buy('Sofia', [P('Plush Toy')], false);                  // 剩 12，選擇留著
   g.buy('Mai', [P('Pencil')], true);                        // 剩 15，不問捐
-  g.buy('Tane', [P('Ball'), P('Paint Set')], true);         // 95 - 75 = 20
+  g.buy('Tane', [P('Soccer Ball'), P('Paint Set')], true);         // 95 - 75 = 20
   const plan = g.bucketPlan();
   check('例子：Marcus、Mai 結帳後各剩 15 點', g.state.lowLeft.Marcus === 15 && g.state.lowLeft.Mai === 15);
   check('例子：點數不夠的同學不會被問要不要捐', plan.bucket === 3 + 25 + 20 && !g.state.gifts.Marcus && !g.state.gifts.Mai);
@@ -101,7 +101,7 @@ check('捐點數的同學有四位', g0.shopStudents.filter(x => !x.isLowPoints)
 {
   // 超過點數的購物車（頁面擋住了，這裡直接呼叫）：沒有買成，點數還在，不捐
   const g = game();
-  g.buy('Marcus', [P('Ball')], true);
+  g.buy('Marcus', [P('Soccer Ball')], true);
   g.buy('Sofia', [P('Basketball')], true);
   check('超過點數：沒買成，點數還是 20，差額 40', g.state.lowLeft.Marcus === 20 && g.bucketPlan().results.find(r => r.name === 'Marcus').gap === 40);
   check('超過點數的同學不能捐', g.bucketPlan().bucket === 0 && !g.state.gifts.Sofia);
