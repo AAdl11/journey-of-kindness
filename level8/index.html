@@ -91,6 +91,7 @@ button { min-height: 44px; min-width: 44px; }
 .zoom-bar button { background: rgba(255,255,255,.12); color: #e2e8f0; border: 1px solid rgba(148,163,184,.4); border-radius: 10px; font-size: 1.1rem; font-weight: 700; }
 .branch-heads { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
 .branch-head { background: rgba(255,255,255,.1); color: #fcd34d; border: 2px solid rgba(251,191,36,.5); padding: 10px 16px; border-radius: 14px; font-weight: 700; cursor: pointer; }
+#tree-narrator { white-space: pre-line; }
 .branch-head.picked { background: rgba(251,191,36,.3); }
 .branch-head:disabled { cursor: default; }
 .branch-head.right { border-color: #22c55e; }
@@ -1044,6 +1045,11 @@ function markPruneAnswer() {
     b.classList.toggle('wrong', j === prunePick && quiz.correct.indexOf(j) < 0);
   });
 }
+/* right or wrong, the feedback lists only facts: each branch's skipped / total, then the lesson */
+function pruneFactsText() {
+  return pruneQuiz().branches.map(function (b) { return fmt('pruneBranchFmt', actionLabel(b.action), b.total, b.skipped); })
+    .concat([t('pruneLesson')]).join('\n');
+}
 function runAct2Reveal() {
   const viz = computeAbViz();
   const td = buildTree();
@@ -1053,7 +1059,7 @@ function runAct2Reveal() {
   const correct = pruneIsCorrect(prunePick);
   track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct });
   markPruneAnswer();
-  document.getElementById('tree-narrator').textContent = correct ? t('pruneHit') : t('pruneMiss');
+  document.getElementById('tree-narrator').textContent = pruneFactsText();
   const counterEl = document.getElementById('tree-counter');
   const finish = function () {
     renderTreeSvg(viz.marks);

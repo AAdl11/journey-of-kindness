@@ -261,15 +261,16 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
   P.$('branch-0').click();
   check('a wrong pick is judged wrong', P.get('pruneIsCorrect(0)') === false && P.$('branch-0').classList.contains('wrong') && !P.$('branch-0').classList.contains('right'));
   check('after a wrong pick the correct branch is marked and the buttons are locked', P.$('branch-2').classList.contains('right') && P.$('branch-1').disabled === true);
-  check('a wrong pick does not show the right-answer feedback', P.$('tree-narrator').textContent === zh.pruneMiss);
+  const facts = ['往上：36 個節點裡跳過 19 個', '往右：42 個節點裡跳過 8 個', '等待：43 個節點裡跳過 27 個', zh.pruneLesson].join('\n');
+  check('a wrong pick shows only the facts for all three branches', P.$('tree-narrator').textContent === facts && !/✅|跳過了/.test(P.$('tree-narrator').textContent));
   P.ctx.startAct2();
   P.$('branch-2').click();
-  check('the correct pick is judged right', P.$('branch-2').classList.contains('right') && !P.$('branch-2').classList.contains('wrong') && P.$('tree-narrator').textContent === zh.pruneHit);
+  check('the correct pick is judged right', P.$('branch-2').classList.contains('right') && !P.$('branch-2').classList.contains('wrong') && P.$('tree-narrator').textContent === facts);
   check('any pick still opens Act 3', !!P.$('btn-to-act3'));
   P.get('pruneQuiz = function () { return { correct: [0], branches: [] }; }');
   P.ctx.startAct2();
   P.$('branch-0').click();
-  check('the judgement follows the computed answer, not a fixed branch', P.$('branch-0').classList.contains('right') && P.$('tree-narrator').textContent === zh.pruneHit);
+  check('the judgement follows the computed answer, not a fixed branch', P.$('branch-0').classList.contains('right') && P.$('tree-narrator').textContent === zh.pruneLesson);
 
   /* ── 7. GA4 event names unchanged ─────────────────────────────────────── */
   const events = [...new Set([...inline.matchAll(/track\('([\w]+)'/g)].map(m => m[1]))].sort();
