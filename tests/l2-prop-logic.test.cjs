@@ -96,5 +96,10 @@ check('買到那一句照定稿（三語）', html.includes('規則一個字都�
 check('重玩那一句只留事實，不加「由你決定」', html.includes("replayWhy: '這一次，大家剩下的點數全部捐出來也不夠。',") && !html.includes('由你決定') && !html.includes('you decide what everyone buys'));
 check('結尾的標語整句拿掉', !html.includes('做好事，隨時都算數') && !html.includes('Good deeds count, any day'));
 check('結尾列「同學一共捐了 N 點」，N 現場算，0 點不顯示', html.includes('state.donatedTotal = bucketTotal();') && html.includes("el.style.display = n > 0 ? '' : 'none';") && html.includes('這一次，同學一共捐了 ${n} 點。'));
+// 12/29 甲（交接板 08:55）：照明暺 19:10 原則，畫面文字只寫事實
+for (const bad of ['有點難過', '超開心', '還算滿意', '還可以！', '很棒的選擇', '最佳決策', '無效決策', '再加 ${n}+ 點', '請移除商品', '做對決策', '要把剩下的點數捐進愛心桶嗎', '再想想', 'data-zh="開心"', 'data-zh="失望"', 'A little sad', 'So Happy', 'is satisfied', 'Great choice', 'UI_TEXT'])
+  check(`畫面上找不到「${bad}」`, !html.includes(bad));
+check('結果卡：沒買到想要的那位寫「這一次沒有買到 X」和買了什麼', html.includes("title = pick('notWish')(s.name, wish.name[L] || wish.name.en);") && html.includes("msg = pick('bought')(s.name, itemList);"));
+check('願望台詞是故事，沒有動', html.includes('我好想要那個籃球... 🏀') && html.includes('好希望能買到顏料組... 🎨'));
 console.log(`l2-prop-logic: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

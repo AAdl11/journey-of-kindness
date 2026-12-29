@@ -586,7 +586,7 @@
             
             <!-- Score explanation (12/28 A1: a per-run score, not a rating) -->
             <div class="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                <p class="text-sm text-gray-700" data-en="⭐ Score: good decisions add points. This is the score for this run and resets when you replay." data-zh="⭐ 分數：做對決策會加分。這是這一局的分數，重玩會重算。" data-es="⭐ Puntos: las buenas decisiones suman puntos. Son los puntos de esta partida y se reinician al volver a jugar.">⭐ 分數：做對決策會加分。這是這一局的分數，重玩會重算。</p>
+                <p class="text-sm text-gray-700" data-en="⭐ Score: each award and each checkout changes the score. This is the score for this run and resets when you replay." data-zh="⭐ 分數：頒獎和每次結帳都會改變分數。這是這一局的分數，重玩會重算。" data-es="⭐ Puntos: cada premio y cada compra cambian los puntos. Son los puntos de esta partida y se reinician al volver a jugar.">⭐ 分數：頒獎和每次結帳都會改變分數。這是這一局的分數，重玩會重算。</p>
             </div>
         </div>
         
@@ -613,7 +613,7 @@
                     <div class="elo-badge">⭐ <span id="elo-ceremony">1200</span></div>
                     <div class="elo-tooltip">
                         <p class="font-bold text-yellow-400 mb-1" data-en="Score" data-zh="分數" data-es="Puntos">分數</p>
-                        <p class="text-xs" data-en="Good decisions add points. This is the score for this run and resets when you replay." data-zh="做對決策會加分。這是這一局的分數，重玩會重算。" data-es="Las buenas decisiones suman puntos. Son los puntos de esta partida y se reinician al volver a jugar.">做對決策會加分。這是這一局的分數，重玩會重算。</p>
+                        <p class="text-xs" data-en="Each award and each checkout changes the score. This is the score for this run and resets when you replay." data-zh="頒獎和每次結帳都會改變分數。這是這一局的分數，重玩會重算。" data-es="Cada premio y cada compra cambian los puntos. Son los puntos de esta partida y se reinician al volver a jugar.">頒獎和每次結帳都會改變分數。這是這一局的分數，重玩會重算。</p>
                     </div>
                 </div>
                 <button onclick="toggleMusic()" class="music-btn" id="music-btn-ceremony">🎵</button>
@@ -790,11 +790,11 @@
                     <div class="grid grid-cols-2 gap-3 text-center">
                         <div class="bg-green-100 rounded-xl p-4 border-2 border-green-400">
                             <div class="text-3xl font-bold text-green-600" id="happy-count">0</div>
-                            <div class="text-base text-gray-700 mt-1"><span class="text-2xl">😊</span> <span data-en="Happy" data-zh="開心" data-es="Feliz">開心</span></div>
+                            <div class="text-base text-gray-700 mt-1"><span class="text-2xl">😊</span> <span data-en="Satisfied" data-zh="滿意" data-es="Satisfechos">滿意</span></div>
                         </div>
                         <div class="bg-red-100 rounded-xl p-4 border-2 border-red-400">
                             <div class="text-3xl font-bold text-red-600" id="sad-count">0</div>
-                            <div class="text-base text-gray-700 mt-1"><span class="text-2xl">😢</span> <span data-en="Sad" data-zh="失望" data-es="Triste">失望</span></div>
+                            <div class="text-base text-gray-700 mt-1"><span class="text-2xl">😢</span> <span data-en="Didn't get what they wanted" data-zh="沒買到想要的" data-es="No consiguieron lo que querían">沒買到想要的</span></div>
                         </div>
                     </div>
                 </div>
@@ -1032,36 +1032,6 @@ function playSound(type) {
 // GAME DATA
 // ═══════════════════════════════════════════════════════════════════════════
 
-// 三語 UI 文字
-const UI_TEXT = {
-    perfect: { en: (days) => `Perfect: ${days} days!`, zh: (days) => `全勤 ${days} 天！`, es: (days) => `¡Perfecto: ${days} días!` },
-    nextAward: { en: (name) => `"Next award: ${name}!"`, zh: (name) => `「下一位：${name}！」`, es: (name) => `"¡Siguiente premio: ${name}!"` },
-    empty: { en: 'Empty', zh: '空的', es: 'Vacío' },
-    selectToStart: { en: 'Select items to start!', zh: '選擇商品開始購物！', es: '¡Selecciona artículos para empezar!' },
-    waiting: { en: 'Waiting for selection...', zh: '等待選擇中...', es: 'Esperando selección...' },
-    overBudget: { en: '⚠️ Over budget! Remove items.', zh: '⚠️ 超支了！請移除商品。', es: '⚠️ ¡Excede presupuesto! Quita artículos.' },
-    invalid: { en: 'INVALID - Score will drop!', zh: '無效決策 - 會扣分數！', es: '¡INVÁLIDO - Bajarán tus puntos!' },
-    optimal: { en: '🎯 Great choice! Good value!', zh: '🎯 很棒的選擇！物超所值！', es: '🎯 ¡Gran elección! ¡Buen valor!' },
-    optimalStatus: { en: 'OPTIMAL - Max score +30!', zh: '最佳決策 - 分數 +30！', es: '¡ÓPTIMO - Puntos máximos +30!' },
-    goodChoice: { en: (pct) => `Good! Using ${pct}% of budget.`, zh: (pct) => `不錯！使用了 ${pct}% 預算。`, es: (pct) => `¡Bien! Usando ${pct}% del presupuesto.` },
-    goodStatus: { en: 'GOOD - Score +15', zh: '良好 - 分數 +15', es: 'BUENO - Puntos +15' },
-    overBudgetTitle: { en: 'Over Budget!', zh: '超預算！', es: '¡Excede Presupuesto!' },
-    overBudgetMsg: { en: 'Cart exceeds points!', zh: '超過可用點數！', es: '¡El carrito excede los puntos!' },
-    sadTitle: { en: 'A little sad...', zh: '有點難過...', es: 'Un poco triste...' },
-    sadMsg: { en: (name) => `${name} couldn't get what they really wanted...`, zh: (name) => `${name} 買不到真正想要的東西...`, es: (name) => `${name} no pudo obtener lo que realmente quería...` },
-    happyTitle: { en: 'So Happy!', zh: '超開心！', es: '¡Muy Feliz!' },
-    happyMsg: { en: (name) => `${name} got what they wanted!`, zh: (name) => `${name} 買到想要的了！`, es: (name) => `¡${name} obtuvo lo que quería!` },
-    okTitle: { en: 'OK!', zh: '還可以！', es: '¡OK!' },
-    okMsg: { en: (name) => `${name} is satisfied.`, zh: (name) => `${name} 還算滿意。`, es: (name) => `${name} está satisfecho/a.` }
-};
-
-// Helper function to get text
-function getText(key, ...args) {
-    const textObj = UI_TEXT[key];
-    if (!textObj) return key;
-    const text = textObj[currentLang] || textObj.en;
-    return typeof text === 'function' ? text(...args) : text;
-}
 
 // 🌍 DIVERSE STUDENTS - Reflecting Bayview-Hunters Point Community
 // 
@@ -1334,9 +1304,9 @@ function updateCart() {
 }
 
 const ENTAIL_TXT = {
-    zh: { right: '答對了！', wrong: '再想想：', head: n => `模型檢查：KB 為真的模型有 ${n} 個`, yes: '每一個模型裡 C 都為真，所以 KB ⊨ C。', no: '有一個模型裡 C 為假，所以 KB ⊭ C。W 是假的，這時還不知道 B，推不出 P，所以推不出可以結帳。', noH: n => `有 ${n} 個模型裡 C 為假，所以 KB ⊭ C。購物車是空的（¬H），所以推不出可以結帳。`, first: '先選一個答案，再看模型檢查。' },
-    en: { right: 'Right!', wrong: 'Not quite:', head: n => `Model check: KB is true in ${n} model(s)`, yes: 'C is true in every model, so KB ⊨ C.', no: 'C is false in one model, so KB ⊭ C. W is false and B is not known yet, so P cannot be derived, and neither can checkout.', noH: n => `C is false in ${n} models, so KB ⊭ C. The cart is empty (¬H), so checkout does not follow.`, first: 'Pick an answer first, then see the model check.' },
-    es: { right: '¡Correcto!', wrong: 'Casi:', head: n => `Verificación de modelos: KB es verdadera en ${n} modelo(s)`, yes: 'C es verdadera en todos los modelos, así que KB ⊨ C.', no: 'C es falsa en un modelo, así que KB ⊭ C. W es falsa y todavía no se sabe B, así que no se deduce P ni que se pueda pagar.', noH: n => `C es falsa en ${n} modelos, así que KB ⊭ C. El carrito está vacío (¬H), así que no se deduce que se pueda pagar.`, first: 'Elige una respuesta y luego mira la verificación de modelos.' }
+    zh: { right: '答對了！', wrong: '不對。', head: n => `模型檢查：KB 為真的模型有 ${n} 個`, yes: '每一個模型裡 C 都為真，所以 KB ⊨ C。', no: '有一個模型裡 C 為假，所以 KB ⊭ C。W 是假的，這時還不知道 B，推不出 P，所以推不出可以結帳。', noH: n => `有 ${n} 個模型裡 C 為假，所以 KB ⊭ C。購物車是空的（¬H），所以推不出可以結帳。`, first: '先選一個答案，再看模型檢查。' },
+    en: { right: 'Right!', wrong: 'Not right.', head: n => `Model check: KB is true in ${n} model(s)`, yes: 'C is true in every model, so KB ⊨ C.', no: 'C is false in one model, so KB ⊭ C. W is false and B is not known yet, so P cannot be derived, and neither can checkout.', noH: n => `C is false in ${n} models, so KB ⊭ C. The cart is empty (¬H), so checkout does not follow.`, first: 'Pick an answer first, then see the model check.' },
+    es: { right: '¡Correcto!', wrong: 'No es correcto.', head: n => `Verificación de modelos: KB es verdadera en ${n} modelo(s)`, yes: 'C es verdadera en todos los modelos, así que KB ⊨ C.', no: 'C es falsa en un modelo, así que KB ⊭ C. W es falsa y todavía no se sabe B, así que no se deduce P ni que se pueda pagar.', noH: n => `C es falsa en ${n} modelos, así que KB ⊭ C. El carrito está vacío (¬H), así que no se deduce que se pueda pagar.`, first: 'Elige una respuesta y luego mira la verificación de modelos.' }
 };
 let entailGuess = null, entailKey = null, entailCheck = null;
 
@@ -1459,12 +1429,11 @@ function updateAIDecision(budget, cartTotal) {
     const aiTexts = {
         selectStart: { en: 'Select items to start!', zh: '選擇商品開始購物！', es: '¡Selecciona artículos para comenzar!' },
         waiting: { en: 'Waiting for selection...', zh: '等待選擇中...', es: 'Esperando selección...' },
-        overBudget: { en: '⚠️ Over budget! Remove items.', zh: '⚠️ 超支了！請移除商品。', es: '⚠️ ¡Excede presupuesto! Quita artículos.' },
-        invalid: { en: 'INVALID - Score will drop!', zh: '無效決策 - 會扣分數！', es: '¡INVÁLIDO - Bajarán tus puntos!' },
-        great: { en: '🎯 Great choice! Good value!', zh: '🎯 很棒的選擇！物超所值！', es: '🎯 ¡Gran elección! ¡Buen valor!' },
-        optimal: { en: 'OPTIMAL - Max score +30!', zh: '最佳決策 - 分數 +30！', es: '¡ÓPTIMO - Puntos máximos +30!' },
-        addMore: { en: (n) => `💡 OK, but add ${n}+ pts for the max score!`, zh: (n) => `💡 可以，但再加 ${n}+ 點可得滿分！`, es: (n) => `💡 OK, ¡pero agrega ${n}+ pts para los puntos máximos!` },
-        good: { en: 'GOOD - Score +15', zh: '良好 - 分數 +15', es: 'BUENO - Puntos +15' },
+        overBudget: { en: '⚠️ The cart is over the points.', zh: '⚠️ 購物車超過點數。', es: '⚠️ El carrito supera los puntos.' },
+        invalid: { en: 'Over the points: checkout −10', zh: '超過點數：結帳 −10', es: 'Supera los puntos: al pagar −10' },
+        used: { en: (pct) => `Using ${pct}% of the points.`, zh: (pct) => `用了 ${pct}% 的點數。`, es: (pct) => `Usando el ${pct}% de los puntos.` },
+        optimal: { en: 'Checkout +30', zh: '結帳 +30', es: 'Al pagar: +30' },
+                good: { en: 'Checkout +15', zh: '結帳 +15', es: 'Al pagar: +15' },
         lowPoints: { en: 'These points can’t buy what this student wants, so checkout is +15.', zh: '這些點數買不到這位學生想要的東西，結帳是 +15。', es: 'Los puntos no alcanzan para comprar lo que quiere este estudiante. Al pagar, ganas 15 puntos.' }
     };
     const student = shopStudents[state.shopIndex];
@@ -1501,7 +1470,7 @@ function updateAIDecision(budget, cartTotal) {
         eloOk.style.transform = 'scale(1.1)';
         eloOk.style.boxShadow = '0 0 15px rgba(202,138,4,0.5)';
     } else if (utilizationRate >= 0.5) {
-        aiSuggestion.textContent = aiTexts.great[currentLang] || aiTexts.great.en;
+        aiSuggestion.textContent = (aiTexts.used[currentLang] || aiTexts.used.en)(Math.round(utilizationRate * 100));
         aiSuggestion.className = 'text-green-600 font-bold';
         aiStatus.innerHTML = `<span class="text-green-600">✅ ${aiTexts.optimal[currentLang] || aiTexts.optimal.en}</span>`;
         aiStatus.style.background = '#dcfce7';
@@ -1509,9 +1478,8 @@ function updateAIDecision(budget, cartTotal) {
         eloGood.style.transform = 'scale(1.1)';
         eloGood.style.boxShadow = '0 0 15px rgba(34,197,94,0.5)';
     } else {
-        const moreNeeded = Math.ceil(budget * 0.5) - cartTotal;
-        const addMoreFn = aiTexts.addMore[currentLang] || aiTexts.addMore.en;
-        aiSuggestion.textContent = addMoreFn(moreNeeded);
+        // 12/29 甲：只寫用了多少點數，不提示再多買（明暺 19:10 原則）
+        aiSuggestion.textContent = (aiTexts.used[currentLang] || aiTexts.used.en)(Math.round(utilizationRate * 100));
         aiSuggestion.className = 'text-yellow-600 font-bold';
         aiStatus.innerHTML = `<span class="text-yellow-600">🔶 ${aiTexts.good[currentLang] || aiTexts.good.en}</span>`;
         aiStatus.style.background = '#fef9c3';
@@ -1532,13 +1500,15 @@ function showCheckoutResult() {
     const resultTexts = {
         overBudget: { en: 'Over Budget!', zh: '超預算！', es: '¡Excede Presupuesto!' },
         cartExceeds: { en: 'Cart exceeds points!', zh: '超過可用點數！', es: '¡El carrito excede los puntos!' },
-        littleSad: { en: 'A little sad...', zh: '有點難過...', es: 'Un poco triste...' },
-        couldntGet: { en: (name) => `${name} couldn't get what they really wanted...`, zh: (name) => `${name} 買不到真正想要的東西...`, es: (name) => `${name} no pudo conseguir lo que realmente quería...` },
-        soHappy: { en: 'So Happy!', zh: '超開心！', es: '¡Muy Feliz!' },
-        gotWanted: { en: (name) => `${name} got what they wanted!`, zh: (name) => `${name} 買到想要的了！`, es: (name) => `¡${name} consiguió lo que quería!` },
-        ok: { en: 'OK!', zh: '還可以！', es: '¡OK!' },
-        satisfied: { en: (name) => `${name} is satisfied.`, zh: (name) => `${name} 還算滿意。`, es: (name) => `${name} está satisfecho/a.` }
+        // 12/29 甲（明暺 19:10 原則）：標題和內文只寫事實，不寫心情；表情符號照舊
+        notWish: { en: (name, item) => `${name} did not get the ${item.toLowerCase()} this time.`, zh: (name, item) => `${name} 這一次沒有買到${item}。`, es: (name, item) => `Esta vez, ${name} no consiguió este artículo: ${item.toLowerCase()}.` },
+        bought: { en: (name, items) => `${name} bought: ${items}.`, zh: (name, items) => `${name} 買了${items}。`, es: (name, items) => `${name} compró: ${items}.` },
+        used: { en: (n, left) => `Used ${n} points, ${left} left.`, zh: (n, left) => `用了 ${n} 點，還剩 ${left} 點。`, es: (n, left) => `Usó ${n} puntos y le quedan ${left}.` }
     };
+    const L = currentLang;
+    const pick = k => resultTexts[k][L] || resultTexts[k].en;
+    const itemNames = state.cart.map(i => products[i].name[L] || products[i].name.en);
+    const itemList = itemNames.map(x => L === 'zh' ? x : x.toLowerCase()).join(L === 'zh' ? '、' : ', ');
     
     // 🎓 教育設計：真實呈現，不說教
     // 讓玩家自己感受反差，自己找方向
@@ -1551,23 +1521,21 @@ function showCheckoutResult() {
         playSound('wrong');
     } else if (s.isLowPoints) {
         elo = 15; emoji = '😢';
-        title = resultTexts.littleSad[currentLang] || resultTexts.littleSad.en;
-        const couldntGetFn = resultTexts.couldntGet[currentLang] || resultTexts.couldntGet.en;
-        msg = couldntGetFn(s.name);
+        const wish = products[s.wishItem];
+        title = pick('notWish')(s.name, wish.name[L] || wish.name.en);
+        msg = pick('bought')(s.name, itemList);
         state.sadCount++;
         playSound('correct');
     } else if (good) {
         elo = 30; emoji = '😊';
-        title = resultTexts.soHappy[currentLang] || resultTexts.soHappy.en;
-        const gotWantedFn = resultTexts.gotWanted[currentLang] || resultTexts.gotWanted.en;
-        msg = gotWantedFn(s.name);
+        title = pick('bought')(s.name, itemList);
+        msg = pick('used')(total, s.points - total);
         state.happyCount++;
         playSound('correct');
     } else {
         elo = 15; emoji = '🙂';
-        title = resultTexts.ok[currentLang] || resultTexts.ok.en;
-        const satisfiedFn = resultTexts.satisfied[currentLang] || resultTexts.satisfied.en;
-        msg = satisfiedFn(s.name);
+        title = pick('bought')(s.name, itemList);
+        msg = pick('used')(total, s.points - total);
         state.happyCount++;
         playSound('correct');
     }
@@ -1626,7 +1594,7 @@ function nextStudent() {
 // ═══════════════════════════════════════════════════════════════════════════
 const BUCKET_TXT = {
     zh: {
-        ask: (name, n) => `${name} 還剩 ${n} 點。要把剩下的點數捐進愛心桶嗎？`, give: '捐進愛心桶', keep: '留著',
+        ask: (name, n) => `${name} 還剩 ${n} 點。`, give: '捐進愛心桶', keep: '留著',
         count: n => `🪣 愛心桶：${n} 點`,
         title: '🪣 愛心桶',
         intro: n => `愛心桶裡現在有 ${n} 點，是同學捐出來的。`,
@@ -1645,7 +1613,7 @@ const BUCKET_TXT = {
         end: '看結局'
     },
     en: {
-        ask: (name, n) => `${name} has ${n} points left. Put them into the Kindness Bucket?`, give: 'Put them in', keep: 'Keep them',
+        ask: (name, n) => `${name} has ${n} points left.`, give: 'Put them in', keep: 'Keep them',
         count: n => `🪣 Kindness Bucket: ${n} points`,
         title: '🪣 Kindness Bucket',
         intro: n => `The Kindness Bucket now holds ${n} points, given by classmates.`,
@@ -1664,7 +1632,7 @@ const BUCKET_TXT = {
         end: 'See the ending'
     },
     es: {
-        ask: (name, n) => `A ${name} le quedan ${n} puntos. ¿Quieres ponerlos en el Bote de Bondad?`, give: 'Ponerlos', keep: 'Guardarlos',
+        ask: (name, n) => `A ${name} le quedan ${n} puntos.`, give: 'Ponerlos', keep: 'Guardarlos',
         count: n => `🪣 Bote de Bondad: ${n} puntos`,
         title: '🪣 Bote de Bondad',
         intro: n => `El Bote de Bondad tiene ahora ${n} puntos, donados por los compañeros.`,
