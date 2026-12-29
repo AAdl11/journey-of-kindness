@@ -1124,7 +1124,7 @@ function rehearse() {
     updateEngineerTable(lastMcts);
     showCompare(G, lastMcts);
     const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
-    narrate(fmt('ghostLessonFmt', best.visits) + ' ' + t('chooseOwn'));
+    narrate(fmt('ghostLessonFmt', best.visits) + (lang === 'zh-Hant' ? '' : ' ') + t('chooseOwn'));
     const bar = document.getElementById('action-bar');
     if (!document.getElementById('btn-follow')) {
       const f = document.createElement('button');
