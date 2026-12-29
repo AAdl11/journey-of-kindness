@@ -1211,7 +1211,7 @@ function updateEngineerTable(result) {
   tb.innerHTML = '';
   result.rootActions.slice().sort((a, b) => b.visits - a.visits).slice(0, 8).forEach(function (ra) {
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td class="mono">' + actionGlyph(ra.action) + ' ' + (ra.action.dir || ra.action.type) + '</td><td>' + ra.visits + '</td><td>' + (ra.mean === null ? '—' : ra.mean.toFixed(2)) + '</td>';
+    tr.innerHTML = '<td class="mono">' + actionGlyph(ra.action) + ' ' + actionLabel(ra.action) + '</td><td>' + ra.visits + '</td><td>' + (ra.mean === null ? '—' : ra.mean.toFixed(2)) + '</td>';
     tb.appendChild(tr);
   });
   updateEngineerCounts();

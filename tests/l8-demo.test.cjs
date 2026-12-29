@@ -250,6 +250,17 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
     Z.get('G.t') === fresh.t && Z.get('G.households.filter(h => h.served).length') === fresh.served &&
     Z.$('hud-served').textContent === fresh.hud && Z.get('ply') === 0);
 
+  /* ── 11. 丁一 5: the too-big sentence uses the live time left and the EXACT_HORIZON setting ── */
+  Z.get('lastCompare = compareWithMinimax(G, { iterations: 100 }); renderCompare();');
+  check('Act 3 start: 12 time units left (live), threshold 6 from EXACT_HORIZON',
+    Z.$('mcts-compare').textContent === '這個局面還剩 12 個時間單位。為了讓手機跑得動，剩 6 個以內才把完整 Minimax 並列出來對照，這一步只有 MCTS。');
+  check('the threshold in the sentence is the EXACT_HORIZON setting, not typed text', /fmt\('compareTooBig', c\.left, EXACT_HORIZON\)/.test(inline) && !/剩 6 個/.test(JSON.stringify(STR)));
+  Z.get(`G = ENGINE.apply(G, SEARCH.mcts(G, 100, 20260823).action); G = ENGINE.apply(G, SEARCH.mcts(G, 100, 20260824).action);
+    lastCompare = compareWithMinimax(G, { iterations: 100 }); renderCompare();`);
+  check('the time left in the sentence follows the position', Z.$('mcts-compare').textContent.includes('還剩 ' + Z.get('G.T - G.t') + ' 個') && Z.get('G.T - G.t') < 12);
+  Z.get('updateEngineerTable(SEARCH.mcts(G, 100, 20260823))');
+  check('丁一 8: the Engineer table names actions in the screen language (等待, not WAIT)', /等待/.test(Z.$('eng-table').tbody.children.map(r => r.innerHTML).join('')) && !/WAIT/.test(Z.$('eng-table').tbody.children.map(r => r.innerHTML).join('')));
+
   /* ── 10. 丁一 4: Act 2 pruning question is judged by live Alpha-Beta ──── */
   const P = loadLevel(makeStorage({ jok_progress: JSON.stringify({ levels: { '8': { demoSeen: true } } }) }));
   P.ctx.startMission(); P.ctx.startAct2();
