@@ -72,4 +72,20 @@ assert(/_kb\s*= agent\.kb\.size/.test(html), 'failure message uses the KB size')
 run("currentLang = 'zh'; showCompletionMenu({ steps: 6, safe: 8, bc: 5, kb: agent.kb.size, bonus: 88 })");
 assert(getElement('completion-stats').textContent.includes(String(run('agent.kb.size'))), 'completion menu shows the same number');
 
+// 標籤（戊一文字）：說清楚這個數含推出的結論；規則清單列出前向鏈結用到的全部規則類別
+for (const lab of ['知識庫 ${kbCount} 條（事實和推出的結論）', 'KB entries: ${kbCount} (facts and derived)', 'Entradas en la KB: ${kbCount} (hechos y conclusiones derivadas)',
+                   '知識庫 ${stats.kb} 條（事實和推出的結論）', 'KB entries: ${stats.kb} (facts and derived)', 'Entradas en la KB: ${stats.kb} (hechos y conclusiones derivadas)',
+                   '知識庫 ${_kb} 條（事實和推出的結論）', 'KB entries: ${_kb} (facts and derived)', 'entradas en la KB: ${_kb} (hechos y conclusiones derivadas)']) {
+  assert(html.includes(lab), 'label: ' + lab);
+}
+assert(!/KB facts:|Hechos KB:|hechos en la KB\.|Hechos en la KB:/.test(html), 'old "KB facts" labels are gone');
+const box = html.match(/<div class="formula-box mono"[\s\S]*?<\/div>/)[0].replace(/<sub>([^<]*)<\/sub>/g, '_$1');
+const kinds = { percept: 0, visited: 0, cleared: 0, safe: 0 };
+for (const r of run('hornKB().rules')) kinds[r.kind]++;
+assert(Object.values(kinds).every(n => n > 0), 'Horn KB uses four rule kinds');
+for (const rule of ['NotDanger_x,y ∧ NotRumor_x,y ∧ NotBarrier_x,y ⇒ Safe_x,y', 'NoBreeze_a ⇒ NotDanger_x,y', 'NoStench_b ⇒ NotRumor_x,y', 'NoMurmur_c ⇒ NotBarrier_x,y',
+                    'Visited_x,y ⇒ NotDanger_x,y', 'Visited_x,y ⇒ NotRumor_x,y', 'Visited_x,y ⇒ NotBarrier_x,y', 'RumorCleared ⇒ NotRumor_x,y']) {
+  assert(box.includes(rule), 'rule list shows ' + rule);
+}
+
 console.log(`l4-kb-count: PASS (${worlds} worlds, ${proofs} backward-chaining proofs kept outside the KB)`);
