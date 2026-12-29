@@ -675,13 +675,15 @@ let world = {
     clarity: 1
 };
 
+// 丁一 1：開場說「分數是這一局的，重玩會重算」，所以重置同一世界、新世界、換難度、6×6 都回到起始分數
+const START_ELO = 1200;
 let agent = {
     visited: new Set(),
     safe: new Set(),
     bcProved: new Set(),
     kb: new Set(),
     steps: 0,
-    elo: 1200
+    elo: START_ELO
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1889,7 +1891,7 @@ function newRandomWorld() {
         bcProved: new Set(),
         kb: new Set(),
         steps: 0,
-        elo: agent.elo
+        elo: START_ELO
     };
 
     resetInteractionModes();
@@ -1946,6 +1948,7 @@ function resetGame() {
     agent.bcProved = new Set();
     agent.kb = new Set();
     agent.steps = 0;
+    agent.elo = START_ELO;
 
     resetInteractionModes();
     hideStory();
