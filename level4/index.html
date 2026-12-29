@@ -10,7 +10,7 @@
     <script src="../assets/js/jok-coins.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
-    <title>善的旅程 Level 4: KB-Agent | Hunters Point RV Park</title>
+    <title>善的旅程 Level 4: Knowledge-Based Agent | Hunters Point RV Park</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -425,8 +425,8 @@
                     ← <span data-en="Menu" data-zh="選單" data-es="Menú">選單</span>
                 </button>
                 <div style="text-align:center;">
-                    <div style="font-size:18px;font-weight:bold;">🏕️ <span data-en="Level 4: KB-Agent" data-zh="第四關：知識庫代理人" data-es="Nivel 4: Agente con base de conocimientos (KB)">第四關：知識庫代理人</span></div>
-                    <div style="font-size:12px;color:#fbbf24;margin-top:2px;" data-en="Navigate safely to find displaced families in RV Park" data-zh="安全地探索 RV Park，尋找需要幫助的家庭" data-es="Navega con cuidado para encontrar familias desplazadas en el RV Park">安全地探索 RV Park，尋找需要幫助的家庭</div>
+                    <div style="font-size:18px;font-weight:bold;">🏕️ <span data-en="Level 4: Knowledge-Based Agent" data-zh="第四關：知識庫代理人" data-es="Nivel 4: Agente basado en conocimiento">第四關：知識庫代理人</span></div>
+                    <div style="font-size:12px;color:#fbbf24;margin-top:2px;" data-en="Explore the RV Park safely and find the families who need help" data-zh="安全地探索 RV Park，尋找需要幫助的家庭" data-es="Explora el RV Park con cuidado y encuentra a las familias que necesitan ayuda">安全地探索 RV Park，尋找需要幫助的家庭</div>
                 </div>
     <div id="mission-bar" style="display:flex;gap:10px;justify-content:center;align-items:center;padding:6px 12px;font-size:0.85rem;">
         <span id="m-stage1" style="color:#fbbf24;">🔍 <span data-en="① Find the family" data-zh="① 找到家庭" data-es="① Encuentra a la familia">① 找到家庭</span></span>
@@ -507,13 +507,13 @@
             <div class="info-box">
                 <div class="info-title">📋 <span data-en="Legend" data-zh="圖例" data-es="Leyenda">圖例</span></div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
-                    <div>🧑‍🤝‍🧑 <span data-en="You" data-zh="志工" data-es="Tú">志工</span></div>
+                    <div>🧑‍🤝‍🧑 <span data-en="Volunteer (you)" data-zh="志工" data-es="Voluntario (tú)">志工</span></div>
                     <div>🏠 <span data-en="Family" data-zh="家庭" data-es="Familia">家庭</span></div>
                     <div>🚧 <span data-en="Barrier" data-zh="障礙" data-es="Barrera">障礙</span></div>
                     <div>⚠️ <span data-en="Danger" data-zh="危險" data-es="Peligro">危險</span></div>
-                    <div>💨 <span data-en="Breeze" data-zh="不安" data-es="Brisa">不安</span></div>
-                    <div>😰 <span data-en="Stench · rumor" data-zh="緊張・謠言" data-es="Hedor · rumor">緊張・謠言</span></div>
-                    <div>🗣️ <span data-en="Murmur · barrier" data-zh="雜音・隔閡" data-es="Murmullo · barrera">雜音・隔閡</span></div>
+                    <div>💨 <span data-en="Breeze (unease)" data-zh="不安" data-es="Brisa (inquietud)">不安</span></div>
+                    <div>😰 <span data-en="Stench (tension, rumor)" data-zh="緊張・謠言" data-es="Hedor (tensión, rumor)">緊張・謠言</span></div>
+                    <div>🗣️ <span data-en="Murmur (language barrier)" data-zh="雜音・隔閡" data-es="Murmullo (barrera de idioma)">雜音・隔閡</span></div>
                     <div>👣 <span data-en="Visited" data-zh="已訪" data-es="Visitado">已訪</span></div>
                     <div>✅ <span data-en="Inferred" data-zh="推理" data-es="Inferido">推理</span></div>
                     <div>👻 <span data-en="Rumor source" data-zh="謠言源" data-es="Fuente del rumor">謠言源</span></div>
@@ -637,7 +637,7 @@
     
     <div class="relative z-10 flex flex-wrap gap-4 justify-center" style="margin-bottom: 8%;">
         <button onclick="goToMainMenu()" class="btn btn-secondary" data-en="🏠 Home" data-zh="🏠 主頁" data-es="🏠 Inicio">🏠 主頁</button>
-        <button onclick="goToPrevLevel()" class="btn btn-secondary" data-en="⬅️ Prev Level" data-zh="⬅️ 上一關" data-es="⬅️ Nivel anterior">⬅️ 上一關</button>
+        <button onclick="goToPrevLevel()" class="btn btn-secondary" data-en="⬅️ Previous Level" data-zh="⬅️ 上一關" data-es="⬅️ Nivel anterior">⬅️ 上一關</button>
         <button onclick="backToGame()" class="btn btn-secondary" data-en="← Back to Level 4" data-zh="← 返回第四關" data-es="← Volver al Nivel 4">← 返回第四關</button>
         <button onclick="goToNextLevel()" class="btn btn-primary" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);" data-en="Level 5 →" data-zh="前往第五關 →" data-es="Nivel 5 →">前往第五關 →</button>
     </div>
@@ -1068,7 +1068,7 @@ const RT = {
         need:'Walk around first. The KB is built only from cells you have actually visited.',
         close:'Close', trace:'Proof trace', tryTrace:'Attempt: no empty clause was derived',
         rule:'Safe ⇔ ¬P ∧ ¬W ∧ ¬L (P = danger, W = rumor source, L = language barrier; L, not B, because the textbook uses B for Breeze). Each part needs its own proof.',
-        hP:'¬P no danger', hW:'¬W no rumor source', hL:'¬L no language barrier',
+        hP:'¬P (no danger)', hW:'¬W (no rumor source)', hL:'¬L (no language barrier)',
         safe:'All three proved: this cell is SAFE.', unsafe:'Not all three proved, so we cannot say this cell is safe.' },
   zh: { title:'消解法 · AIMA §7.5', on:'消解法已開啟：點任一格提問。這只是詢問，你不會移動，地圖也不會改變。',
         off:'消解法已關閉', q:'這一格安全嗎？', kb:'知識庫子句數',
@@ -1092,7 +1092,7 @@ const RT = {
         need:'Camina primero. La base de conocimiento se construye solo con las casillas que has visitado.',
         close:'Cerrar', trace:'Traza de la demostración', tryTrace:'Intento: no se derivó la cláusula vacía',
         rule:'Segura ⇔ ¬P ∧ ¬W ∧ ¬L (P = peligro, W = fuente de rumores, L = barrera de idioma; L y no B, porque el libro usa B para la brisa). Cada parte necesita su propia demostración.',
-        hP:'¬P sin peligro', hW:'¬W sin fuente de rumores', hL:'¬L sin barrera de idioma',
+        hP:'¬P (sin peligro)', hW:'¬W (sin fuente de rumores)', hL:'¬L (sin barrera de idioma)',
         safe:'Las tres demostradas: esta casilla es SEGURA.', unsafe:'No se demostraron las tres, así que no podemos decir que esta casilla sea segura.' }
 };
 const rt = () => RT[currentLang] || RT.en;
@@ -1203,8 +1203,9 @@ function cellQuery(x, y) {
     const skipped = Math.max(...q.parts.map(p => p.horn.skipped));
     const exhausted = q.parts.some(p => p.res.exhausted);
     const label = { P: T.hP, W: T.hW, L: T.hL };
+    const colon = { zh: '：', en: ': ', es: ': ' }[currentLang] || ': ';
     const rows = q.parts.map(p =>
-        '<div style="margin:2px 0 2px 10px;font-size:13px">' + label[p.h] + '：'
+        '<div style="margin:2px 0 2px 10px;font-size:13px">' + label[p.h] + colon
       + T.horn + ' ' + badge(p.horn.proved, p.horn.proved ? '✓' : '✗') + ' · '
       + T.res + ' ' + badge(p.res.proved, p.res.proved ? '✓' : '✗') + '</div>').join('');
     // 證明過程：先列第一個沒證出來的部分，都證出來就列 ¬W（謠言源）那一題
@@ -1218,14 +1219,14 @@ function cellQuery(x, y) {
     document.getElementById('res-body').innerHTML =
       '<div style="font-size:15px;margin-bottom:6px;color:#fbbf24">' + T.q + '  <b>(' + x + ',' + y + ')</b></div>'
     + '<div style="font-size:12px;opacity:.8;margin-bottom:8px">' + T.rule + '</div>'
-    + '<div style="font-size:13px;opacity:.75;margin-bottom:8px">' + T.kb + '：' + kb.length + '</div>'
+    + '<div style="font-size:13px;opacity:.75;margin-bottom:8px">' + T.kb + colon + kb.length + '</div>'
     + rows
     + '<div style="margin:8px 0 12px">' + badge(q.safe, q.safe ? T.safe : T.unsafe)
     + '<span style="opacity:.6;font-size:12px"> · ' + T.steps(steps) + '</span>'
     + (skipped ? '<div style="opacity:.8;font-size:12px;margin-top:4px">' + T.skip(skipped) + '</div>' : '')
     + (exhausted ? '<div style="color:#fbbf24;font-size:12px">⚠️ ' + T.cap + '</div>' : '') + '</div>'
     + (lesson ? '<div style="background:rgba(139,92,246,.18);border-left:3px solid #8b5cf6;padding:10px;border-radius:6px;font-size:13px;line-height:1.6;margin-bottom:12px">' + lesson + '</div>' : '')
-    + '<div style="font-size:11px;opacity:.7;margin-bottom:4px">' + (shown.res.proved ? T.trace : T.tryTrace) + ({ zh: '（' + label[shown.h] + '）', en: ' (' + label[shown.h] + ')', es: ' (' + label[shown.h] + ')' }[currentLang] || ' (' + label[shown.h] + ')') + '</div>'
+    + '<div style="font-size:11px;opacity:.7;margin-bottom:4px">' + (shown.res.proved ? T.trace : T.tryTrace) + ({ zh: '（' + label[shown.h] + '）', en: ': ' + label[shown.h], es: ': ' + label[shown.h] }[currentLang] || ': ' + label[shown.h]) + '</div>'
     + '<div style="font-family:monospace;font-size:11px;line-height:1.7;opacity:.8;max-height:170px;overflow:auto">' + tr + '</div>'
     + chainCompareHTML(x, y);
 
