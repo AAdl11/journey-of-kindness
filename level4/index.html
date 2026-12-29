@@ -463,7 +463,7 @@
             <div class="diff-row">
                 <span style="color:white;font-size:13px;font-weight:500;" data-en="Difficulty:" data-zh="難度:" data-es="Dificultad:">難度:</span>
                 <button class="diff-btn active" id="tier-basic" onclick="setTier('basic')"><span data-en="Pure Logic" data-zh="純邏輯" data-es="Lógica pura">純邏輯</span></button>
-                <button class="diff-btn" id="tier-challenge" onclick="setTier('challenge')"><span data-en="Uncertainty" data-zh="不確定" data-es="Incertidumbre">不確定</span></button>
+                <button class="diff-btn" id="tier-challenge" onclick="setTier('challenge')"><span data-en="More Hazards" data-zh="更多危險" data-es="Más peligros">更多危險</span></button>
                 <button class="diff-btn" id="tier-master" onclick="setTier('master')"><span data-en="Unassisted" data-zh="裸推理" data-es="Sin ayuda">裸推理</span></button>
                 <button class="diff-btn" id="diff-6" onclick="setDifficulty(6)"><span class="gate-lock" aria-hidden="true"></span><span data-en="6×6 · Endurance" data-zh="6×6 · 耐力" data-es="6×6 · Resistencia">6×6 · 耐力</span></button>
             </div>
@@ -1062,7 +1062,7 @@ const RT = {
         off:'Resolution mode off', q:'Is this cell safe?', kb:'KB clauses',
         horn:'Horn forward chaining', res:'Resolution (refutation)',
         yes:'PROVED', no:'CANNOT PROVE', skip:n => `Forward chaining skipped ${n} non-Horn ${n === 1 ? 'clause' : 'clauses'}, so it is not complete here: some conclusions that do follow, it cannot reach.`,
-        steps:'resolution steps', cap:'Stopped at the step limit. This does not mean it cannot be proved, only that the search did not finish.',
+        steps:n => `${n} clause pairs checked`, cap:'Stopped at the step limit. This does not mean it cannot be proved, only that the search did not finish.',
         lesson:'Forward chaining is complete only for Horn clauses. A breeze gives P∨P∨…, which has two positive literals — not Horn. That is why it fails here and resolution does not.',
         same:'Both methods prove it. This cell is inside Horn range — no disjunction needed.',
         need:'Walk around first. The KB is built only from cells you have actually visited.',
@@ -1074,7 +1074,7 @@ const RT = {
         off:'消解法已關閉', q:'這一格安全嗎？', kb:'知識庫子句數',
         horn:'Horn 前向鏈結', res:'消解法（反證）',
         yes:'證明成立', no:'無法證明', skip:n => `前向鏈結略過了 ${n} 個非 Horn 子句，所以它在這裡不完備：有些推得出來的結論，它推不到。`,
-        steps:'消解步數', cap:'到了步數上限就先停下來。這不代表證不出來，只是還沒算完。',
+        steps:n => `比對了 ${n} 對子句`, cap:'到了步數上限就先停下來。這不代表證不出來，只是還沒算完。',
         lesson:'前向鏈結只對 Horn 子句完備。一個 breeze 產生 P∨P∨…，有兩個以上正文字，不是 Horn 子句。這就是它在這裡失效、而 Resolution 不會的原因。',
         same:'兩個方法都證得出來。這一格落在 Horn 範圍內，不需要 disjunction。',
         need:'先走幾步。知識庫只用你真正走過的格子建立，不偷看世界真相。',
@@ -1086,7 +1086,7 @@ const RT = {
         off:'Modo resolución desactivado', q:'¿Es segura esta casilla?', kb:'cláusulas en la KB',
         horn:'Encadenamiento hacia adelante (Horn)', res:'Resolución (refutación)',
         yes:'DEMOSTRADO', no:'NO SE PUEDE DEMOSTRAR', skip:n => `El encadenamiento hacia adelante omitió ${n} ${n === 1 ? 'cláusula' : 'cláusulas'} no Horn, así que aquí no es completo: hay conclusiones que sí se siguen y no las alcanza.`,
-        steps:'pasos de resolución', cap:'Se detuvo en el límite de pasos. Esto no significa que no se pueda demostrar, solo que la búsqueda no terminó.',
+        steps:n => `se compararon ${n} pares de cláusulas`, cap:'Se detuvo en el límite de pasos. Esto no significa que no se pueda demostrar, solo que la búsqueda no terminó.',
         lesson:'El encadenamiento hacia adelante solo es completo para cláusulas de Horn. Una brisa produce P∨P∨…, con dos literales positivos — no es Horn. Por eso falla aquí y la resolución no.',
         same:'Ambos métodos lo demuestran. Esta casilla está dentro del alcance de Horn.',
         need:'Camina primero. La base de conocimiento se construye solo con las casillas que has visitado.',
@@ -1221,7 +1221,7 @@ function cellQuery(x, y) {
     + '<div style="font-size:13px;opacity:.75;margin-bottom:8px">' + T.kb + '：' + kb.length + '</div>'
     + rows
     + '<div style="margin:8px 0 12px">' + badge(q.safe, q.safe ? T.safe : T.unsafe)
-    + '<span style="opacity:.6;font-size:12px"> — ' + steps + ' ' + T.steps + '</span>'
+    + '<span style="opacity:.6;font-size:12px"> · ' + T.steps(steps) + '</span>'
     + (skipped ? '<div style="opacity:.8;font-size:12px;margin-top:4px">' + T.skip(skipped) + '</div>' : '')
     + (exhausted ? '<div style="color:#fbbf24;font-size:12px">⚠️ ' + T.cap + '</div>' : '') + '</div>'
     + (lesson ? '<div style="background:rgba(139,92,246,.18);border-left:3px solid #8b5cf6;padding:10px;border-radius:6px;font-size:13px;line-height:1.6;margin-bottom:12px">' + lesson + '</div>' : '')
