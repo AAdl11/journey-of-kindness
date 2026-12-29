@@ -243,6 +243,7 @@
             font-size: 16px;
         }
         .story-box.show { display: block; }
+        #completion-lock-msg:empty { display: none; }
         
         /* Family Image - RESPONSIVE */
         .family-img {
@@ -378,6 +379,13 @@
             .info-box { padding: 8px; margin-bottom: 8px; }
             .scroll-box { max-height: 130px; }
             .family-img { width: min(100%, 260px); max-width: 100%; }
+            /* 12/29 走查：手機點按目標至少 44px；語言鈕變高，遊戲畫面和靜心之門往下讓出空間，標題才不會被語言鈕蓋住 */
+            .lang-btn { min-height: 44px; min-width: 44px; }
+            #game-screen { padding-top: 60px !important; }
+            .header-bar > button:first-child { min-height: 44px; }
+            .diff-btn { min-height: 44px; }
+            #ataraxy-screen { padding-top: 60px; }
+            #ataraxy-screen .btn, #completion-menu .btn, .ctrl-btn { min-height: 44px; }
         }
 
         @media (orientation: landscape) and (max-height: 600px) {
@@ -593,6 +601,7 @@
             <button class="btn btn-secondary" onclick="choosePostMission('ai_demo')" data-en="🤖 Watch AI demo" data-zh="🤖 觀看 AI 演示" data-es="🤖 Ver demo de IA">🤖 觀看 AI 演示</button>
             <button class="btn btn-secondary" onclick="choosePostMission('new_world')" data-en="🎲 New world" data-zh="🎲 新世界" data-es="🎲 Mundo nuevo">🎲 新世界</button>
             <button class="btn btn-secondary" id="post-endurance" onclick="choosePostMission('endurance')"><span class="gate-lock" aria-hidden="true"></span><span data-en="🧭 6×6 endurance" data-zh="🧭 6×6 耐力挑戰" data-es="🧭 Resistencia 6×6">🧭 6×6 耐力挑戰</span></button>
+            <div id="completion-lock-msg" aria-live="polite" style="grid-column:1/-1;text-align:center;color:#fde68a;"></div>
             <button class="btn btn-primary" style="grid-column:1/-1;" onclick="choosePostMission('ataraxy')" data-en="🙏 Enter Ataraxy Portico" data-zh="🙏 進入靜心之門" data-es="🙏 Entrar al Portal de la Serenidad">🙏 進入靜心之門</button>
         </div>
     </div>
@@ -785,6 +794,7 @@ function playMistClearSound() {
 function setLang(lang) {
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    try { localStorage.setItem('jok-lang', lang); } catch (_) {}
     document.getElementById('lang-en').classList.toggle('active', lang === 'en');
     document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
     document.getElementById('lang-es').classList.toggle('active', lang === 'es');
@@ -2070,6 +2080,8 @@ function showCompletionMenu(stats) {
         es: `Pasos: ${stats.steps} · Casillas seguras: ${stats.safe} · Demostradas hacia atrás: ${stats.bc} · Hechos KB: ${stats.kb} · Puntos: +${stats.bonus}`
     };
     document.getElementById('completion-stats').textContent = labels[currentLang] || labels.en;
+    const lockMsg = document.getElementById('completion-lock-msg');
+    if (lockMsg) lockMsg.textContent = '';
     renderGateLocks();
     document.getElementById('completion-menu').style.display = 'flex';
 }
@@ -2080,6 +2092,12 @@ function closeCompletionMenu() {
 
 function choosePostMission(choice) {
     track('post_complete_choice', { choice, tier: TIER, grid: GRID_SIZE });
+    // 6×6 還鎖著：選單留著（不然沒有路回到靜心之門），上鎖提示顯示在選單裡
+    if (choice === 'endurance' && enduranceLocked()) {
+        const lockMsg = document.getElementById('completion-lock-msg');
+        if (lockMsg) lockMsg.textContent = '🔒 ' + JokCoins.text('needFmt', currentLang, { n: GATE_ENDURANCE, m: JokCoins.total() });
+        return;
+    }
     closeCompletionMenu();
     if (choice === 'reset') {
         resetGame();
@@ -2143,6 +2161,11 @@ function goBack() {
 // ═══════════════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
     newRandomWorld();
+    // 首頁存的語言（jok-lang）開場就套用；沒存就維持中文
+    try {
+        const savedLang = localStorage.getItem('jok-lang');
+        if (['en', 'zh', 'es'].includes(savedLang)) setLang(savedLang);
+    } catch (_) {}
     console.log('Level 4 KB-Agent Final Version loaded!');
     console.log('Use WASD/Arrows to move, SPACE to select the Clarity Treasure');
 });
