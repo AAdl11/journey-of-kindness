@@ -82,9 +82,10 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         }
         
-        .prob-bar-container { width: 100%; height: 20px; background: linear-gradient(to right, #dcfce7, #fef9c3, #fee2e2); border-radius: 10px; overflow: hidden; position: relative; border: 2px solid rgba(0,0,0,0.1); }
+        .prob-bar-container { width: 100%; height: 20px; background: linear-gradient(to right, #dcfce7, #fef9c3, #fee2e2); border-radius: 10px; overflow: visible; position: relative; border: 2px solid rgba(0,0,0,0.1); }
         .prob-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); border-radius: 8px; transition: width 0.5s ease; }
-        .prob-indicator { position: absolute; top: -6px; transform: translateX(-50%); font-size: 1.2rem; }
+        /* 12/29 走查：💗 不再被機率條裁掉（條本身不裁切，💗 置中在條上） */
+        .prob-indicator { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 1.2rem; line-height: 1; }
         
         .dialogue-text { font-size: 1.4rem; line-height: 1.8; color: #374151; font-weight: 500; }
         
@@ -230,6 +231,18 @@
             #ataraxy-screen { justify-content: flex-start; overflow-y: auto; padding: 64px 12px 24px; }
             .breath-ring { width: 100px; height: 100px; }
             .jingsi-card { padding: 1rem; }
+
+            /* 12/29 走查：手機點按目標至少 44px；語言鈕變高，遊戲畫面和結果卡往下讓出空間 */
+            .lang-btn { min-height: 44px; min-width: 44px; }
+            .music-toggle { width: 44px; height: 44px; }
+            .nav-btn { min-height: 44px; }
+            .btn-override { min-height: 44px; }
+            #game-screen { padding-top: 64px; }
+            .result-overlay { padding-top: 64px; }
+            /* 西文「🔄 Borrar」不斷成兩行 */
+            button[onclick="clearSelection()"] { white-space: nowrap; flex-shrink: 0; }
+            /* 金幣提示放在語言鈕下面，不蓋住語言鈕 */
+            .jok-coin-toast { top: 64px !important; }
         }
 
         /* Phone landscape: use the short screen efficiently and keep vertical scroll available. */
@@ -615,9 +628,10 @@ function renderBayesCpt(c) {
     box.innerHTML = h;
 }
 
-function setLang(lang) {
+function setLang(lang, noSave) {
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    if (!noSave) { try { localStorage.setItem('jok-lang', lang); } catch (_) {} }
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', (lang==='en'&&btn.textContent.trim()==='EN')||(lang==='zh'&&btn.textContent.trim()==='中文')||(lang==='es'&&btn.textContent.trim()==='ES')));
     document.querySelectorAll('[data-en][data-zh]').forEach(el => el.textContent = el.getAttribute('data-'+lang) || el.getAttribute('data-en'));
     if(document.getElementById('game-screen').classList.contains('active')) renderCharacters();
@@ -675,8 +689,9 @@ function askVisitPrediction(c, then) {
     if (typeof JokPredict === 'undefined' || state.round !== 1 || state.currentVisitIndex !== 0 || c.visited) return then();
     const d = l5VisitPreview(c);
     const nm = l => c.name[l] || c.name.en;
-    // 中文句子裡：英文名字前後留空格（Maria），中文名字不留（陳奶奶）
-    const zhName = /^[\x00-\x7F]+$/.test(nm('zh')) ? ` ${nm('zh')} ` : nm('zh');
+    // 中文句子裡：英文名字前後留空格（Maria），中文名字不留（陳奶奶）；中英混合的名字只在英文那一端留（Johnson 先生）
+    const zn = nm('zh');
+    const zhName = (/^[\x00-\x7F]/.test(zn) ? ' ' : '') + zn + (/[\x00-\x7F]$/.test(zn) ? ' ' : '');
     JokPredict.ask({
         id: 'l5-first-visit', level: 5, lang: currentLang,
         question: { zh: `先猜：加上剛才聽到的事，網路算${zhName}需要關懷的機率會怎麼變？`, en: `First, guess: with what you just heard, what happens to the network's probability that ${nm('en')} needs care?`, es: `Primero, adivina: con lo que acabas de escuchar, ¿qué pasa con la probabilidad, según la red, de que ${nm('es')} necesite cuidado?` },
@@ -942,7 +957,13 @@ function goToNextLevel() {
     window.location.href = '../level6/index.html'; 
 }
 
-document.addEventListener('DOMContentLoaded', () => setLang('zh'));
+// 首頁存的語言（jok-lang）開場就套用；沒存就維持中文
+document.addEventListener('DOMContentLoaded', () => {
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('jok-lang'); } catch (_) {}
+    const ok = ['en', 'zh', 'es'].includes(savedLang);
+    setLang(ok ? savedLang : 'zh', !ok);
+});
 </script>
 <script>
 window.jokAnalytics = (function(level) {
