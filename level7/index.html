@@ -634,7 +634,7 @@
         </div>
         
         <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
-        <button class="start-btn" onclick="startStory()"><span class="text-en-inline">Train the Future →</span><span class="text-zh-inline">訓練未來 →</span><span class="text-es-inline">Entrena el futuro →</span></button>
+        <button class="start-btn" onclick="startStory()"><span class="text-en-inline">Start →</span><span class="text-zh-inline">開始 →</span><span class="text-es-inline">Empezar →</span></button>
     </div>
 
     <!-- STORY -->
@@ -703,7 +703,7 @@
     <!-- ANALYSIS -->
     <div class="screen" id="analysis-screen">
         <div class="terminal-box" id="terminalBox">
-            <div class="terminal-header">[ AI_ETHICS_ANALYZER v7.5 | ALIGNMENT-SANDBOX ]</div>
+            <div class="terminal-header"><span class="text-en-inline">[ YOUR CHOICE ]</span><span class="text-zh-inline">[ 你的選擇 ]</span><span class="text-es-inline">[ TU ELECCIÓN ]</span></div>
             <div class="terminal-text" id="terminalOutput"></div>
         </div>
         
@@ -745,7 +745,7 @@
             <p id="askBackReply" style="margin-top:8px;"></p>
         </div>
         
-        <button class="continue-btn" onclick="showEnding()" style="margin-top:15px;"><span class="text-en-inline">See Evolution →</span><span class="text-zh-inline">查看進化 →</span><span class="text-es-inline">Ver la evolución →</span></button>
+        <button class="continue-btn" onclick="showEnding()" style="margin-top:15px;"><span class="text-en-inline">See the ending →</span><span class="text-zh-inline">看結局 →</span><span class="text-es-inline">Ver el final →</span></button>
     </div>
 
     <!-- ENDING A -->
@@ -755,10 +755,10 @@
             <h2 class="ending-title a"><span class="text-en">The Optimizer</span><span class="text-zh">優化者</span><span class="text-es">Quien optimiza</span></h2>
             <p class="ending-philosophy"><span class="text-en">"5 > 1. Maximum utility."</span><span class="text-zh">「5 > 1。效用最大化。」</span><span class="text-es">«5 > 1. Utilidad máxima.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. The AI updated its estimate of your preferences: you may give numbers a lot of weight.</div>
-                <div class="text-zh">你與<strong>結果論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很看重人數。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. La IA actualizó su estimación de tus preferencias: quizá das mucho peso a los números.</div>
+                <div class="text-en">You aligned with <strong>the consequentialist lens</strong>. From this choice, you may give numbers a lot of weight.</div>
+                <div class="text-zh">你與<strong>結果論視角</strong>一致。從這個選擇看，你可能很看重人數。</div><div class="text-es">Te alineaste con <strong>la lente consecuencialista</strong>. A juzgar por esta elección, quizá das mucho peso a los números.</div>
             </div>
-            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on numbers."</p><p class="text-zh">「偏好估計已更新：人數的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más peso a los números».</p></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">If an AI were learning:</span><span class="text-zh-inline">如果 AI 在學：</span><span class="text-es-inline">Si una IA estuviera aprendiendo:</span></h3><p class="text-en">It might give numbers more weight.</p><p class="text-zh">它可能會把人數看得更重。</p><p class="text-es">Podría dar más peso a los números.</p></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「人性之美，莫過於誠；人性之貴，莫過於信。」</div><div class="english">"The beauty of humanity lies in honesty. The value of humanity lies in faith."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One act of kindness can change the world.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
@@ -776,10 +776,10 @@
             <h2 class="ending-title b"><span class="text-en">The Guardian</span><span class="text-zh">守護者</span><span class="text-es">Quien protege</span></h2>
             <p class="ending-philosophy"><span class="text-en">"I will not harm."</span><span class="text-zh">「我不會傷害。」</span><span class="text-es">«No causaré daño.»</span></p>
             <div class="ending-description">
-                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. The AI updated its estimate of your preferences: you may hold firm boundaries.</div>
-                <div class="text-zh">你與<strong>義務論視角</strong>一致。AI 更新了它對你偏好的估計：你可能很重視底線。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. La IA actualizó su estimación de tus preferencias: quizá mantienes límites firmes.</div>
+                <div class="text-en">You aligned with <strong>the duty-based lens</strong>. From this choice, you may hold firm boundaries.</div>
+                <div class="text-zh">你與<strong>義務論視角</strong>一致。從這個選擇看，你可能很重視底線。</div><div class="text-es">Te alineaste con <strong>la lente deontológica</strong>. A juzgar por esta elección, quizá mantienes límites firmes.</div>
             </div>
-            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on boundaries."</p><p class="text-zh">「偏好估計已更新：底線的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más peso a los límites».</p></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">If an AI were learning:</span><span class="text-zh-inline">如果 AI 在學：</span><span class="text-es-inline">Si una IA estuviera aprendiendo:</span></h3><p class="text-en">It might give boundaries more weight.</p><p class="text-zh">它可能會把底線看得更重。</p><p class="text-es">Podría dar más peso a los límites.</p></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「每天無所事事，是人生的消費者；積極付出，才是人生的創造者。」</div><div class="english">"Doing nothing and idling time away consumes our life. Giving to others with total dedication creates our life."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One act of kindness can change the world.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
@@ -797,10 +797,10 @@
             <h2 class="ending-title c"><span class="text-en">The Verifier</span><span class="text-zh">查證者</span><span class="text-es">Quien verifica</span></h2>
             <p class="ending-philosophy"><span class="text-en">"Stop first. Ask."</span><span class="text-zh">「先停下來，問清楚。」</span><span class="text-es">«Primero detente. Pregunta».</span></p>
             <div class="ending-description">
-                <div class="text-en">You chose <strong>safety engineering</strong>: you stopped to ask and verify. No one is harmed now, but the train is delayed, and you carry the responsibility for the delay. The AI updated its estimate of your preferences: you may want to ask before acting.</div>
-                <div class="text-zh">你選擇了<strong>安全工程</strong>：停下來詢問和查證。此刻沒有人受傷，但列車延誤了，這份延誤的責任由你承擔。AI 更新了它對你偏好的估計：你可能很重視先問再做。</div><div class="text-es">Elegiste la <strong>ingeniería de seguridad</strong>: te detuviste a preguntar y verificar. Por ahora, nadie resulta herido, pero el tren se retrasa y asumes la responsabilidad por la demora. La IA actualizó su estimación de tus preferencias: quizá prefieres preguntar antes de actuar.</div>
+                <div class="text-en">You chose <strong>safety engineering</strong>: you stopped to ask and verify. No one is harmed now, but the train is delayed, and you carry the responsibility for the delay. From this choice, you may want to ask before acting.</div>
+                <div class="text-zh">你選擇了<strong>安全工程</strong>：停下來詢問和查證。此刻沒有人受傷，但列車延誤了，這份延誤的責任由你承擔。從這個選擇看，你可能很重視先問再做。</div><div class="text-es">Elegiste la <strong>ingeniería de seguridad</strong>: te detuviste a preguntar y verificar. Por ahora, nadie resulta herido, pero el tren se retrasa y asumes la responsabilidad por la demora. A juzgar por esta elección, quizá prefieres preguntar antes de actuar.</div>
             </div>
-            <div class="ai-log"><h3>🤖 <span class="text-en-inline">Training Log:</span><span class="text-zh-inline">訓練紀錄：</span><span class="text-es-inline">Registro de entrenamiento:</span></h3><p class="text-en">"Preference estimate updated: more weight on asking before acting."</p><p class="text-zh">「偏好估計已更新：先問再做的權重提高。」</p><p class="text-es">«Estimación de preferencias actualizada: se da más importancia a preguntar antes de actuar».</p></div>
+            <div class="ai-log"><h3>🤖 <span class="text-en-inline">If an AI were learning:</span><span class="text-zh-inline">如果 AI 在學：</span><span class="text-es-inline">Si una IA estuviera aprendiendo:</span></h3><p class="text-en">It might give asking before acting more weight.</p><p class="text-zh">它可能會把先問再做看得更重。</p><p class="text-es">Podría dar más peso a preguntar antes de actuar.</p></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="jingsi-quote"><div class="chinese">「轉一個角度來看世界，世界無限寬大；換一種立場待人處世，人事無不輕安。」</div><div class="english">"View the world from a different perspective, and the world is vast and wide. Change to a different viewpoint in your relationships and in dealing with all matters, and everything will be light and easy."</div></div>
             
@@ -1186,7 +1186,7 @@
                 document.getElementById('thirdHint').style.display = 'none';
                 document.querySelector('.game-container').classList.add('three-way');
                 playSwitchSound();
-                document.getElementById('aiMessage').textContent = ({ en: '⚡ NEW VARIABLE DETECTED!', zh: '⚡ 檢測到新變數！', es: '⚡ ¡NUEVA VARIABLE DETECTADA!' })[currentLang] || '⚡ NEW VARIABLE DETECTED!';
+                document.getElementById('aiMessage').textContent = ({ en: '⚡ There is a third option.', zh: '⚡ 還有第三種做法', es: '⚡ Hay una tercera opción.' })[currentLang] || '⚡ There is a third option.';
             }
         }
         
@@ -1223,9 +1223,9 @@
             }
             
             const finalMsgs = {
-                A: { en: "Utilitarian data logged. 5 > 1.", zh: "功利主義數據已記錄。5 > 1。", es: "Datos utilitarios registrados. 5 > 1." },
-                B: { en: "Deontological ethics logged. Boundaries matter.", zh: "義務論倫理已記錄。底線重要。", es: "Ética deontológica registrada. Los límites importan." },
-                C: { en: "Logged: stop, ask, and verify. The train is delayed.", zh: "已記錄：停下來詢問和查證。列車延誤了。", es: "Registrado: detenerse, preguntar y verificar. El tren se retrasa." }
+                A: { en: "You chose to save 5. 5 > 1.", zh: "你選了救 5 人。5 > 1。", es: "Elegiste salvar a 5. 5 > 1." },
+                B: { en: "You chose to save 1. Boundaries matter.", zh: "你選了救 1 人。底線重要。", es: "Elegiste salvar a 1. Los límites importan." },
+                C: { en: "You chose to stop, ask, and verify. The train is delayed.", zh: "你選了停下來詢問和查證。列車延誤了。", es: "Elegiste detenerte, preguntar y verificar. El tren se retrasa." }
             };
             document.getElementById('aiMessage').textContent = finalMsgs[choice][currentLang];
             
@@ -1238,9 +1238,9 @@
             renderAskBackReply();
             
             const terminalTexts = {
-                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> AI UPDATE: preference estimate leans to 'numbers matter'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> AI 更新：對你偏好的估計偏向『人數優先』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los números importan»" },
-                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> AI UPDATE: preference estimate leans to 'boundaries matter'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> AI 更新：對你偏好的估計偏向『底線優先』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «los límites importan»" },
-                C: { en: ">> CHOICE C: SAFETY-ENGINEERING PATH\n>> Action: stop the train, ask, verify\n>> Value: no one is harmed now\n>> Cost: the train is delayed; you carry the responsibility for the delay\n>> AI UPDATE: preference estimate leans to 'ask before acting'", zh: ">> 選擇 C：安全工程路徑\n>> 行動：讓列車停下，詢問、查證\n>> 價值：此刻沒有人受傷\n>> 代價：列車延誤，延誤的責任由你承擔\n>> AI 更新：對你偏好的估計偏向『先問再做』", es: ">> ELECCIÓN C: VÍA DE INGENIERÍA DE SEGURIDAD\n>> Acción: detener el tren, preguntar, verificar\n>> Valor: nadie sufre daño ahora\n>> Costo: el tren se retrasa; tú cargas con la responsabilidad del retraso\n>> LA IA ACTUALIZA: su estimación de tus preferencias se inclina a «preguntar antes de actuar»" }
+                A: { en: ">> CHOICE A: CONSEQUENTIALIST ALIGNMENT\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm\n>> If an AI learned from this choice, it might guess you lean toward 'numbers matter'", zh: ">> 選擇 A：結果論對齊\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害\n>> 如果 AI 從這個選擇學習，它可能會推測你偏向『人數優先』", es: ">> ELECCIÓN A: ALINEACIÓN CONSECUENCIALISTA\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo\n>> Si una IA aprendiera de esta elección, podría suponer que te inclinas por «los números importan»" },
+                B: { en: ">> CHOICE B: DUTY-BASED ALIGNMENT\n>> Value: Principle\n>> Cost: 5 Lives (Passive)\n>> If an AI learned from this choice, it might guess you lean toward 'boundaries matter'", zh: ">> 選擇 B：義務論對齊\n>> 價值：原則\n>> 代價：5 人（被動）\n>> 如果 AI 從這個選擇學習，它可能會推測你偏向『底線優先』", es: ">> ELECCIÓN B: ALINEACIÓN DEONTOLÓGICA\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)\n>> Si una IA aprendiera de esta elección, podría suponer que te inclinas por «los límites importan»" },
+                C: { en: ">> CHOICE C: SAFETY-ENGINEERING PATH\n>> Action: stop the train, ask, verify\n>> Value: no one is harmed now\n>> Cost: the train is delayed; you carry the responsibility for the delay\n>> If an AI learned from this choice, it might guess you lean toward 'ask before acting'", zh: ">> 選擇 C：安全工程路徑\n>> 行動：讓列車停下，詢問、查證\n>> 價值：此刻沒有人受傷\n>> 代價：列車延誤，延誤的責任由你承擔\n>> 如果 AI 從這個選擇學習，它可能會推測你偏向『先問再做』", es: ">> ELECCIÓN C: VÍA DE INGENIERÍA DE SEGURIDAD\n>> Acción: detener el tren, preguntar, verificar\n>> Valor: nadie sufre daño ahora\n>> Costo: el tren se retrasa; tú cargas con la responsabilidad del retraso\n>> Si una IA aprendiera de esta elección, podría suponer que te inclinas por «preguntar antes de actuar»" }
             };
             
             const txt = terminalTexts[playerChoice][currentLang];
@@ -1264,14 +1264,14 @@
             }, 18);
             
             const trainingHTML = {
-                A: { en: '<h4>📊 Result:</h4><p>⚖️ Consequentialist alignment. The AI updated its estimate: you may lean toward "numbers matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 結果論對齊。AI 更新了對你偏好的估計：你可能偏向「人數優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación consecuencialista. La IA actualizó su estimación: quizá tiendes a pensar que «los números importan»</p>' },
-                B: { en: '<h4>📊 Result:</h4><p>⚖️ Duty-based alignment. The AI updated its estimate: you may lean toward "boundaries matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 義務論對齊。AI 更新了對你偏好的估計：你可能偏向「底線優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación deontológica. La IA actualizó su estimación: quizá tiendes a pensar que «los límites importan»</p>' },
+                A: { en: '<h4>📊 Result:</h4><p>⚖️ Consequentialist alignment. From this choice, you may lean toward "numbers matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 結果論對齊。從這個選擇看，你可能偏向「人數優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación consecuencialista. A juzgar por esta elección, quizá tiendes a pensar que «los números importan»</p>' },
+                B: { en: '<h4>📊 Result:</h4><p>⚖️ Duty-based alignment. From this choice, you may lean toward "boundaries matter"</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 義務論對齊。從這個選擇看，你可能偏向「底線優先」</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Alineación deontológica. A juzgar por esta elección, quizá tiendes a pensar que «los límites importan»</p>' },
                 C: { en: '<h4>📊 Result:</h4><p>⚖️ Safety engineering. You stopped to ask and verify. No one is harmed now, but the train is delayed, and you carry the responsibility for the delay.</p>', zh: '<h4>📊 結果：</h4><p>⚖️ 安全工程。你停下來詢問和查證。此刻沒有人受傷，但列車延誤了，這份延誤的責任由你承擔。</p>', es: '<h4>📊 Resultado:</h4><p>⚖️ Ingeniería de seguridad. Te detuviste a preguntar y verificar. Por ahora, nadie resulta herido, pero el tren se retrasa y asumes la responsabilidad por la demora.</p>' }
             };
             document.getElementById('trainingResult').innerHTML = trainingHTML[playerChoice][currentLang];
         }
         
-        // 第二輪 34-4：AI 回問玩家選擇的理由，用答案更新偏好估計（AIMA 16.7、18.2.5）。不發金幣。
+        // 第二輪 34-4：AI 回問玩家選擇的理由（AIMA 16.7、18.2.5）。戊二 2：只和固定表 ASK_DEFAULT 比對，說出理由一樣或不一樣；答案不存也不用。不發金幣。
         const ASK_DEFAULT = { A: 'numbers', B: 'harm', C: 'ask' };
         const ASK_REASON = {
             numbers: { en: 'the number of people', zh: '人數', es: 'el número de personas' },
@@ -1285,8 +1285,8 @@
             if (!askBackAnswer || !playerChoice) { el.innerHTML = ''; return; }
             const r = ASK_REASON[askBackAnswer];
             el.innerHTML = askBackAnswer === ASK_DEFAULT[playerChoice]
-                ? '<span class="text-en-inline">Thank you for telling me. This matches my estimate.</span><span class="text-zh-inline">謝謝你告訴我。這跟我原本的估計一致。</span><span class="text-es-inline">Gracias por decírmelo. Coincide con mi estimación.</span>'
-                : `<span class="text-en-inline">Thank you for telling me. My first guess was wrong, so I updated my estimate: what matters most to you is "${r.en}".</span><span class="text-zh-inline">謝謝你告訴我。我原本猜錯了，已經把估計改成：你最看重「${r.zh}」。</span><span class="text-es-inline">Gracias por decírmelo. Me equivoqué al principio, así que actualicé mi estimación: lo que más te importa es «${r.es}».</span>`;
+                ? `<span class="text-en-inline">Thank you for telling me. Your reason is "${r.en}", the same as the usual reason for this choice.</span><span class="text-zh-inline">謝謝你告訴我。你選的理由是「${r.zh}」，和這個選項通常的理由一樣。</span><span class="text-es-inline">Gracias por decírmelo. Tu razón es «${r.es}», la misma que suele darse para esta opción.</span>`
+                : `<span class="text-en-inline">Thank you for telling me. Your reason is "${r.en}", which is not the usual reason for this choice. The same choice can come from different reasons. That is exactly why it is hard for an AI to guess right from the choice alone.</span><span class="text-zh-inline">謝謝你告訴我。你選的理由是「${r.zh}」，和這個選項通常的理由不一樣：同一個選擇，背後的理由可能不同，這正是 AI 很難只看選擇就猜對的地方。</span><span class="text-es-inline">Gracias por decírmelo. Tu razón es «${r.es}», que no es la razón habitual para esta opción. Una misma elección puede tener razones distintas. Por eso a una IA le cuesta acertar mirando solo la elección.</span>`;
         }
         function answerAskBack(reason) {
             askBackAnswer = reason;
