@@ -179,22 +179,6 @@
             padding: 30px;
         }
         
-        /* === 分數條 === */
-        .score-bar { 
-            height: 12px; 
-            border-radius: 6px; 
-            background: #e5e7eb; 
-            overflow: hidden; 
-        }
-        .score-fill { 
-            height: 100%; 
-            border-radius: 6px; 
-            transition: width 1s ease-out; 
-        }
-        .score-high { background: linear-gradient(90deg, #22c55e, #16a34a); }
-        .score-mid { background: linear-gradient(90deg, #f59e0b, #ea580c); }
-        .score-low { background: linear-gradient(90deg, #ef4444, #dc2626); }
-        
         /* === 零用錢圖表 === */
         .money-chart {
             display: flex;
@@ -491,9 +475,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">Lily Chen</h3>
-                            <span class="bg-green-100 text-green-700 px-4 py-1 rounded-full font-bold">95%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-high" style="width: 95%"></div></div>
                         <p class="font-medium" data-l6-card="Lily"></p>
                     </div>
                 </div>
@@ -506,9 +488,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">DeShawn Brown</h3>
-                            <span class="bg-amber-100 text-amber-700 px-4 py-1 rounded-full font-bold">45%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-mid" style="width: 45%"></div></div>
                         <p class="font-medium" data-l6-card="DeShawn"></p>
                     </div>
                 </div>
@@ -521,9 +501,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">Marcus Williams</h3>
-                            <span class="bg-red-100 text-red-700 px-4 py-1 rounded-full font-bold">12%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-low" style="width: 12%"></div></div>
                         <p class="font-medium" data-l6-card="Marcus"></p>
                     </div>
                 </div>
@@ -543,7 +521,7 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-pink-300 to-pink-500 flex items-center justify-center text-5xl mx-auto mb-3 shadow-xl">👧</div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">Lily Chen</h2>
-                <p class="text-green-600 font-bold text-lg">95% — <span data-zh="系統強烈推薦" data-en="Highly Recommended" data-es="Muy recomendada por el sistema">系統強烈推薦</span></p>
+                <p class="font-bold text-lg" data-l6-card="Lily"></p>
             </div>
             
             <!-- FOL 查詢 -->
@@ -585,7 +563,7 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 flex items-center justify-center text-5xl mx-auto mb-3 shadow-xl">👦</div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">DeShawn Brown</h2>
-                <p class="text-amber-600 font-bold text-lg">45% — <span data-zh="待定審核" data-en="Pending Review" data-es="Revisión pendiente">待定審核</span></p>
+                <p class="font-bold text-lg" data-l6-card="DeShawn"></p>
             </div>
             
             <!-- FOL 查詢 -->
@@ -631,7 +609,7 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 mx-auto mb-3 shadow-xl overflow-hidden"><img class="character-portrait" src="assets/images/l6_marcus_portrait.webp" alt="Marcus Williams"></div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">Marcus Williams</h2>
-                <p class="text-red-600 font-bold text-lg">12% — <span data-zh="系統判定：不符資格" data-en="System: INELIGIBLE" data-es="Sistema: NO ELEGIBLE">系統判定：不符資格</span></p>
+                <p class="font-bold text-lg" data-l6-card="Marcus"></p>
             </div>
             
             <!-- FOL 查詢 -->

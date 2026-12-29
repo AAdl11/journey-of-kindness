@@ -149,6 +149,12 @@ assert(!/走廊|hallway|pasillo|等不及|兩三天|黃淑玲/.test(html), 'open
 assert(!/data-(?:zh|en|es)="[^"]*(?:分數|Score|Puntos)[^"]*"/.test(html), 'Level 6 has no score variable, so no score line may be shown');
 assert(!/[>"](?:分數|Score|Puntos)\s*[:：]?\s*\+\d/.test(html), 'no hardcoded score bonus text in Level 6');
 
+// 丁二 2：FOL 只回答推得出／推不出，不產生百分比；申請者卡片和詳情頁只留系統判定的字
+assert(!/score-bar|score-fill|\b(?:95|45|12)%/.test(html), 'applicant cards and detail pages must not show percentages or score bars');
+for (const person of ['Lily', 'DeShawn', 'Marcus']) {
+  assert.strictEqual((html.match(new RegExp(`data-l6-card="${person}"`, 'g')) || []).length, 2, `${person}: card and detail page both show the FOL verdict`);
+}
+
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
