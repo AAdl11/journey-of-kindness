@@ -1,5 +1,6 @@
-// 丁一 4: Level 8 Act 2 pruning question. The correct branch is computed live by Alpha-Beta:
-// the root branch whose skipped ÷ total node share is highest; ties all count.
+// 丁一 4 / 戊一 1: Level 8 Act 2 pruning question. The correct branch is computed live by Alpha-Beta:
+// the question asks which branch has the MOST skipped nodes, so the answer is the root branch whose
+// skipped node COUNT is highest (not the share); ties all count.
 // Run: node tests/l8-prune-quiz.test.cjs   (exit 0 = pass)
 'use strict';
 const assert = require('node:assert/strict');
@@ -42,8 +43,8 @@ function oracle(state) {
     }
     return { total, skipped: total - explored };
   });
-  const top = Math.max(...out.map(b => b.skipped / b.total));
-  return { out, correct: out.map((b, i) => (Math.abs(b.skipped / b.total - top) < 1e-12 ? i : -1)).filter(i => i >= 0) };
+  const top = Math.max(...out.map(b => b.skipped));
+  return { out, correct: out.map((b, i) => (b.skipped === top ? i : -1)).filter(i => i >= 0) };
 }
 
 function variant(fn) { const s = E.initState('A1F'); fn(s); return s; }
@@ -52,8 +53,8 @@ const cases = [
   { name: 'Act 2 position (A1F)', state: E.initState('A1F'), expect: [2], facts: 'N 19/36, E 8/42, WAIT 27/43' },
   { name: 'volunteer starts one tile east', state: variant(s => { s.pos = [1, 2]; }), expect: [1] },
   { name: 'one more time unit', state: variant(s => { s.T = 4; }), expect: [0] },
-  // ratio, not raw count: Down skips the most nodes (41) but Wait skips the larger share (40/63 > 41/65)
-  { name: 'south road open (ratio beats raw count)', state: variant(s => { s.preClosed = ['1,0|1,1', '1,2|2,2', '0,0|0,1']; }), expect: [3] },
+  // raw count, not ratio (戊一 1): Down skips the most nodes (41 of 65) even though Wait skips the larger share (40/63)
+  { name: 'south road open (raw count beats ratio: Down 41)', state: variant(s => { s.preClosed = ['1,0|1,1', '1,2|2,2', '0,0|0,1']; }), expect: [2], facts: 'N 21/39, E 9/45, S 41/65, WAIT 40/63' },
   { name: 'Engine has no road closure (nothing skipped, all tie)', state: variant(s => { s.budgets = { ROAD_CLOSE: 0, SUPPLY_DELAY: 0, FOG: 0 }; }), expect: [0, 1, 2] },
 ];
 

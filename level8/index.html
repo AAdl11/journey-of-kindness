@@ -1033,8 +1033,8 @@ function startAct2() {
   });
   document.getElementById('tree-actions').innerHTML = '';
 }
-/* Board item 4: the answer is computed live by Alpha-Beta on this position: the root branch(es) with the
-   highest skipped ÷ total node share. Ties all count; any other pick is judged wrong. */
+/* Board item 4 / board W1 item 1: the answer is computed live by Alpha-Beta on this position: the root branch(es) with the
+   highest COUNT of skipped nodes (the question asks for "the most"). Ties all count; any other pick is judged wrong. */
 function pruneQuiz() { return SEARCH.pruneByBranch(buildTree().root.state); }
 function pruneIsCorrect(i) { return pruneQuiz().correct.indexOf(i) >= 0; }
 function markPruneAnswer() {

@@ -213,8 +213,9 @@ function compareOrdering(state) {
    Runs Alpha-Beta in natural order exactly like alphabeta() does and, for each
    root branch, counts the nodes of its full subtree (child included) and how
    many of them the search actually visited. skipped = total − explored.
-   correct lists every branch index whose skipped ÷ total share is the highest
-   (exact fraction comparison, so ties all count). If the root itself cuts off,
+   correct lists every branch index whose skipped COUNT is the highest
+   (戊一 1: the question asks which branch has the most skipped nodes, so it is
+   the raw count, not the share; ties all count). If the root itself cuts off,
    the remaining root branches are skipped entirely (explored 0). */
 function countNodes(state) {
     if (E.isTerminal(state)) return 1;
@@ -240,13 +241,9 @@ function pruneByBranch(state) {
         }
         return { action, total, explored, skipped: total - explored };
     });
-    let best = 0;
-    for (let i = 1; i < branches.length; i++)
-        if (branches[i].skipped * branches[best].total > branches[best].skipped * branches[i].total) best = i;
+    const top = Math.max(...branches.map(b => b.skipped));
     const correct = [];
-    branches.forEach((b, i) => {
-        if (b.skipped * branches[best].total === branches[best].skipped * b.total) correct.push(i);
-    });
+    branches.forEach((b, i) => { if (b.skipped === top) correct.push(i); });
     return { branches, correct };
 }
 
