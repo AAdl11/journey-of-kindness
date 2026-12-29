@@ -515,6 +515,30 @@
             .breath-circle { width: 90px; height: 90px; }
         }
         
+        /* 12/29 fix: 44px tap targets; the fixed language buttons get a backing so they never sit
+           transparent over text; screens start below the fixed top bar */
+        .lang-btn { min-height: 44px; background: rgba(10,10,18,0.88); }
+        .lang-btn.active { background: #4a90a4; }
+        .quiz-btn, .continue-btn, .nav-btn, .share-btn { min-height: 44px; }
+        .nav-btn.secondary { background: rgba(0,0,0,0.78); }
+        #intro-screen { padding-top: 68px; }
+        #analysis-screen { padding-top: 68px; }
+        .ending-overlay { padding-top: 68px; }
+        @media (max-width: 480px) {
+            /* game screen: the hint stays on one line under the cards; the advisor sits above card B;
+               after "Is there another way?" the three cards wrap into two rows (C above A, B beside A) */
+            .lang-btn { padding: 6px 10px; }
+            .train-container { transform: translateX(calc(-50% + 26px)); }
+            .third-option-hint { width: max-content; max-width: calc(100% - 24px); }
+            .choices-container { bottom: calc(2% + 62px); }
+            .ai-advisor { bottom: calc(2% + 62px + 195px); }
+            .game-container.three-way .choices-container { bottom: 2%; display: grid; grid-template-columns: repeat(2, auto); grid-template-areas: "c ." "a b"; justify-content: center; align-items: end; column-gap: 25px; row-gap: 24px; }
+            .game-container.three-way .choice-a { grid-area: a; }
+            .game-container.three-way .choice-b { grid-area: b; }
+            .game-container.three-way .choice-c { grid-area: c; }
+            .game-container.three-way .ai-advisor { bottom: calc(2% + 195px); }
+        }
+
         @media (min-width: 481px) and (max-width: 768px) {
             .choice-image { width: 150px; height: 100px; }
             .choice-letter { width: 38px; height: 38px; font-size: 1.4em; }
@@ -988,8 +1012,10 @@
         }
         
         function setLanguage(lang) {
+            if (!['en', 'zh', 'es'].includes(lang)) return;
             setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
             currentLang = lang;
+            try { localStorage.setItem('jok-lang', lang); } catch (_) {}
             document.body.className = 'lang-' + lang;
             document.getElementById('btnEn').classList.toggle('active', lang === 'en');
             document.getElementById('btnZh').classList.toggle('active', lang === 'zh');
@@ -1099,6 +1125,7 @@
             });
             document.getElementById('cardC').classList.remove('visible');
             document.getElementById('thirdHint').style.display = 'block';
+            document.querySelector('.game-container').classList.remove('three-way');
             document.getElementById('countdown').textContent = countdown;
             document.getElementById('countdown').classList.remove('countdown-urgent');
             document.getElementById('trackBackground').style.backgroundImage = 'url("L7_trolley_background.png")';
@@ -1163,6 +1190,7 @@
                 thirdOptionRevealed = true;
                 document.getElementById('cardC').classList.add('visible');
                 document.getElementById('thirdHint').style.display = 'none';
+                document.querySelector('.game-container').classList.add('three-way');
                 playSwitchSound();
                 document.getElementById('aiMessage').textContent = ({ en: '⚡ NEW VARIABLE DETECTED!', zh: '⚡ 檢測到新變數！', es: '⚡ ¡NUEVA VARIABLE DETECTADA!' })[currentLang] || '⚡ NEW VARIABLE DETECTED!';
             }
@@ -1424,6 +1452,8 @@
         
         // 頁面載入時初始化
         document.addEventListener('DOMContentLoaded', () => {
+            // 12/29: open in the language saved on the home page
+            try { const savedLang = localStorage.getItem('jok-lang'); if (['en', 'zh', 'es'].includes(savedLang)) setLanguage(savedLang); } catch (_) {}
             // 預載音效
             const preloadAudio = () => {
                 initAudio();
