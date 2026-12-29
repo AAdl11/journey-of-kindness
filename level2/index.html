@@ -1128,12 +1128,13 @@ const products = [
 // ═══════════════════════════════════════════════════════════════════════════
 // GAME STATE
 // ═══════════════════════════════════════════════════════════════════════════
+const SCORE_START = 1200;
 const state = {
     phase: 'intro',
     ceremonyIndex: 0,
     shopIndex: 0,
     cart: [],
-    elo: 1200,
+    elo: SCORE_START,
     eloEarned: 0,
     happyCount: 0,
     sadCount: 0,
@@ -1890,6 +1891,13 @@ function continueJourney() {
 
 function resetState() {
     state.phase = 'intro';
+    // 12/29 丁一 1：分數是這一局的，重玩（含「重玩這一關」）從起始分數重算
+    state.elo = SCORE_START;
+    state.eloEarned = 0;
+    ['elo-ceremony', 'elo-display', 'elo-earned'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = id === 'elo-earned' ? state.eloEarned : state.elo;
+    });
     state.ceremonyIndex = 0;
     state.shopIndex = 0;
     state.cart = [];

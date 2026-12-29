@@ -706,6 +706,13 @@ const MAP_MASTER = {
     saveOptimal: 16,   // BFS 驗證:經阿嬤的最短,且全圖僅存在一條 16 步救人路線(路徑計數=1)
     obstacles: [{x:0,y:1},{x:0,y:3},{x:1,y:5},{x:2,y:0},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:3,y:5},{x:4,y:0},{x:4,y:1},{x:4,y:2},{x:5,y:4},{x:6,y:4},{x:6,y:5},{x:7,y:1},{x:7,y:2}]
 };
+// 12/29 丁一 1：分數是這一局的，重玩會重算。示範、每一次競速（含「再玩一次」「再試一次」）和 ↻ 重來都從起始分數開始。
+const SCORE_START = 1200;
+function resetScore() {
+    gameState.elo = SCORE_START;
+    const el = document.getElementById('elo-display');
+    if (el) el.textContent = gameState.elo;
+}
 function applyMap(hard) {
     const m = hard ? MAP_MASTER : MAP_NORMAL;
     gameState.garcia = { x: m.garcia.x, y: m.garcia.y };
@@ -866,6 +873,7 @@ function enterChallenge(hard) {
     if (window.L1Dojo && !L1Dojo.isRaceStarting()) { L1Dojo.enter('race'); return; }
     stopCinematic();
     searchViz.active = false;
+    resetScore();
     applyMap(!!hard);   // 大師換難地圖,中階用原圖
     gameState.mode = 'player';
     gameState.challengeMode = true;
@@ -933,6 +941,7 @@ function setSub(text, prog) {
 function startCinematic() {
     if (window.L1Dojo) L1Dojo.prepareDemo();
     stopCinematic();
+    resetScore();
     const rec = recordAStarSearch();
     gameState.mode = 'ai';
     gameState.player = {x: 0, y: 0};
@@ -1620,6 +1629,7 @@ function makeChoice(choice) {
 // ═══════════════════════════════════════════════════════════════════════════
 function resetLevel() {
     gameState.hintUsed = false;
+    resetScore();
     if (window.L1Dojo && L1Dojo.resetActive()) return;
     gameState.player = {x:0, y:0};
     gameState.visited = [{x:0, y:0}];
