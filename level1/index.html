@@ -411,7 +411,7 @@
                     <p class="text-xs text-gray-400 mt-1">Admissible: h(n) ≤ h*(n)</p>
                 </div>
                 <div class="bg-slate-700/50 rounded-lg p-2">
-                    <p class="text-xs font-bold text-gray-300 mb-1">📋 <span data-en="Explored" data-zh="探索" data-es="Explorado">探索</span></p>
+                    <p class="text-xs font-bold text-gray-300 mb-1">📋 <span id="explored-title" data-en="Explored" data-zh="探索" data-es="Explorado">探索</span></p>
                     <div id="explored-list" class="text-xs mono text-gray-400 max-h-12 overflow-y-auto">(0,0) • Start</div>
                 </div>
                 <!-- Mrs. Garcia Story Image -->
@@ -757,10 +757,24 @@ function showOptimal(n) {
 }
 const fillN = (text, n) => text.replace(/\{n\}/g, n);
 
+// 戊一 6a：側欄清單的標題跟著清單內容走。示範和「A* 想一想」列的是 A* 探索過的格子 →「探索」；
+// 換玩家走之後列的是玩家走過的格子 →「你走過的格子」。
+const EXPLORED_TITLE = {
+    explored: { en: 'Explored', zh: '探索', es: 'Explorado' },
+    path: { en: 'Your path', zh: '你走過的格子', es: 'Tu recorrido' }
+};
+function setExploredTitle(kind) {
+    const el = document.getElementById('explored-title');
+    const t = EXPLORED_TITLE[kind] || EXPLORED_TITLE.explored;
+    if (!el) return;
+    ['en', 'zh', 'es'].forEach(l => el.setAttribute('data-' + l, t[l]));
+    el.textContent = t[currentLang] || t.en;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // A* SEARCH RECORDER — 跟 computeAStarPath 同一套邏輯,但把「思考過程」逐步記下來
 // 每一步快照:正在看哪格(cur)、候選清單(open,含各自的 f)、已看過(closed)
-// AI 必須「經過阿嬤家再到終點」,所以搜尋分兩段:起點→阿嬤、阿嬤→終點
+// 示範只有一段:起點直達終點(戊一 6b 刪掉了以前兩段搜尋留下的「先到阿嬤家」分支)
 // ═══════════════════════════════════════════════════════════════════════════
 const searchViz = { active: false, steps: [], idx: -1, phase: 'search' };
 
@@ -770,7 +784,7 @@ function recordLeg(from, to, leg, closedStart) {
     const snapshots = Array.isArray(result) ? result : result.steps;
     return {
         steps: snapshots.map(st => ({ ...st,
-            type: st.path ? (leg === 1 ? 'reachGarcia' : 'goal') : 'expand', leg,
+            type: st.path ? 'goal' : 'expand', leg,
             cur: st.current, g: st.g + closedStart, h: st.h, f: st.f + closedStart,
             open: st.open.map(p => ({ ...p, f: p.f + closedStart })) })),
         path: Array.isArray(result) ? result[result.length - 1].path : []
@@ -798,24 +812,19 @@ function subtitleContent() {
         const c = '(' + st.cur.x + ',' + st.cur.y + ')';
         const T = {
             start: {
-                zh: 'AI 志工出發前先想:先去看 Mrs. Garcia,再把餐送到終點。黃框 = 候選格,f 值最小的先走。按 ⏩ 看它一步步想。',
-                en: 'The AI volunteer plans ahead: first check on Mrs. Garcia, then deliver to the goal. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',
-                es: 'La IA planea: primero visitar a Mrs. Garcia, luego entregar en la meta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'
+                zh: 'AI 志工出發前先想：把餐送到終點，走最短的路。黃框 = 候選格，f 值最小的先走。按 ⏩ 看它一步步想。',
+                en: 'The AI volunteer plans ahead: deliver the meal to the goal by the shortest route. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',
+                es: 'La IA planea: entregar la comida en la meta por la ruta más corta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'
             },
             expandFirst: {
-                zh: 'AI 挑 f 最小的 ' + c + ':f = g + h = 已走 ' + st.g + ' + 預估 ' + st.h + ' = ' + st.f + '。紫 = 看過,黃框 = 待考慮。這一段的目標是阿嬤家。',
-                en: 'AI picks ' + c + ', lowest f: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Purple = examined, amber = waiting. This leg aims for Mrs. Garcia.',
-                es: 'La IA elige ' + c + ', f más bajo: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Morado = examinado, ámbar = en espera. Esta etapa busca a Mrs. Garcia.'
+                zh: 'AI 挑 f 最小的 ' + c + ':f = g + h = 已走 ' + st.g + ' + 預估 ' + st.h + ' = ' + st.f + '。紫 = 看過,黃框 = 待考慮。目標是終點。',
+                en: 'AI picks ' + c + ', lowest f: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Purple = examined, amber = waiting. The target is the goal.',
+                es: 'La IA elige ' + c + ', f más bajo: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Morado = examinado, ámbar = en espera. El objetivo es la meta.'
             },
             expand: {
-                zh: (st.leg === 2 ? '往終點:' : '往阿嬤家:') + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向' + (st.leg === 2 ? '終點' : '阿嬤') + '。候選 ' + st.open.length + ' 格。',
-                en: (st.leg === 2 ? 'To goal: ' : 'To Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward ' + (st.leg === 2 ? 'the goal' : 'Garcia') + '. ' + st.open.length + ' candidates.',
-                es: (st.leg === 2 ? 'A la meta: ' : 'A Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia ' + (st.leg === 2 ? 'la meta' : 'García') + '. ' + st.open.length + ' candidatos.'
-            },
-            reachGarcia: {
-                zh: '到阿嬤家了(第 ' + st.g + ' 步)!AI 停下來看她——這一趟關懷,只多花了它幾步。接著再按 ⏩,規劃去終點的路。',
-                en: 'Reached Mrs. Garcia (step ' + st.g + ')! The AI stops to check on her — this act of care cost only a few extra steps. Press ⏩ to plan the way to the goal.',
-                es: '¡Llegó a Mrs. Garcia (paso ' + st.g + ')! La IA se detiene a verla — este gesto costó solo unos pasos más. Pulsa ⏩ para planear la ruta a la meta.'
+                zh: '往終點:' + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向終點。候選 ' + st.open.length + ' 格。',
+                en: 'To goal: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward the goal. ' + st.open.length + ' candidates.',
+                es: 'A la meta: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia la meta. ' + st.open.length + ' candidatos.'
             },
             goal: {
                 zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。最短的路不只一條，這一條沒有經過阿嬤家。再按 ⏩ 看它走一遍。',
@@ -825,7 +834,6 @@ function subtitleContent() {
         };
         let kind;
         if (st.type === 'start') kind = 'start';
-        else if (st.type === 'reachGarcia') kind = 'reachGarcia';
         else if (st.type === 'goal') kind = 'goal';
         else kind = (searchViz.idx === 1 ? 'expandFirst' : 'expand');
         return { text: T[kind][currentLang] || T[kind].en, progress: '🧠 ' + (searchViz.idx + 1) + '/' + searchViz.steps.length };
@@ -1120,6 +1128,7 @@ function movePlayer(dx, dy) {
         
         const explored = document.getElementById('explored-list');
         explored.textContent += ` (${newX},${newY})`;
+        setExploredTitle('path');
         
         if (newX === gameState.goal.x && newY === gameState.goal.y) {
             gameState.reachedGoal = true;
@@ -1240,6 +1249,7 @@ function watchAStar() {
             document.getElementById('h-value').textContent = st.h;
             document.getElementById('f-value').textContent = st.f;
             document.getElementById('explored-list').textContent = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ');
+            setExploredTitle('explored');
         },
         onDone: finish,
         onNoPath: () => finish(null)
@@ -1318,6 +1328,7 @@ function updateStats() {
         document.getElementById('player-steps').textContent = '-';
         document.getElementById('ai-steps').textContent = st.closed.length;
         document.getElementById('explored-list').innerHTML = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ') || '(0,0) • Start';
+        setExploredTitle('explored');
         return;
     }
     // 挑戰模式:h 導向「當前該去的目標」——還沒救阿嬤就指向阿嬤,救了再指向終點
@@ -1331,6 +1342,7 @@ function updateStats() {
     document.getElementById('player-steps').textContent = gameState.mode === 'player' ? g : '-';
     document.getElementById('ai-steps').textContent = gameState.mode === 'ai' ? gameState.aiPathIndex : '-';
     document.getElementById('explored-list').innerHTML = gameState.visited.map((v, i) => '(' + v.x + ',' + v.y + ')').join(' ') || '(0,0) • Start';
+    setExploredTitle(gameState.mode === 'player' ? 'path' : 'explored');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1457,7 +1469,7 @@ function showChallengeResult() {
     const t = T[currentLang] || T.en;
     if (saved && steps <= best && gameState.hardMode) {
         gameState.elo += 100; icon='⚡🏆'; 
-        title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvó una vida' : 'Master! Zero margin, life saved');
+        title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvaste una vida' : 'Master! Zero margin, life saved');
         aiLine = currentLang==='zh' ? '🤖 完美無瑕的 '+steps+' 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
                : (currentLang==='es' ? '🤖 '+steps+' pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
                : '🤖 A flawless '+steps+', and you saved her. You don\u2019t just understand A* — you understand how to make kindness optimal. Even I want to learn that.');
@@ -1514,7 +1526,7 @@ function showFaceSlap(saved) {
         const T = {
             zh: { big: sameSteps ? '同樣 '+aiSteps+' 步。' : 'AI 走 '+aiSteps+' 步,你走 '+yourSteps+' 步。', ai:'AI:'+aiSteps+' 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
             en: { big: sameSteps ? 'Same '+aiSteps+' steps.' : 'AI: '+aiSteps+' steps. You: '+yourSteps+' steps.', ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives saved</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run. The AI reached an address. You reached a person\'s heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
-            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas salvadas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
+            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas salvadas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvaste 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
         };
         const t = T[currentLang] || T.en;
         storyArea.innerHTML = '<div class="text-center faceslap"><p class="fs-big">💥 '+t.big+'</p>'

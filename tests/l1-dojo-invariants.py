@@ -59,6 +59,21 @@ for a,b,n in [
 ]:
  assert new.count(a)==n,('authorized 12/29 edit not found the expected number of times',a[:60],new.count(a))
  new=new.replace(a,b)
+# 12/29 戊段（交接板 12/29 15:20）。每一項自己一段，(new 文字, 改前文字, 次數)。
+# 戊一文字：第一關（6a 側欄標題跟著清單走、6b 示範開頭兩句和刪掉走不到的 leg 1／reachGarcia、6c 西文 salvó → salvaste）
+for a,b,n in [
+ ("            document.getElementById('explored-list').textContent = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ');\n            setExploredTitle('explored');\n","            document.getElementById('explored-list').textContent = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ');\n",1),
+ ("                zh: 'AI 志工出發前先想：把餐送到終點，走最短的路。黃框 = 候選格，f 值最小的先走。按 ⏩ 看它一步步想。',\n                en: 'The AI volunteer plans ahead: deliver the meal to the goal by the shortest route. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',\n                es: 'La IA planea: entregar la comida en la meta por la ruta más corta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'","                zh: 'AI 志工出發前先想:先去看 Mrs. Garcia,再把餐送到終點。黃框 = 候選格,f 值最小的先走。按 ⏩ 看它一步步想。',\n                en: 'The AI volunteer plans ahead: first check on Mrs. Garcia, then deliver to the goal. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',\n                es: 'La IA planea: primero visitar a Mrs. Garcia, luego entregar en la meta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'",1),
+ ("。紫 = 看過,黃框 = 待考慮。目標是終點。',","。紫 = 看過,黃框 = 待考慮。這一段的目標是阿嬤家。',",1),
+ ("'. Purple = examined, amber = waiting. The target is the goal.',","'. Purple = examined, amber = waiting. This leg aims for Mrs. Garcia.',",1),
+ ("'. Morado = examinado, ámbar = en espera. El objetivo es la meta.'","'. Morado = examinado, ámbar = en espera. Esta etapa busca a Mrs. Garcia.'",1),
+ ("            expand: {\n                zh: '往終點:' + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向終點。候選 ' + st.open.length + ' 格。',\n                en: 'To goal: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward the goal. ' + st.open.length + ' candidates.',\n                es: 'A la meta: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia la meta. ' + st.open.length + ' candidatos.'\n            },","            expand: {\n                zh: (st.leg === 2 ? '往終點:' : '往阿嬤家:') + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向' + (st.leg === 2 ? '終點' : '阿嬤') + '。候選 ' + st.open.length + ' 格。',\n                en: (st.leg === 2 ? 'To goal: ' : 'To Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward ' + (st.leg === 2 ? 'the goal' : 'Garcia') + '. ' + st.open.length + ' candidates.',\n                es: (st.leg === 2 ? 'A la meta: ' : 'A Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia ' + (st.leg === 2 ? 'la meta' : 'García') + '. ' + st.open.length + ' candidatos.'\n            },\n            reachGarcia: {\n                zh: '到阿嬤家了(第 ' + st.g + ' 步)!AI 停下來看她——這一趟關懷,只多花了它幾步。接著再按 ⏩,規劃去終點的路。',\n                en: 'Reached Mrs. Garcia (step ' + st.g + ')! The AI stops to check on her — this act of care cost only a few extra steps. Press ⏩ to plan the way to the goal.',\n                es: '¡Llegó a Mrs. Garcia (paso ' + st.g + ')! La IA se detiene a verla — este gesto costó solo unos pasos más. Pulsa ⏩ para planear la ruta a la meta.'\n            },",1),
+ ("        else if (st.type === 'goal') kind = 'goal';","        else if (st.type === 'reachGarcia') kind = 'reachGarcia';\n        else if (st.type === 'goal') kind = 'goal';",1),
+ ("you:'Tú: '+yourSteps+' pasos · entregado · <b>salvaste 1 vida</b>'","you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>'",1),
+ ("'¡Maestro! Sin margen, y salvaste una vida'","'¡Maestro! Sin margen, y salvó una vida'",1),
+]:
+ assert new.count(a)==n,('authorized 12/29 戊 edit not found the expected number of times',a[:60],new.count(a))
+ new=new.replace(a,b)
 # 12/13 round 2, PR #16 (authorized by the owner on 12/14, these two items only):
 # (1) using the hint button during a challenge caps that run at 2 stars (00b0067);
 # (2) gender-neutral Spanish opening line in aiLines.premise (45f8888).
