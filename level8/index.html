@@ -127,6 +127,12 @@ button { min-height: 44px; min-width: 44px; }
   .home-btn { top: 8px; left: 8px; }
   .narrator { font-size: .92rem; }
   .tree-scroll { max-height: 46vh; }
+  /* 12/29 fix: the top buttons scroll with the page, so an auto-scroll never leaves them over the goal
+     line, HUD or narrator; the bottom bar stays one row (a long label wraps inside its own button) */
+  .controls, .home-btn { position: absolute; }
+  .bottom-nav { flex-wrap: nowrap; align-items: center; left: 8px; right: 8px; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
+  .bottom-nav button { flex: 0 1 auto; line-height: 1.25; }
+  .bottom-nav button:last-child { flex-shrink: 0; white-space: nowrap; }
 }
 /* ═══ Phone landscape ═══ */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -339,14 +345,17 @@ let awaitingPlayer = false;               /* true only while a MAX turn waits fo
 function t(key) { return (STR[lang] && STR[lang][key]) || STR.en[key] || key; }
 function fmt(key) { let s = t(key); for (let i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]); return s; }
 function setLang(next) {
+  if (!['zh-Hant', 'en', 'es'].includes(next)) return;
   setTimeout(function () { if (typeof JokCoins !== 'undefined') { JokCoins.refresh(); renderEngineerLock(); } }, 0);
   lang = next;
+  try { localStorage.setItem('jok-lang', next === 'zh-Hant' ? 'zh' : next); } catch (e) {}
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === next));
   document.querySelectorAll('[data-str]').forEach(el => { el.textContent = t(el.dataset.str); });
   if (typeof renderCompare === 'function') renderCompare();
   document.getElementById('board').setAttribute('aria-label', t('a11yBoard'));
   document.getElementById('tree-scroll').setAttribute('aria-label', t('a11yTree'));
   if (G) renderHud();
+  if (document.getElementById('eng-counts')) updateEngineerCounts();
   if (treeData) document.querySelectorAll('.branch-head').forEach(function (b, i) {
     const c = treeData.root.children[i];
     if (c) b.textContent = actionGlyph(c.action) + ' ' + actionLabel(c.action);
@@ -829,8 +838,10 @@ function onTerminal() {
       saveL8Level({ act1Won: true });
       if (typeof JokCoins !== 'undefined') { JokCoins.earn(8, lang); renderEngineerLock(); }
     }
+    const act1Body = win ? t('act1WinBody') : t('act1LoseBody');
+    const act1Sep = /[\u3002\uff01\uff1f]$/.test(act1Body) ? '' : (/[.!?]$/.test(act1Body) ? ' ' : ' · ');
     openResult(win ? t('act1WinTitle') : t('act1LoseTitle'),
-      (win ? t('act1WinBody') : t('act1LoseBody')) + ' · ' + fmt('utilityFmt', u),
+      act1Body + act1Sep + fmt('utilityFmt', u),
       [[t('nextSeeTree'), function () { closeResult(); showAct1Tree(); }, 'btn-primary'],
        [t('playAgain'), function () { closeResult(); startAct1(); }, 'btn-secondary'],
        [t('levelMenu'), goMenu, 'btn-secondary']]);
@@ -840,7 +851,7 @@ function onTerminal() {
     saveProgress({ completed: true, utility: u, completedAt: Date.now() });
     openResult(u > 0 ? t('act3WinTitle') : t('act3EndTitle'),
       fmt('act3WinBodyFmt', u),
-      [[t('nextFinish'), function () { closeResult(); showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
+      [[t('nextFinish'), function () { closeResult(); document.getElementById('bottom-nav').style.display = 'none'; document.getElementById('btn-pause').style.display = 'none'; showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
        [t('playAgain'), function () { closeResult(); startAct3(); }, 'btn-secondary'],
        [t('levelMenu'), goMenu, 'btn-secondary']]);
   }
@@ -948,6 +959,7 @@ function showAct1Tree() {
   document.getElementById('branch-heads').innerHTML = '';
   document.getElementById('tree-counter').textContent = td.count + ' 🌳';
   document.getElementById('tree-narrator').textContent = fmt('treeCaptionFmt', td.count);
+  updateEngineerCounts();
   renderTreeSvg(null);
   const bar = document.getElementById('tree-actions');
   bar.innerHTML = '';
@@ -1066,6 +1078,7 @@ function showOrderingToggle() {
   next.textContent = t('toAct3');
   next.onclick = startAct3;
   bar.appendChild(lesson); bar.appendChild(tg); bar.appendChild(next);
+  keepAboveNav(lesson);
   updateEngineerCounts();
 }
 
@@ -1185,7 +1198,9 @@ window.addEventListener('beforeunload', function () {
   if (started && !finished) track('level_abandon', { phase: phase, ply: ply });
 });
 document.addEventListener('DOMContentLoaded', function () {
-  setLang('zh-Hant');
+  let startLang = 'zh-Hant';
+  try { const saved = localStorage.getItem('jok-lang'); if (saved === 'zh') startLang = 'zh-Hant'; else if (saved === 'en' || saved === 'es') startLang = saved; } catch (e) {}
+  setLang(startLang);
   initEngineer();
   document.querySelectorAll('[data-asset]').forEach(tryAsset);
 });
