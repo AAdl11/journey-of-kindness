@@ -1,0 +1,36 @@
+# 第四關 after2 截圖（戊段 b 組，分支 wu-b）
+
+- 伺服器 http://127.0.0.1:8782 serves /home/user/wt-wu-b（d471f8f 之後的戊段 b 組 commit）。走法和 index.md、index_after.md 相同（同一支走查腳本、同樣固定亂數），畫面編號一致。丁段的 after 圖和 index_after.md 都留著。
+- 「和丁段 after 不同」一欄：拿這次畫面上看得到的句子跟丁段 after 走查（/home/user/hb/ding/b/json，候選版 d471f8f 之前的 b 組分支）比，列出新出現的句子（最多 3 句，各截 70 字）。動態數字（分數、金幣提示）不同也會出現。
+- 西文 390 只量測：沒有橫向超出、沒有文字被裁。量測檔 /home/user/hb/ding/wu-b/json/L4_es_390.json。
+
+| # | 畫面 | 怎麼走到的 | 中文 | 英文 | 和丁段 after 不同（中／英） |
+|---|---|---|---|---|---|
+| 01 | 剛載入（還沒按語言） | 開 level4/index.html；首頁已設 jok-lang=zh，沒有按任何鈕；jok_progress 清空（0 枚金幣） | ![](zh-after2-01-loaded.png) | ![](en-after2-01-loaded.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 02 | 4×4 地圖起點（0 枚金幣，6×6 上鎖） | 按右上角語言鈕 | ![](zh-after2-02-map-start.png) | ![](en-after2-02-map-start.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 03 | 按難度列的「6×6 耐力」：上鎖提示 | 0 枚金幣時按難度列「6×6 · 耐力」 | ![](zh-after2-03-diff6-locked.png) | ![](en-after2-03-diff6-locked.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 04 | 證明視窗：問 (1,2) 安全嗎（歸結＋反向／前向鏈結） | 按「歸結證明」鈕，再點格子 (1,2) | ![](zh-after2-04-proof-modal.png) | ![](en-after2-04-proof-modal.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 05 | 走第一步之後 | 關掉證明視窗、關掉證明模式，點相鄰格走第一步（路線由程式依世界位置算好，避開危險，只為走查） | ![](zh-after2-05-move1.png) | ![](en-after2-05-move1.png) | 中：「NoStench(2,1)」<br>「NotRumor(1,1)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>英：「NoStench(2,1)」<br>「NotRumor(1,1)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」 |
+| 06 | 找到家庭（第二階段：護送回 (1,1)） | 繼續點格子走到家庭那一格 | ![](zh-after2-06-family-found.png) | ![](en-after2-06-family-found.png) | 中：「NotRumor(1,3)」<br>「NotRumor(3,3)」<br>「NotRumor(2,4)」<br>英：「NotRumor(1,3)」<br>「NotRumor(3,3)」<br>「NotRumor(2,4)」 |
+| 07 | 救援完成選單（這次拿到第 1 枚金幣，6×6 仍上鎖） | 點格子把家庭護送回 (1,1) | ![](zh-after2-07-complete-menu-locked.png) | ![](en-after2-07-complete-menu-locked.png) | 中：「🎉 任務完成！ 📊 統計: • 步數: 6 • 安全格: 8 • 反向鏈結證出: 5 • 知識庫 50 條（事實和推出的結論） • 分數」<br>「NotRumor(1,3)」<br>「NotRumor(3,3)」<br>英：「🎉 Mission Complete! 📊 Stats: • Steps: 6 • Safe cells: 8 • Proved by 」<br>「NotRumor(1,3)」<br>「NotRumor(3,3)」 |
+| 08 | 在救援完成選單按「6×6 耐力挑戰」（上鎖）之後 | 選單裡按上鎖的「🧭 6×6 耐力挑戰」 | ![](zh-after2-08-menu-endurance-locked.png) | ![](en-after2-08-menu-endurance-locked.png) | 中：「🎉 任務完成！ 📊 統計: • 步數: 6 • 安全格: 8 • 反向鏈結證出: 5 • 知識庫 50 條（事實和推出的結論） • 分數」<br>「NotRumor(1,3)」<br>「NotRumor(3,3)」<br>英：「🎉 Mission Complete! 📊 Stats: • Steps: 6 • Safe cells: 8 • Proved by 」<br>「NotRumor(1,3)」<br>「NotRumor(3,3)」 |
+| 09 | 重新載入：4 枚金幣，難度列的 6×6 不再上鎖 | 在 localStorage 的 jok_progress 另外設第二、三、五關的金幣（加上第四關剛拿的共 4 枚），重新載入，按語言鈕 | ![](zh-after2-09-map-unlocked.png) | ![](en-after2-09-map-unlocked.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 10 | 6×6 耐力（從難度列進入） | 按難度列「6×6 · 耐力」 | ![](zh-after2-10-board6-diff.png) | ![](en-after2-10-board6-diff.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 11 | 救援完成選單（4 枚金幣，6×6 已開） | 按「純邏輯」回 4×4，點格子救援一次 | ![](zh-after2-11-complete-menu-unlocked.png) | ![](en-after2-11-complete-menu-unlocked.png) | 中：「🎉 任務完成！ 📊 統計: • 步數: 10 • 安全格: 14 • 反向鏈結證出: 9 • 知識庫 100 條（事實和推出的結論） •」<br>「NotDanger(1,4)」<br>「NoStench(1,3)」<br>英：「🎉 Mission Complete! 📊 Stats: • Steps: 10 • Safe cells: 14 • Proved b」<br>「NotDanger(1,4)」<br>「NoStench(1,3)」 |
+| 12 | 6×6 耐力（從救援完成選單進入） | 選單裡按「🧭 6×6 耐力挑戰」 | ![](zh-after2-12-board6-menu.png) | ![](en-after2-12-board6-menu.png) | 中：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited：站過的格子沒有三種危害。RumorCleared：謠言源被澄清之後，每一格都沒有謠言源。」<br>英：「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>「Visited: a cell you stood on has none of the three hazards. RumorClear」 |
+| 13 | 6×6：找到家庭 | 在 6×6 點格子走到家庭 | ![](zh-after2-13-board6-found.png) | ![](en-after2-13-board6-found.png) | 中：「Safe(4,4)」<br>「Safe(3,5)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>英：「Safe(4,4)」<br>「Safe(3,5)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」 |
+| 14 | 6×6 救援完成選單 | 在 6×6 把家庭護送回 (1,1) | ![](zh-after2-14-complete-menu-6.png) | ![](en-after2-14-complete-menu-6.png) | 中：「🎉 任務完成！ 📊 統計: • 步數: 12 • 安全格: 13 • 反向鏈結證出: 9 • 知識庫 110 條（事實和推出的結論） •」<br>「NoMurmur(2,3)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」<br>英：「🎉 Mission Complete! 📊 Stats: • Steps: 12 • Safe cells: 13 • Proved b」<br>「NoMurmur(2,3)」<br>「NotDanger x,y ∧ NotRumor x,y ∧ NotBarrier x,y ⇒ Safe x,y NoBreeze a ⇒ 」 |
+| 15 | 靜心之門：剛進來 | 選單裡按「🙏 進入靜心之門」 | ![](zh-after2-15-portico-start.png) | ![](en-after2-15-portico-start.png) | 中：沒有<br>英：「About 30 seconds, optional. Record what you learned from this level's 」 |
+| 16 | 靜心之門：三次呼吸結束 | 等倒數跑完（約 12 秒） | ![](zh-after2-16-portico-end.png) | ![](en-after2-16-portico-end.png) | 中：沒有<br>英：「About 30 seconds, optional. Record what you learned from this level's 」 |
+
+## 西文 390 量測
+
+- 沒有橫向超出、沒有文字被裁。
+- 量測時因「文字疊在一起」（浮動的金幣提示、彈窗蓋住底下頁面，改前也有）自動存的圖：![](es390-after2-problem-04-proof-modal.png) ![](es390-after2-problem-05-move1.png) ![](es390-after2-problem-06-family-found.png) ![](es390-after2-problem-07-complete-menu-locked.png) ![](es390-after2-problem-08-menu-endurance-locked.png) ![](es390-after2-problem-11-complete-menu-unlocked.png) ![](es390-after2-problem-12-board6-menu.png) ![](es390-after2-problem-13-board6-found.png) ![](es390-after2-problem-14-complete-menu-6.png)
+
+## 這一輪（戊段）改到的畫面
+
+- 全部 4×4／6×6 遊戲畫面（01–14）：反向鏈結面板下方的規則清單多兩行（Visited ⇒ NotDanger／NotRumor／NotBarrier、RumorCleared ⇒ NotRumor）和一行三語說明。
+- 05、06、07、08、11、13、14 的「🧠 知識庫」清單：反向鏈結的紀錄項 BC_Proved(x,y) 不再寫進知識庫，所以清單最後 10 筆換成別的事實（NotRumor(…)、Safe(…) 等），上方「知識庫」數字也變小（例：07 從 55 變 50，差的 5 就是「反向鏈結證出：5」）。
+- 07、08、11、14 結算選單和結算訊息：「知識庫：55」改「知識庫 50 條（事實和推出的結論）」｜KB entries: 50 (facts and derived)。
+- 15、16 英文「About 30 seconds…」是候選版 d471f8f 裡別組的改動（丁段 after 走查早於它），不是這一輪 b 組改的。
