@@ -591,11 +591,13 @@ function renderBayesCalc(c) {
     if (!box || !c) return;
     const t = BN_TXT[currentLang] || BN_TXT.en;
     const x = L5BayesNet.explain(c.bayesian.evidence);
+    // 連結未知時 P(N | 壓力) 是 Σ 加總出來的，不捨入到兩位（0.4975、0.5025），乘式才乘得回去；和 Σ 那一行同樣四位
+    const fp = x.sum ? f4 : f2;
     const sumLine = n => x.sum ? `<p class="text-xs">P(NeedsCare=${n === 'T' ? 'T' : 'F'} | Stress) = Σ<sub>${t.sumC}</sub> P(${t.sumC}) × P(NeedsCare | Stress, ${t.sumC}) = ${x.sum[n].map(s => f2(s.pc) + '×' + f2(s.pn)).join(' + ')} = ${f4(x.prior[n])}</p>` : '';
     box.innerHTML = `<p>P(NeedsCare | Stress, Connection) × P(Interaction | NeedsCare) × P(Behavior | NeedsCare)</p>`
         + sumLine('T') + sumLine('F')
-        + `<p class="text-red-600">${t.yes}: ${f2(x.prior.T)} × ${f2(x.interaction.T)} × ${f2(x.behavior.T)} = ${f4(x.unnormalized.T)}</p>`
-        + `<p class="text-green-700">${t.no}: ${f2(x.prior.F)} × ${f2(x.interaction.F)} × ${f2(x.behavior.F)} = ${f4(x.unnormalized.F)}</p>`
+        + `<p class="text-red-600">${t.yes}: ${fp(x.prior.T)} × ${f2(x.interaction.T)} × ${f2(x.behavior.T)} = ${f4(x.unnormalized.T)}</p>`
+        + `<p class="text-green-700">${t.no}: ${fp(x.prior.F)} × ${f2(x.interaction.F)} × ${f2(x.behavior.F)} = ${f4(x.unnormalized.F)}</p>`
         + `<p class="font-bold">${t.norm}: ${f4(x.unnormalized.T)} ÷ (${f4(x.unnormalized.T)} + ${f4(x.unnormalized.F)}) = ${(100 * x.posterior).toFixed(1)}%</p>`
         + `<p class="font-sans text-gray-500">${x.sum ? t.whyU : t.why}</p>`;
 }
