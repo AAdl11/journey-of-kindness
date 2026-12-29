@@ -44,7 +44,7 @@ check('門檻中文', W.text('needFmt', 'zh', { n: 4, m: 2 }) === '集滿 4 枚�
 check('門檻英文單數', W.text('needFmt', 'en', { n: 1, m: 0 }) === 'Opens at 1 coin. You have 0.');
 check('門檻英文複數', W.text('needFmt', 'en', { n: 5, m: 3 }) === 'Opens at 5 coins. You have 3.');
 check('結尾頁 N／10', W.text('outOf', 'zh-Hant', { n: 7 }) === '🪙 金幣：7／10');
-check('說明句照明暺的字', W.text('intro', 'zh') === '金幣要真的懂了才拿得到，會一直留著。分數是這一局的，重玩會重算。');
+check('說明句照明暺的字（有分數的關卡兩句都說）', W.introText(['introCoin', 'introScore'], 'zh') === '金幣要真的懂了才拿得到，會一直留著。分數是這一局的，重玩會重算。');
 check('說明一次', (() => { const t = mem(); const a = W.introSeen(t); W.markIntroSeen(t); return a === false && W.introSeen(t) === true; })());
 
 console.log(`jok-coins: ${pass} pass, ${fail} fail`);
