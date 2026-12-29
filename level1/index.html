@@ -901,12 +901,12 @@ function enterChallenge(hard) {
     setCardActive('you');
     const T = {
         zh: '🎮 換你了!自己規劃路徑:經過阿嬤 👵,再送到終點 🏠。挑戰 AI 的 ' + aiSteps + ' 步——你能又救人、又打平嗎?下方 g/h/f 幫你算。',
-        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s ' + aiSteps + ' steps — can you save her AND tie it? The g/h/f below helps you.',
+        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s ' + aiSteps + ' steps. Can you save her and tie it? The g/h/f below helps you.',
         es: '🎮 ¡Tu turno! Planea tu ruta: pasa por la abuela 👵 y llega a la meta 🏠. Iguala los ' + aiSteps + ' pasos de la IA — ¿puedes salvarla Y empatar? La g/h/f abajo te ayuda.'
     };
     const TH = {
         zh: '⚡ 大師挑戰:跳過阿嬤只要 ' + MAP_MASTER.skipOptimal + ' 步;救她,最少要 ' + MAP_MASTER.saveOptimal + ' 步——而且整張地圖只存在一條 ' + MAP_MASTER.saveOptimal + ' 步的路。油料正好 ' + MAP_MASTER.saveOptimal + ',零容錯。關懷的代價是 ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' 步,而通往它的路,只有一條。',
-        en: '⚡ Master challenge: skipping Grandma takes ' + MAP_MASTER.skipOptimal + ' steps; saving her takes at least ' + MAP_MASTER.saveOptimal + ' — and exactly ONE ' + MAP_MASTER.saveOptimal + '-step route exists on this map. Fuel: exactly ' + MAP_MASTER.saveOptimal + ', zero margin. Kindness costs ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' extra steps, and only one path leads there.',
+        en: '⚡ Master challenge: skipping Grandma takes ' + MAP_MASTER.skipOptimal + ' steps; saving her takes at least ' + MAP_MASTER.saveOptimal + ', and exactly one ' + MAP_MASTER.saveOptimal + '-step route exists on this map. Fuel: exactly ' + MAP_MASTER.saveOptimal + ', zero margin. Kindness costs ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' extra steps, and only one path leads there.',
         es: '⚡ Desafío maestro: saltarte a la abuela toma ' + MAP_MASTER.skipOptimal + ' pasos; salvarla, al menos ' + MAP_MASTER.saveOptimal + ' — y solo existe UNA ruta de ' + MAP_MASTER.saveOptimal + ' pasos en este mapa. Combustible: exactamente ' + MAP_MASTER.saveOptimal + ', sin margen. La bondad cuesta ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' pasos extra, y solo un camino llega ahí.'
     };
     setSub((hard ? TH : T)[currentLang] || (hard ? TH : T).en, hard ? '⚡ ' + MAP_MASTER.skipOptimal : '🎯');
