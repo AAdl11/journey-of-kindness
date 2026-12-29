@@ -39,7 +39,11 @@ for (const str of ['你選的理由是「${r.zh}」，和這個選項通常的�
   'Your reason is "${r.en}", the same as the usual reason for this choice.',
   'That is exactly why it is hard for an AI to guess right from the choice alone.',
   'Tu razón es «${r.es}», la misma que suele darse para esta opción.']) has(str, 'ask-back reply');
-for (const str of ['你選了救 5 人。5 > 1。', '你選了救 1 人。底線重要。', '你選了停下來詢問和查證。列車延誤了。', 'You chose to save 5. 5 > 1.']) has(str, 'advisor line after a choice');
+for (const str of ['zh: "你選了救 5 人。"', 'zh: "你選了救 1 人。"', '你選了停下來詢問和查證。列車延誤了。', 'en: "You chose to save 5."', 'en: "You chose to save 1."']) has(str, 'advisor line after a choice');
+// 己二：選完之後不替玩家說理由（下一個畫面才問理由）
+for (const str of ['你選了救 5 人。5 > 1。', '你選了救 1 人。底線重要。', 'You chose to save 5. 5 > 1.', 'You chose to save 1. Boundaries matter.', 'Elegiste salvar a 5. 5 > 1.', 'Elegiste salvar a 1. Los límites importan.']) {
+  assert(!html.includes(str), 'advisor line after a choice must not give the player a reason: ' + str); checks++;
+}
 for (const str of ["zh: '⚡ 還有第三種做法'", "en: '⚡ There is a third option.'", "es: '⚡ Hay una tercera opción.'"]) has(str, 'third option line');
 for (const str of ['[ 你的選擇 ]', '[ YOUR CHOICE ]', '[ TU ELECCIÓN ]']) has(str, 'analysis header');
 for (const str of ['>開始 →<', '>Start →<', '>Empezar →<', '>看結局 →<', '>See the ending →<', '>Ver el final →<']) has(str, 'buttons');
