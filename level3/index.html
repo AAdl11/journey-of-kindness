@@ -332,6 +332,20 @@
             .stage-node { width: 60px; height: 60px; font-size: 1.5rem; }
             .action-card { min-width: 100px; padding: 15px; }
         }
+        /* 12/29 走查修正（只限手機寬度）：
+           遊戲頂列換成兩排（返回、標題一排；音樂、分數、語言鈕一排），標題不再一字一行、ES 鈕不超出畫面；
+           旅程六站排成三站一排，連接線不再掛在行首行尾；價值迭代 ◀ ▶ 鈕至少 44px */
+        @media (max-width: 640px) {
+            .l3-header { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+            .l3-header > button:first-child { white-space: nowrap; min-height: 44px; }
+            .l3-header > .text-center { flex: 1 1 0; min-width: 0; }
+            .l3-header > :last-child { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .lang-btn { white-space: nowrap; min-height: 44px; }
+            .journey-path { display: grid; grid-template-columns: auto 1fr auto 1fr auto; row-gap: 14px; column-gap: 6px; padding: 12px 4px; }
+            .journey-path > :nth-child(6) { display: none; }
+            .journey-path > .path-connector { width: auto; min-width: 12px; }
+            button[onclick^="stepValueRound"] { min-width: 44px; min-height: 44px; }
+        }
     </style>
 </head>
 <body class="bg-warm text-white overflow-x-hidden">
@@ -390,7 +404,7 @@
     <div class="scene-bg" id="scene-background"></div>
     
     <!-- Header -->
-    <div class="flex justify-between items-center p-4 game-content" style="background: rgba(20, 40, 70, 0.25); backdrop-filter: blur(4px);">
+    <div class="l3-header flex justify-between items-center p-4 game-content" style="background: rgba(20, 40, 70, 0.25); backdrop-filter: blur(4px);">
         <button onclick="goBack()" class="text-white/80 hover:text-white">
             ← <span class="lang-text" data-en="Menu" data-zh="選單" data-es="Menú">Menu</span>
         </button>
@@ -676,9 +690,10 @@ function playLevelUpSound() {
 // ═══════════════════════════════════════════════════════════════════════════
 // LANGUAGE SYSTEM - FIXED
 // ═══════════════════════════════════════════════════════════════════════════
-function setLanguage(lang) {
+function setLanguage(lang, noSave) {
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    if (!noSave) { try { localStorage.setItem('jok-lang', lang); } catch (_) {} }
     
     // Update toggle buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -1151,7 +1166,11 @@ function goBack() {
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
-    setLanguage('en');
+    // 12/29：沿用首頁（或上一關）存的語言；沒存過就照舊用英文（不寫回）
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('jok-lang'); } catch (_) {}
+    if (['en', 'zh', 'es'].includes(savedLang)) setLanguage(savedLang);
+    else setLanguage('en', true);
     if (bgMusic) bgMusic.volume = 0.3;
     if (meditationMusic) meditationMusic.volume = 0.4;
     updateMusicButtons();
