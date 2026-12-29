@@ -23,12 +23,12 @@
         },
         en: {
             title: '💛 Help improve this level',
-            body: 'About 30 seconds and optional. Leave this level’s algorithm footprint in your language.',
+            body: 'About 30 seconds, optional. Record what you learned from this level\'s algorithm, in the language you know best.',
             button: '📝 Open Kindness Algorithm Passport'
         },
         es: {
             title: '💛 Ayúdame a mejorar este nivel',
-            body: 'Toma unos 30 segundos y es opcional. Deja la huella algorítmica de este nivel en tu idioma.',
+            body: 'Toma unos 30 segundos y es opcional. Cuenta lo que aprendiste del algoritmo de este nivel, en el idioma que prefieras.',
             button: '📝 Abrir el Pasaporte de Algoritmos'
         }
     };
