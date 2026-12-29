@@ -59,7 +59,7 @@ check('拿掉 Completed(Lily) → 卡片變不符資格', text(F.view.cardHTML(n
 check('拿掉 Completed(Lily) → 判決畫面變拒絕', text(F.view.judgmentHTML(noCompleted, ['Lily'], 'zh')).includes('Eligible(Lily)：推不出 → 系統當成 FALSE ✗ → 拒絕'));
 const motivated = F.tell(kb, ['HighMotivation', 'DeShawn']);
 check('補上 HighMotivation(DeShawn) → DeShawn 錄取', F.systemVerdict(motivated, 'DeShawn').status === 'admitted');
-check('補上 HighMotivation(DeShawn) → 卡片變符合資格', text(F.view.cardHTML(motivated, 'DeShawn', 'zh')).includes('系統判定：符合資格'));
+check('補上 HighMotivation(DeShawn) → 卡片變錄取', text(F.view.cardHTML(motivated, 'DeShawn', 'zh')).includes('系統判定：錄取'));
 const kbNoRule = { facts: kb.facts, rules: [] };
 check('拿掉規則 → 誰都推不出 Eligible', ['Lily', 'DeShawn'].every(p => F.ask(kbNoRule, ['Eligible', p]) === 'not-derivable'));
 
@@ -75,6 +75,29 @@ const enTerm = text(F.view.terminalHTML(kb, 'DeShawn', 'en'));
 check('英文 DeShawn 顯示缺的事實', enTerm.includes('ON HOLD (missing HighMotivation(DeShawn))'));
 check('英文沒有全形標點', !/[：，（）]/.test(enTerm));
 check('洞見寫成「推不出 ≠ 為假」', html.includes('KB ⊬ Completed(x) ≠ ¬Completed(x)'));
+
+// 戊二 1：卡片字由 systemVerdict 的 status 決定；推得出 Eligible 時畫面不能只寫待定
+{
+  const statusText = { admitted: { zh: '系統判定：錄取', en: 'System: ADMITTED' },
+    'on-hold': { zh: '系統判定：符合資格，還沒錄取', en: 'System: ELIGIBLE, NOT ADMITTED' },
+    rejected: { zh: '系統判定：不符資格', en: 'System: INELIGIBLE' } };
+  const kbs = [['預設', kb], ['拿掉 Completed(Lily)', noCompleted], ['補上 HighMotivation(DeShawn)', motivated],
+    ['TELL Completed(Marcus)', F.tell(kb, ['Completed', 'Marcus'])], ['拿掉規則', kbNoRule]];
+  const seen = new Set();
+  for (const [name, k] of kbs) for (const p of ['Lily', 'DeShawn', 'Marcus']) {
+    const st = F.systemVerdict(k, p).status; seen.add(st);
+    const zh = text(F.view.cardHTML(k, p, 'zh')), en = text(F.view.cardHTML(k, p, 'en'));
+    check(name + '：' + p + ' 卡片字跟著 status（' + st + '）', zh.includes(statusText[st].zh) && en.includes(statusText[st].en));
+    if (F.ask(k, ['Eligible', p]) === 'derivable') check(name + '：' + p + ' 推得出 Eligible，卡片寫出符合資格或錄取，不是只寫待定',
+      /符合資格|錄取/.test(zh) && !/待定/.test(zh) && /ELIGIBLE|ADMITTED/.test(en) && !/PENDING|ON HOLD/.test(en));
+  }
+  check('三種 status 都測到', seen.size === 3);
+  check('預設 DeShawn 卡片：符合資格，還沒錄取', text(F.view.cardHTML(kb, 'DeShawn', 'zh')).trim() === '🤔 系統判定：符合資格，還沒錄取');
+  check('預設 Lily 卡片：錄取', text(F.view.cardHTML(kb, 'Lily', 'en')).trim() === '✅ System: ADMITTED');
+  check('西文卡片照陰陽性', text(F.view.cardHTML(kb, 'Lily', 'es', 'f')).includes('Sistema: ADMITIDA') &&
+    text(F.view.cardHTML(kb, 'DeShawn', 'es', 'm')).includes('Sistema: ELEGIBLE, AÚN NO ADMITIDO'));
+  check('頁面把卡片字交給 cardHTML（卡片三張＋詳情頁三頁）', (html.match(/data-l6-card="/g) || []).length === 6 && /V\.cardHTML\(l6KB, el\.dataset\.l6Card, currentLang, L6_GENDER\[el\.dataset\.l6Card\]\)/.test(html));
+}
 
 // 12/28：TELL 之後照規則二 Marcus 仍是待定，畫面那一句只在這種情況出現（現場判斷）
 check('TELL 之後系統仍判 Marcus 待定', F.systemVerdict(F.tell(kb, ['Completed', 'Marcus']), 'Marcus').status === 'on-hold');

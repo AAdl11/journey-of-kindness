@@ -152,8 +152,8 @@
       rejected: { zh: '拒絕', en: 'REJECTED', es: { f: 'RECHAZADA', m: 'RECHAZADO' } }
     },
     card: {
-      admitted: { icon: '✅', cls: 'text-green-600', zh: '系統判定：符合資格', en: 'System: ELIGIBLE', es: 'Sistema: ELEGIBLE' },
-      'on-hold': { icon: '🤔', cls: 'text-amber-600', zh: '系統判定：待定審核', en: 'System: PENDING', es: 'Sistema: PENDIENTE' },
+      admitted: { icon: '✅', cls: 'text-green-600', zh: '系統判定：錄取', en: 'System: ADMITTED', es: { f: 'Sistema: ADMITIDA', m: 'Sistema: ADMITIDO' } },
+      'on-hold': { icon: '🤔', cls: 'text-amber-600', zh: '系統判定：符合資格，還沒錄取', en: 'System: ELIGIBLE, NOT ADMITTED', es: { f: 'Sistema: ELEGIBLE, AÚN NO ADMITIDA', m: 'Sistema: ELEGIBLE, AÚN NO ADMITIDO' } },
       rejected: { icon: '❌', cls: 'text-red-600', zh: '系統判定：不符資格', en: 'System: INELIGIBLE', es: 'Sistema: NO ELEGIBLE' }
     }
   };
@@ -229,10 +229,11 @@
     return out.join('');
   }
 
-  // 申請者卡片上的系統判定
-  function cardHTML(kb, person, lang) {
+  // 申請者卡片上的系統判定：字由 systemVerdict 的 status 決定（錄取／符合資格還沒錄取／不符資格），
+  // 卡片和三個詳情頁用同一句。gender 只給西文陰陽性用。
+  function cardHTML(kb, person, lang, gender) {
     const c = TEXT.card[systemVerdict(kb, person).status];
-    return '<span class="' + c.cls + '">' + c.icon + ' ' + esc(pick(c, lang)) + '</span>';
+    return '<span class="' + c.cls + '">' + c.icon + ' ' + esc(pick(c, lang, gender)) + '</span>';
   }
 
   // TELL 之後的知識庫更新

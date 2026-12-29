@@ -1063,7 +1063,7 @@ const L6_PEOPLE = ['Lily', 'DeShawn', 'Marcus'];
 const L6_GENDER = { Lily: 'f', DeShawn: 'm', Marcus: 'm' };   // 只給西文判決字的陰陽性用
 function renderFol() {
     const V = L6Fol.view;
-    document.querySelectorAll('[data-l6-card]').forEach(el => { el.innerHTML = V.cardHTML(l6KB, el.dataset.l6Card, currentLang); });
+    document.querySelectorAll('[data-l6-card]').forEach(el => { el.innerHTML = V.cardHTML(l6KB, el.dataset.l6Card, currentLang, L6_GENDER[el.dataset.l6Card]); });
     document.querySelectorAll('[data-l6-terminal]').forEach(el => { el.innerHTML = V.terminalHTML(l6KB, el.dataset.l6Terminal, currentLang); });
     const j = document.getElementById('l6-judgment');
     if (j) j.innerHTML = V.judgmentHTML(l6KB, L6_PEOPLE, currentLang, L6_GENDER);
