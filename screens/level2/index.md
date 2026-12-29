@@ -1,0 +1,789 @@
+# level2 走查（候選版 64e1afc）
+
+中文和英文寬 390 截圖，每個畫面一張整頁截圖。西文 390 和三種語言 412 只自動量測，量到問題才截圖。
+
+| # | 畫面 | 怎麼走到的 | 中文 | 英文 |
+|---|---|---|---|---|
+| 01 | 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」 | 開啟第二關 | ![](../level2/zh-01-intro.png) | ![](../level2/en-01-intro.png) |
+| 02 | 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕 | 按「開始典禮！」 | ![](../level2/zh-02-ceremony-first.png) | ![](../level2/en-02-ceremony-first.png) |
+| 03 | 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按 | 按「頒發獎狀」（其餘五位照樣按過，不另截） | ![](../level2/zh-03-ceremony-presenting.png) | ![](../level2/en-03-ceremony-presenting.png) |
+| 04 | 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張 | 六位頒完獎後自動出現 | ![](../level2/zh-04-shop-intro.png) | ![](../level2/en-04-shop-intro.png) |
+| 05 | 商店第 1 位：Aaliyah 的學生卡（購物車空的） | 按「進商店」 | ![](../level2/zh-05-shop-1.png) | ![](../level2/en-05-shop-1.png) |
+| 06 | Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查 | 點「蠟筆」「筆記本」 | ![](../level2/zh-06-shop-cart.png) | ![](../level2/en-06-shop-cart.png) |
+| 07 | 結帳前的題目：KB ⊨ C 嗎？（還沒作答） | 按「結帳」 | ![](../level2/zh-07-entail-question.png) | ![](../level2/en-07-entail-question.png) |
+| 08 | 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則 | 按「⊨ 推得出」 | ![](../level2/zh-08-entail-right.png) | ![](../level2/en-08-entail-right.png) |
+| 09 | 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶） | 按「看結帳結果」 | ![](../level2/zh-09-result-1.png) | ![](../level2/en-09-result-1.png) |
+| 10 | 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的） | 上一位結果卡按「下一位」 | ![](../level2/zh-10-shop-2.png) | ![](../level2/en-10-shop-2.png) |
+| 11 | 結帳題答錯：「不對。」加模型檢查表 | Wei-Lin 結帳時故意按「⊭ 推不出」 | ![](../level2/zh-11-entail-wrong.png) | ![](../level2/en-11-entail-wrong.png) |
+| 12 | 商店第 3 位：Marcus 的學生卡（購物車空的） | 上一位結果卡按「下一位」 | ![](../level2/zh-12-shop-3.png) | ![](../level2/en-12-shop-3.png) |
+| 13 | 第 3 位 Marcus 的結果卡 | 按「看結帳結果」 | ![](../level2/zh-13-result-3.png) | ![](../level2/en-13-result-3.png) |
+| 14 | 商店第 4 位：Sofia 的學生卡（購物車空的） | 上一位結果卡按「下一位」 | ![](../level2/zh-14-shop-4.png) | ![](../level2/en-14-shop-4.png) |
+| 15 | 商店第 5 位：Mai 的學生卡（購物車空的） | 上一位結果卡按「下一位」 | ![](../level2/zh-15-shop-5.png) | ![](../level2/en-15-shop-5.png) |
+| 16 | 第 5 位 Mai 的結果卡 | 按「看結帳結果」 | ![](../level2/zh-16-result-5.png) | ![](../level2/en-16-result-5.png) |
+| 17 | 商店第 6 位：Tane 的學生卡（購物車空的） | 上一位結果卡按「下一位」 | ![](../level2/zh-17-shop-6.png) | ![](../level2/en-17-shop-6.png) |
+| 18 | 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶） | 按「看結帳結果」 | ![](../level2/zh-18-result-6.png) | ![](../level2/en-18-result-6.png) |
+| 19 | 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎 | 第六位按「下一位」後自動出現 | ![](../level2/zh-19-bucket-question.png) | ![](../level2/en-19-bucket-question.png) |
+| 20 | 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」 | 故意按「⊨ 推得出」 | ![](../level2/zh-20-bucket-keep-wrong.png) | ![](../level2/en-20-bucket-keep-wrong.png) |
+| 21 | 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」 | 按「再選一次」 | ![](../level2/zh-21-bucket-again.png) | ![](../level2/en-21-bucket-again.png) |
+| 22 | 「再選一次」改成 Wei-Lin 捐：桶裡 25 點 | Wei-Lin 那一列按「捐進愛心桶」 | ![](../level2/zh-22-bucket-again-set.png) | ![](../level2/en-22-bucket-again-set.png) |
+| 23 | 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點） | 按「重新判斷」 | ![](../level2/zh-23-bucket-only-mai.png) | ![](../level2/en-23-bucket-only-mai.png) |
+| 24 | 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」 | 按「看結局」 | ![](../level2/zh-24-ending-open.png) | ![](../level2/en-24-ending-open.png) |
+| 25 | 結局靜心之門三次呼吸結束（🙏） | 等三次呼吸（約 25 秒） | ![](../level2/zh-25-ending-closed.png) | ![](../level2/en-25-ending-closed.png) |
+| 26 | 結局按「重玩」：回到第二關開場卡 | 結局按「🔄 重玩」 | ![](../level2/zh-26-replay-intro.png) | ![](../level2/en-26-replay-intro.png) |
+| 27 | 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」 | 重玩一輪：除了 Aaliyah 大家把點數花光，Aaliyah 捐 3 點；愛心桶按「⊭ 推不出」 | ![](../level2/zh-27-bucket-replay.png) | ![](../level2/en-27-bucket-replay.png) |
+| 28 | 按「重玩這一關」：回到第二關開場卡 | 愛心桶按「重玩這一關」 | ![](../level2/zh-28-replay-from-bucket.png) | ![](../level2/en-28-replay-from-bucket.png) |
+| 29 | 按「捐進愛心桶」後：結果卡顯示愛心桶點數 | Aaliyah 結果卡按「捐進愛心桶」 | ![](../level2/zh-29-donated.png) | ![](../level2/en-29-donated.png) |
+| 30 | 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改 | 重玩一輪，每位都按「捐進愛心桶」；愛心桶按「⊨ 推得出」 | ![](../level2/zh-30-bucket-give-all.png) | ![](../level2/en-30-bucket-give-all.png) |
+| 31 | 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」 | 按「看結局」 | ![](../level2/zh-31-ending-give-all.png) | ![](../level2/en-31-ending-give-all.png) |
+
+## 量到的問題
+
+### zh 390
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張
+  - 橫向超出 9px：div.result-card.ok right=399 "🐯 Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✏️"(div.product-emoji) × "Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張"(p.text-base.text-gray-700)；"📏"(div.product-emoji) × "Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張"(p.text-base.text-gray-700)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"📒"(div.product-emoji) × "📒 15"(div.cart-item)；"15 🐯"(div.product-price) × "35"(span#cart-total.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）
+  - 橫向超出 9px：div.result-card.ok right=399 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 點"(div.tiger-paw-badge) × "結帳前，先判斷一題"(p.text-xl.font-bold)；"38"(span#student-points) × "結帳前，先判斷一題"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則
+  - 橫向超出 9px：div.result-card.ok right=399 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "H = HasItems：購物車裡有東西"(p)；"三年級"(p#student-grade.text-sm.text-gray-500) × "結帳前，先判斷一題"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=398 "😊 Aaliyah 買了蠟筆、筆記本。 用了 35 點，還剩 3 點。 點數："
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 點"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)；"38"(span#student-points) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "捐進愛心桶"；button.btn.btn-secondary h=40 "留著"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 11 結帳題答錯：「不對。」加模型檢查表
+  - 橫向超出 9px：div.result-card.ok right=399 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏻"(div#student-avatar.student-avatar) × "H = HasItems：購物車裡有東西"(p)；"四年級"(p#student-grade.text-sm.text-gray-500) × "結帳前，先判斷一題"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Marcus 這一次沒有買到籃球。 Marcus 買了餅乾。 點數：20｜"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 點"(div.tiger-paw-badge) × "😢"(div#result-emoji.text-7xl.mb-4)；"20"(span#student-points) × "😢"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Mai 這一次沒有買到顏料組。 Mai 買了果汁盒。 點數：20｜購物車："
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 點"(div.tiger-paw-badge) × "😢"(div#result-emoji.text-7xl.mb-4)；"20"(span#student-points) × "😢"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "點"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 點"(div.tiger-paw-badge) × "🙂"(div#result-emoji.text-7xl.mb-4)；"95"(span#student-points) × "🙂"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "捐進愛心桶"；button.btn.btn-secondary h=40 "留著"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 愛心桶 愛心桶裡現在有 0 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 點"(div.tiger-paw-badge) × "🪣 愛心桶"(p.text-xl.font-bold)；"95"(span#student-points) × "🪣 愛心桶"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ 推得出"；button.btn.btn-secondary h=36 "⊭ 推不出"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 愛心桶 愛心桶裡現在有 0 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 Mai 買顏料組還差 18 點。"(p.mb-1)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus 買籃球還差 44 點。"(p.mb-1)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "再選一次"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 點"(div.tiger-paw-badge) × "🪣 愛心桶：0 點"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 愛心桶：0 點"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "捐進愛心桶"；button.btn.btn-primary h=36 "留著"
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 點"(div.tiger-paw-badge) × "🪣 愛心桶：25 點"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 愛心桶：25 點"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "捐進愛心桶"；button.btn.btn-primary h=36 "留著"
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 愛心桶 愛心桶裡現在有 25 點，是同學捐出來的。 🎨 Mai 買顏料組"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 Mai 買顏料組還差 18 點。"(p.mb-1)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus 買籃球還差 44 點。"(p.mb-1)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "再選一次"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 愛心桶 愛心桶裡現在有 3 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🪙 +1 金幣（金幣：1）"(div.jok-coin-toast fixed)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 Mai 買顏料組還差 18 點。"(p.mb-1)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "重玩這一關"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=398 "😊 Aaliyah 買了蠟筆、筆記本。 用了 35 點，還剩 3 點。 點數："
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 點"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)；"38"(span#student-points) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 愛心桶 愛心桶裡現在有 87 點，是同學捐出來的。 🎨 Mai 買顏料組"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 Mai 買顏料組還差 18 點。"(p.mb-1)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus 買籃球還差 44 點。"(p.mb-1)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+### en 390
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張
+  - 橫向超出 9px：div.result-card.ok right=399 "🐯 Tiger Paw points are for how students"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "Tiger Paw points are for how students di"(p.text-base.text-gray-700)；"38"(span#student-points) × "Tiger Paw points are for how students di"(p.text-base.text-gray-700)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Scissors"(div.product-name) × "📒 15"(div.cart-item)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）
+  - 橫向超出 9px：div.result-card.ok right=399 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Aaliyah"(p#student-name.text-2xl.font-bold) × "Before checkout: one question"(p.text-xl.font-bold)；"Grade 3"(p#student-grade.text-sm.text-gray-500) × "H = HasItems: the cart is not empty"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則
+  - 橫向超出 9px：div.result-card.ok right=399 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "Before checkout: one question"(p.text-xl.font-bold)；"👧🏿"(div#student-avatar.student-avatar) × "H = HasItems: the cart is not empty"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😊 Aaliyah bought: crayons, notebook. Us"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "😊"(div#result-emoji.text-7xl.mb-4)；"Grade 3"(p#student-grade.text-sm.text-gray-500) × "Aaliyah bought: crayons, notebook."(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Put them in"；button.btn.btn-secondary h=40 "Keep them"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 11 結帳題答錯：「不對。」加模型檢查表
+  - 橫向超出 9px：div.result-card.ok right=399 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏻"(div#student-avatar.student-avatar) × "Before checkout: one question"(p.text-xl.font-bold)；"👦🏻"(div#student-avatar.student-avatar) × "H = HasItems: the cart is not empty"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Marcus did not get the basketball thi"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 pts"(div.tiger-paw-badge) × "Marcus did not get the basketball this t"(p#result-title.text-2xl.font-bold)；"20"(span#student-points) × "Marcus did not get the basketball this t"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Mai did not get the paint set this ti"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 pts"(div.tiger-paw-badge) × "Mai did not get the paint set this time."(p#result-title.text-2xl.font-bold)；"20"(span#student-points) × "Mai did not get the paint set this time."(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🙂"(div#result-emoji.text-7xl.mb-4)；"95"(span#student-points) × "🙂"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Put them in"；button.btn.btn-secondary h=40 "Keep them"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "The Kindness Bucket now holds 0 points, "(p.mb-2)；"95"(span#student-points) × "The Kindness Bucket now holds 0 points, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ Yes, it follows"；button.btn.btn-secondary h=36 "⊭ No"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus needs 44 more points for the b"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 0 points, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Choose again"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Kindness Bucket: 0 points"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Kindness Bucket: 0 points"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Put them in"；button.btn.btn-primary h=36 "Keep them"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳: 25 points left」 p.mb-1
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Kindness Bucket: 25 points"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Kindness Bucket: 25 points"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Put them in"；button.btn.btn-primary h=36 "Keep them"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳: 25 points left」 p.mb-1
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus needs 44 more points for the b"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 25 points,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Choose again"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus needs 44 more points for the b"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 3 points, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Replay this level"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😊 Aaliyah bought: crayons, notebook. Us"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「I want crayons and notebook!」"(p#student-wish.text-base.text-pink-600) × "Aaliyah bought: crayons, notebook."(p#result-title.text-2xl.font-bold)；"✏️"(div.product-emoji) × "🪣 Kindness Bucket: 3 points"(p.font-bold.text-pink-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🏀 Marcus needs 44 more points for the b"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 87 points,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+### es 390
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕（截圖 ../level2/es390-problem-02-ceremony-first.png）
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按（截圖 ../level2/es390-problem-03-ceremony-presenting.png）
+  - 橫向超出 5px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張（截圖 ../level2/es390-problem-04-shop-intro.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🐯 Los puntos Tiger Paw reflejan cómo le"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "Los puntos Tiger Paw reflejan cómo les f"(p.text-base.text-gray-700)；"38"(span#student-points) × "Los puntos Tiger Paw reflejan cómo les f"(p.text-base.text-gray-700)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）（截圖 ../level2/es390-problem-05-shop-1.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✂️"(div.product-emoji) × "Carrito"(span)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查（截圖 ../level2/es390-problem-06-shop-cart.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✂️"(div.product-emoji) × "Carrito"(span)；"Tijeras"(div.product-name) × "📒 15"(div.cart-item)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）（截圖 ../level2/es390-problem-07-entail-question.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Aaliyah"(p#student-name.text-2xl.font-bold) × "H = HasItems: el carrito no está vacío"(p)；"3.º grado"(p#student-grade.text-sm.text-gray-500) × "W = WithinBudget: sus propios puntos alc"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則（截圖 ../level2/es390-problem-08-entail-right.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "H = HasItems: el carrito no está vacío"(p)；"Aaliyah"(p#student-name.text-2xl.font-bold) × "C = CanCheckout: se puede pagar"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/es390-problem-09-result-1.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😊 Aaliyah compró: crayones, cuaderno. U"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "😊"(div#result-emoji.text-7xl.mb-4)；"3.º grado"(p#student-grade.text-sm.text-gray-500) × "Aaliyah compró: crayones, cuaderno."(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Ponerlos"；button.btn.btn-secondary h=40 "Guardarlos"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）（截圖 ../level2/es390-problem-10-shop-2.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✂️"(div.product-emoji) × "Carrito"(span)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 11 結帳題答錯：「不對。」加模型檢查表（截圖 ../level2/es390-problem-11-entail-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏻"(div#student-avatar.student-avatar) × "H = HasItems: el carrito no está vacío"(p)；"Wei-Lin 偉琳"(p#student-name.text-2xl.font-bold) × "C = CanCheckout: se puede pagar"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）（截圖 ../level2/es390-problem-12-shop-3.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡（截圖 ../level2/es390-problem-13-result-3.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Esta vez, Marcus no consiguió este ar"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「Realmente quiero ese balón de baloncest"(p#student-wish.text-base.text-pink-600) × "Esta vez, Marcus no consiguió este artíc"(p#result-title.text-2xl.font-bold)；"🐯 20 pts"(div.tiger-paw-badge) × "Esta vez, Marcus no consiguió este artíc"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）（截圖 ../level2/es390-problem-14-shop-4.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Pagar"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）（截圖 ../level2/es390-problem-15-shop-5.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡（截圖 ../level2/es390-problem-16-result-5.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😢 Esta vez, Mai no consiguió este artíc"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「Ojalá pudiera obtener el set de pintura"(p#student-wish.text-base.text-pink-600) × "Esta vez, Mai no consiguió este artículo"(p#result-title.text-2xl.font-bold)；"🐯 20 pts"(div.tiger-paw-badge) × "Esta vez, Mai no consiguió este artículo"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）（截圖 ../level2/es390-problem-17-shop-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Pagar"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/es390-problem-18-result-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🙂"(div#result-emoji.text-7xl.mb-4)；"95"(span#student-points) × "🙂"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Ponerlos"；button.btn.btn-secondary h=40 "Guardarlos"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎（截圖 ../level2/es390-problem-19-bucket-question.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)；"95"(span#student-points) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ Sí, se deduce"；button.btn.btn-secondary h=36 "⊭ No se deduce"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」（截圖 ../level2/es390-problem-20-bucket-keep-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Elegir otra vez"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」（截圖 ../level2/es390-problem-21-bucket-again.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Bote de Bondad: 0 puntos"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Bote de Bondad: 0 puntos"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Ponerlos"；button.btn.btn-primary h=36 "Guardarlos"
+  - 沒翻譯候選：中文「A Wei-Lin 偉琳 le quedan 25 puntos」 p.mb-1
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點（截圖 ../level2/es390-problem-22-bucket-again-set.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Bote de Bondad: 25 puntos"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Bote de Bondad: 25 puntos"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Ponerlos"；button.btn.btn-primary h=36 "Guardarlos"
+  - 沒翻譯候選：中文「A Wei-Lin 偉琳 le quedan 25 puntos」 p.mb-1
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）（截圖 ../level2/es390-problem-23-bucket-only-mai.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 25 puntos,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Elegir otra vez"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」（截圖 ../level2/es390-problem-27-bucket-replay.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "🪙 +1 moneda (Monedas: 1)"(div.jok-coin-toast fixed)；"⭐ 1695"(div.elo-badge) × "🪙 +1 moneda (Monedas: 1)"(div.jok-coin-toast fixed)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Volver a jugar este nivel"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數（截圖 ../level2/es390-problem-29-donated.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=399 "😊 Aaliyah compró: crayones, cuaderno. U"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「¡Quiero crayones y cuaderno!」"(p#student-wish.text-base.text-pink-600) × "Aaliyah compró: crayones, cuaderno."(p#result-title.text-2xl.font-bold)；"✏️"(div.product-emoji) × "🪣 Bote de Bondad: 3 puntos"(p.font-bold.text-pink-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改（截圖 ../level2/es390-problem-30-bucket-give-all.png）
+  - 橫向超出 9px：div.result-card.ok right=399 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 87 puntos,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+### zh 412
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕（截圖 ../level2/zh412-problem-02-ceremony-first.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按（截圖 ../level2/zh412-problem-03-ceremony-presenting.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張（截圖 ../level2/zh412-problem-04-shop-intro.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🐯 Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-05-shop-1.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查（截圖 ../level2/zh412-problem-06-shop-cart.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）（截圖 ../level2/zh412-problem-07-entail-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則（截圖 ../level2/zh412-problem-08-entail-right.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/zh412-problem-09-result-1.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "捐進愛心桶"；button.btn.btn-secondary h=40 "留著"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-10-shop-2.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 2/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 11 結帳題答錯：「不對。」加模型檢查表（截圖 ../level2/zh412-problem-11-entail-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "結帳前，先判斷一題 H = HasItems：購物車裡有東西 W = Withi"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 2/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ 推得出"；button.btn.btn-secondary h=40 "⊭ 推不出"
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-12-shop-3.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 3/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡（截圖 ../level2/zh412-problem-13-result-3.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=420 "😢 Marcus 這一次沒有買到籃球。 Marcus 買了餅乾。 點數：20｜"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 3/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-14-shop-4.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 4/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-15-shop-5.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 5/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡（截圖 ../level2/zh412-problem-16-result-5.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 5/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）（截圖 ../level2/zh412-problem-17-shop-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/zh412-problem-18-result-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "捐進愛心桶"；button.btn.btn-secondary h=40 "留著"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎（截圖 ../level2/zh412-problem-19-bucket-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 愛心桶 愛心桶裡現在有 0 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ 推得出"；button.btn.btn-secondary h=36 "⊭ 推不出"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」（截圖 ../level2/zh412-problem-20-bucket-keep-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 愛心桶 愛心桶裡現在有 0 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "再選一次"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」（截圖 ../level2/zh412-problem-21-bucket-again.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "捐進愛心桶"；button.btn.btn-primary h=36 "留著"
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點（截圖 ../level2/zh412-problem-22-bucket-again-set.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "捐進愛心桶"；button.btn.btn-primary h=36 "留著"
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）（截圖 ../level2/zh412-problem-23-bucket-only-mai.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 愛心桶 愛心桶裡現在有 25 點，是同學捐出來的。 🎨 Mai 買顏料組"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "再選一次"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」（截圖 ../level2/zh412-problem-27-bucket-replay.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 愛心桶 愛心桶裡現在有 3 點，是同學捐出來的。 🎨 Mai 買顏料組還"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "重玩這一關"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數（截圖 ../level2/zh412-problem-29-donated.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 1/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改（截圖 ../level2/zh412-problem-30-bucket-give-all.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 愛心桶 愛心桶裡現在有 87 點，是同學捐出來的。 🎨 Mai 買顏料組"
+  - 文字疊在一起："EN"(button#lang-en.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"中"(button#lang-zh.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "學生 6/6"(span.text-sm.text-purple-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn.active h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+### en 412
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕（截圖 ../level2/en412-problem-02-ceremony-first.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按（截圖 ../level2/en412-problem-03-ceremony-presenting.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張（截圖 ../level2/en412-problem-04-shop-intro.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🐯 Tiger Paw points are for how students"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✏️"(div.product-emoji) × "Tiger Paw points are for how students di"(p.text-base.text-gray-700)；"📏"(div.product-emoji) × "Tiger Paw points are for how students di"(p.text-base.text-gray-700)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）（截圖 ../level2/en412-problem-05-shop-1.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查（截圖 ../level2/en412-problem-06-shop-cart.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"📒"(div.product-emoji) × "📒 15"(div.cart-item)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）（截圖 ../level2/en412-problem-07-entail-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "Before checkout: one question"(p.text-xl.font-bold)；"38"(span#student-points) × "Before checkout: one question"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則（截圖 ../level2/en412-problem-08-entail-right.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Grade 3"(p#student-grade.text-sm.text-gray-500) × "Before checkout: one question"(p.text-xl.font-bold)；"Pencil"(div.product-name) × "Model check: KB is true in 2 model(s)"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/en412-problem-09-result-1.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😊 Aaliyah bought: crayons, notebook. Us"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「I want crayons and notebook!」"(p#student-wish.text-base.text-pink-600) × "😊"(div#result-emoji.text-7xl.mb-4)；"🐯 38 pts"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Put them in"；button.btn.btn-secondary h=40 "Keep them"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）（截圖 ../level2/en412-problem-10-shop-2.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 11 結帳題答錯：「不對。」加模型檢查表（截圖 ../level2/en412-problem-11-entail-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Before checkout: one question H = HasIte"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏻"(div#student-avatar.student-avatar) × "Before checkout: one question"(p.text-xl.font-bold)；"Grade 4"(p#student-grade.text-sm.text-gray-500) × "Before checkout: one question"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Yes, it follows"；button.btn.btn-secondary h=40 "⊭ No"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）（截圖 ../level2/en412-problem-12-shop-3.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡（截圖 ../level2/en412-problem-13-result-3.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😢 Marcus did not get the basketball thi"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 pts"(div.tiger-paw-badge) × "Marcus did not get the basketball this t"(p#result-title.text-2xl.font-bold)；"20"(span#student-points) × "Marcus did not get the basketball this t"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）（截圖 ../level2/en412-problem-14-shop-4.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）（截圖 ../level2/en412-problem-15-shop-5.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "Didn't get what they wanted"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡（截圖 ../level2/en412-problem-16-result-5.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😢 Mai did not get the paint set this ti"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 pts"(div.tiger-paw-badge) × "Mai did not get the paint set this time."(p#result-title.text-2xl.font-bold)；"20"(span#student-points) × "Mai did not get the paint set this time."(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）（截圖 ../level2/en412-problem-17-shop-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Checkout"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/en412-problem-18-result-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🙂"(div#result-emoji.text-7xl.mb-4)；"95"(span#student-points) × "🙂"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Put them in"；button.btn.btn-secondary h=40 "Keep them"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎（截圖 ../level2/en412-problem-19-bucket-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Kindness Bucket"(p.text-xl.font-bold)；"95"(span#student-points) × "🪣 Kindness Bucket"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ Yes, it follows"；button.btn.btn-secondary h=36 "⊭ No"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」（截圖 ../level2/en412-problem-20-bucket-keep-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 0 points, "(p.mb-2)；"🐯 95 pts"(div.tiger-paw-badge) × "C = CanCheckout: checkout is allowed"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Choose again"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」（截圖 ../level2/en412-problem-21-bucket-again.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Kindness Bucket: 0 points"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Kindness Bucket: 0 points"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Put them in"；button.btn.btn-primary h=36 "Keep them"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳: 25 points left」 p.mb-1
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點（截圖 ../level2/en412-problem-22-bucket-again-set.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Kindness Bucket: 25 points"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Kindness Bucket: 25 points"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Put them in"；button.btn.btn-primary h=36 "Keep them"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳: 25 points left」 p.mb-1
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）（截圖 ../level2/en412-problem-23-bucket-only-mai.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 25 points,"(p.mb-2)；"🐯 95 pts"(div.tiger-paw-badge) × "C = CanCheckout: checkout is allowed"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Choose again"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」（截圖 ../level2/en412-problem-27-bucket-replay.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 3 points, "(p.mb-2)；"🐯 95 pts"(div.tiger-paw-badge) × "C = CanCheckout: checkout is allowed"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Replay this level"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數（截圖 ../level2/en412-problem-29-donated.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😊 Aaliyah bought: crayons, notebook. Us"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)；"38"(span#student-points) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改（截圖 ../level2/en412-problem-30-bucket-give-all.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Kindness Bucket The Kindness Bucket n"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"Tane"(p#student-name.text-2xl.font-bold) × "The Kindness Bucket now holds 87 points,"(p.mb-2)；"🐯 95 pts"(div.tiger-paw-badge) × "C = CanCheckout: checkout is allowed"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn.active h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+### es 412
+
+- 01 第二關開場卡：頒獎典禮 + Tiger Paw 商店，金幣數，「開始典禮！」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 02 頒獎典禮第一位：Aaliyah，全勤 180 天，「頒發獎狀」鈕（截圖 ../level2/es412-problem-02-ceremony-first.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 03 按下頒發獎狀：彩帶，分數 +20，鈕暫時不能按（截圖 ../level2/es412-problem-03-ceremony-presenting.png）
+  - 橫向超出 6px：
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn-ceremony.music-btn h=40 "🎵"
+- 04 進商店前的說明卡：Tiger Paw 點數是這一週課堂表現，星期五中午商店開張（截圖 ../level2/es412-problem-04-shop-intro.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🐯 Los puntos Tiger Paw reflejan cómo le"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"✏️"(div.product-emoji) × "Los puntos Tiger Paw reflejan cómo les f"(p.text-base.text-gray-700)；"📏"(div.product-emoji) × "Los puntos Tiger Paw reflejan cómo les f"(p.text-base.text-gray-700)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 05 商店第 1 位：Aaliyah 的學生卡（購物車空的）（截圖 ../level2/es412-problem-05-shop-1.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Pagar"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 06 Aaliyah 放進蠟筆和筆記本：購物車、剩餘點數、側欄邏輯檢查（截圖 ../level2/es412-problem-06-shop-cart.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"📒"(div.product-emoji) × "📒 15"(div.cart-item)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 07 結帳前的題目：KB ⊨ C 嗎？（還沒作答）（截圖 ../level2/es412-problem-07-entail-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "H = HasItems: el carrito no está vacío"(p)；"38"(span#student-points) × "H = HasItems: el carrito no está vacío"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Sí, se deduce"；button.btn.btn-secondary h=40 "⊭ No se deduce"
+- 08 結帳題答對：模型檢查表，KB ⊨ C，用了兩條規則（截圖 ../level2/es412-problem-08-entail-right.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👧🏿"(div#student-avatar.student-avatar) × "H = HasItems: el carrito no está vacío"(p)；"Aaliyah"(p#student-name.text-2xl.font-bold) × "Antes de pagar: una pregunta"(p.text-xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Sí, se deduce"；button.btn.btn-secondary h=40 "⊭ No se deduce"
+- 09 第 1 位 Aaliyah 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/es412-problem-09-result-1.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😊 Aaliyah compró: crayones, cuaderno. U"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「¡Quiero crayones y cuaderno!」"(p#student-wish.text-base.text-pink-600) × "😊"(div#result-emoji.text-7xl.mb-4)；"🐯 38 pts"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Ponerlos"；button.btn.btn-secondary h=40 "Guardarlos"
+- 10 商店第 2 位：Wei-Lin 偉琳 的學生卡（購物車空的）（截圖 ../level2/es412-problem-10-shop-2.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 11 結帳題答錯：「不對。」加模型檢查表（截圖 ../level2/es412-problem-11-entail-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "Antes de pagar: una pregunta H = HasItem"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏻"(div#student-avatar.student-avatar) × "H = HasItems: el carrito no está vacío"(p)；"Wei-Lin 偉琳"(p#student-name.text-2xl.font-bold) × "P = CanPay: puede pagarlo"(p)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "⊨ Sí, se deduce"；button.btn.btn-secondary h=40 "⊭ No se deduce"
+  - 沒翻譯候選：中文「Wei-Lin 偉琳」 p#student-name.text-2xl.font-bold
+- 12 商店第 3 位：Marcus 的學生卡（購物車空的）（截圖 ../level2/es412-problem-12-shop-3.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 13 第 3 位 Marcus 的結果卡（截圖 ../level2/es412-problem-13-result-3.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😢 Esta vez, Marcus no consiguió este ar"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"「Realmente quiero ese balón de baloncest"(p#student-wish.text-base.text-pink-600) × "Esta vez, Marcus no consiguió este artíc"(p#result-title.text-2xl.font-bold)；"🐯 20 pts"(div.tiger-paw-badge) × "Esta vez, Marcus no consiguió este artíc"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 14 商店第 4 位：Sofia 的學生卡（購物車空的）（截圖 ../level2/es412-problem-14-shop-4.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Pagar"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 15 商店第 5 位：Mai 的學生卡（購物車空的）（截圖 ../level2/es412-problem-15-shop-5.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"😢"(span.text-2xl) × "No consiguieron lo que querían"(span)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 16 第 5 位 Mai 的結果卡（截圖 ../level2/es412-problem-16-result-5.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😢 Esta vez, Mai no consiguió este artíc"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 20 pts"(div.tiger-paw-badge) × "Esta vez, Mai no consiguió este artículo"(p#result-title.text-2xl.font-bold)；"20"(span#student-points) × "Esta vez, Mai no consiguió este artículo"(p#result-title.text-2xl.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 17 商店第 6 位：Tane 的學生卡（購物車空的）（截圖 ../level2/es412-problem-17-shop-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"15 🐯"(div.product-price) × "pts"(span.text-gray-600)；"35 🐯"(div.product-price) × "✓ Pagar"(button#checkout-btn.checkout-btn)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 18 第 6 位 Tane 的結果卡（下面問要不要捐進愛心桶）（截圖 ../level2/es412-problem-18-result-6.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🙂"(div#result-emoji.text-7xl.mb-4)；"95"(span#student-points) × "🙂"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=40 "Ponerlos"；button.btn.btn-secondary h=40 "Guardarlos"
+- 19 愛心桶（大家都留著，桶裡 0 點）：先猜 KB 推得出 Mai 可以結帳嗎（截圖 ../level2/es412-problem-19-bucket-question.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)；"95"(span#student-points) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "⊨ Sí, se deduce"；button.btn.btn-secondary h=36 "⊭ No se deduce"
+- 20 愛心桶答錯（桶裡 0 點，兩位都補不上）：「不對，推不出」、兩張模型表、「再選一次」「看結局」（截圖 ../level2/es412-problem-20-bucket-keep-wrong.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 0 puntos, "(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Elegir otra vez"
+- 21 「再選一次」畫面：四位同學各自捐或留著，「重新判斷」（截圖 ../level2/es412-problem-21-bucket-again.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Bote de Bondad: 0 puntos"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Bote de Bondad: 0 puntos"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Ponerlos"；button.btn.btn-primary h=36 "Guardarlos"
+  - 沒翻譯候選：中文「A Wei-Lin 偉琳 le quedan 25 puntos」 p.mb-1
+- 22 「再選一次」改成 Wei-Lin 捐：桶裡 25 點（截圖 ../level2/es412-problem-22-bucket-again-set.png）
+  - 橫向超出 9px：
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 95 pts"(div.tiger-paw-badge) × "🪣 Bote de Bondad: 25 puntos"(p.mb-2.font-bold)；"95"(span#student-points) × "🪣 Bote de Bondad: 25 puntos"(p.mb-2.font-bold)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Ponerlos"；button.btn.btn-primary h=36 "Guardarlos"
+  - 沒翻譯候選：中文「A Wei-Lin 偉琳 le quedan 25 puntos」 p.mb-1
+- 23 重新判斷後：Mai 補得上（差 18 點），Marcus 補不上（差 44 點）（截圖 ../level2/es412-problem-23-bucket-only-mai.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 25 puntos,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Elegir otra vez"
+- 24 結局靜心之門：滿意的學生 N/6、分數、「這一次，同學一共捐了 25 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 25 結局靜心之門三次呼吸結束（🙏）
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 26 結局按「重玩」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 27 全部捐了也不夠（只有 Aaliyah 剩 3 點）：「答對了」、兩位都補不上、「這一次，大家剩下的點數全部捐出來也不夠。」「重玩這一關」（截圖 ../level2/es412-problem-27-bucket-replay.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 Tiger Paw Store"(span.font-bold.text-lg) × "🪙 +1 moneda (Monedas: 1)"(div.jok-coin-toast fixed)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"；button.btn.btn-secondary h=36 "Volver a jugar este nivel"
+- 28 按「重玩這一關」：回到第二關開場卡
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：英文？「Level 2: Propositional Logic」 span.bg-gradient-to-r.from-pink-500
+- 29 按「捐進愛心桶」後：結果卡顯示愛心桶點數（截圖 ../level2/es412-problem-29-donated.png）
+  - 橫向超出 9px：div#result-card.result-card.slide-up right=421 "😊 Aaliyah compró: crayones, cuaderno. U"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"🐯 38 pts"(div.tiger-paw-badge) × "😊"(div#result-emoji.text-7xl.mb-4)；"38"(span#student-points) × "😊"(div#result-emoji.text-7xl.mb-4)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 30 全部捐（桶裡 87 點）：「答對了。」、Mai 和 Marcus 都補得上、規則一個字都沒改（截圖 ../level2/es412-problem-30-bucket-give-all.png）
+  - 橫向超出 9px：div.result-card.ok right=421 "🪣 Bote de Bondad El Bote de Bondad tien"
+  - 文字疊在一起："中"(button#lang-zh.lang-btn) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"ES"(button#lang-es.lang-btn.active) × "🐯 Tiger Paw Store"(span.font-bold.text-lg)；"👦🏾"(div#student-avatar.student-avatar) × "🎨 A Mai le faltan 18 puntos para compra"(p.mb-1)；"Tane"(p#student-name.text-2xl.font-bold) × "El Bote de Bondad tiene ahora 87 puntos,"(p.mb-2)
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"；button#music-btn.music-btn h=40 "🎵"
+- 31 全部捐的結局：滿意的學生 6/6、「這一次，同學一共捐了 87 點。」
+  - 按鈕矮於 44px：button#lang-en.lang-btn h=30 "EN"；button#lang-zh.lang-btn h=30 "中"；button#lang-es.lang-btn.active h=30 "ES"
+  - 沒翻譯候選：中文「「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」」 p.text-2xl.font-bold；中文「— 證嚴法師靜思語」 p.text-sm.mt-2
+- 載入失敗：
+  - /level2/AnaCaptainslogue_-_Noir_Et_Blanc_Vie.mp3 net::ERR_ABORTED
+  - /level2/happy_campus.mp3 net::ERR_ABORTED
+
+
+## 走查時記下的事
+
+- 六次走查（zh/en/es × 390/412）都走完三輪、31 個畫面；console 沒有錯誤。載入失敗只有兩首 mp3 的 net::ERR_ABORTED（換頁中斷串流），不算錯誤。
+- 三輪的走法（同一個 session，用結局「重玩」和愛心桶「重玩這一關」接下一輪）：
+  1. 第一輪：Aaliyah 蠟筆+筆記本（剩 3）、Wei-Lin 籃球（剩 25，結帳題故意答「推不出」）、Marcus 餅乾（剩 16，差 44）、Sofia 玩偶+髮夾（剩 4）、Mai 果汁盒（剩 17，差 18）、Tane 足球（剩 55）。四位都按「留著」→ 愛心桶 0 點，金幣題故意答「推得出」（錯，金幣仍 0）→「再選一次」只讓 Wei-Lin 捐 →「重新判斷」→ 只有 Mai 補得上 → 結局 5/6、「這一次，同學一共捐了 25 點。」→ 等三次呼吸 🙏 → 按「重玩」。
+  2. 第二輪：除了 Aaliyah（剩 3、捐）大家把點數花光 → 桶裡 3 點，兩位都補不上；只出現「重玩這一關」和「看結局」（沒有「再選一次」，因為大家都捐了）；金幣題答「推不出」（對，金幣 0→1）→ 按「重玩這一關」回開場卡。
+  3. 第三輪：同第一輪的購物，四位都按「捐進愛心桶」→ 桶裡 87 點，金幣題答對（金幣仍是 1，不重複給）→ 兩位都補得上 → 結局 6/6、「捐了 87 點」→ 按「下一關」導到 /level3/index.html。
+- 全部用 tap 點真正的按鈕（開始典禮、頒發獎狀、進商店、商品、結帳、⊨/⊭、看結帳結果、捐/留著、下一位、愛心桶各鈕、重玩、下一關、語言鈕），沒有直接呼叫遊戲函式；每個按鈕都有反應。
+- **語言（實測）**：第二關開啟時一律是中文，不讀 localStorage jok-lang（英文、西文走查都是 currentLang=zh、saved=en/es），要按右上語言鈕才換；從第一關英文版按「前往第二關」也是中文。
+- **重玩不重算分數（實測）**：開場卡寫「這是這一局的分數，重玩會重算」，但按結局「重玩」或「重玩這一關」後 state.elo、state.eloEarned 都沒有歸零（第一輪結局 +255，第三輪結局 +780，是三輪累加）。resetState() 沒有重設 elo/eloEarned。
+- **橫向超出（實測）**：典禮 5px、商店與所有彈出卡 9px（390 和 412 都有）。來源是看不見的分數說明框 .elo-tooltip（visibility:hidden、position:absolute、寬 280px）超出右邊，把頁面撐寬；彈出卡因此 right=399／421，右邊被切。
+- **語言鈕蓋住標題（實測）**：右上語言鈕（固定）蓋住商店標題「🐯 Tiger Paw Store」和「學生 N/6」，結局蓋住「靜心之門」標題；商店往下捲時會蓋住商品格。語言鈕高 30px（小於 44px）。
+- 結局背景 ataraxy_gate.png 用 background-size:contain，在手機直式頁面只佔中間一段，上下是淡紫底；金色「靜心之門」「深呼吸三次」、淡綠「分數」在淡紫底上對比很低（截圖 24、25、31）。
+- 結局靜思語卡：英文和西文畫面都是中文原句＋英文譯文，出處「— 證嚴法師靜思語」沒有翻譯，西文沒有西文行（第一關有「traducción no oficial」行）。這是靜思語內容，只列。
+- 開場卡標題「Level 2: Propositional Logic」寫死英文，中文和西文畫面都是英文。
+- 「Wei-Lin 偉琳」在英文、西文畫面也帶中文名（量測列為沒翻譯候選；是名字，只列）。
+- 量測裡「文字疊在一起：學生卡／商品格 × 彈出卡」是彈出卡蓋在頁面上的正常情形；「😢 × 沒買到想要的」是同一格內換行，不是疊字。
+- 愛心桶卡在 390 寬時內容比卡高，卡內可以捲（max-height 92vh, overflow:auto）；整頁截圖只看得到上半段，下半段文字在文字總表裡。
