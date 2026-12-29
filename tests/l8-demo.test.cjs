@@ -250,6 +250,27 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
     Z.get('G.t') === fresh.t && Z.get('G.households.filter(h => h.served).length') === fresh.served &&
     Z.$('hud-served').textContent === fresh.hud && Z.get('ply') === 0);
 
+  /* ── 10. 丁一 4: Act 2 pruning question is judged by live Alpha-Beta ──── */
+  const P = loadLevel(makeStorage({ jok_progress: JSON.stringify({ levels: { '8': { demoSeen: true } } }) }));
+  P.ctx.startMission(); P.ctx.startAct2();
+  const quiz = P.get('SEARCH.pruneByBranch(buildTree().root.state)');
+  check('Act 2 answer computed live: Wait (27 of 43 skipped) is the only correct branch', JSON.stringify(quiz.correct) === '[2]');
+  const viz = P.get('computeAbViz()');
+  const marksAgree = P.get(`buildTree().root.children.map(function (c) { let n = 0; (function s(x) { if (abViz.marks.get(x) === 'pruned') n++; x.children.forEach(s); })(c); return n; })`);
+  check('the grayed nodes on the tree match the per-branch skipped counts', JSON.stringify(marksAgree) === JSON.stringify(quiz.branches.map(b => b.skipped)) && viz.explored === 68);
+  P.$('branch-0').click();
+  check('a wrong pick is judged wrong', P.get('pruneIsCorrect(0)') === false && P.$('branch-0').classList.contains('wrong') && !P.$('branch-0').classList.contains('right'));
+  check('after a wrong pick the correct branch is marked and the buttons are locked', P.$('branch-2').classList.contains('right') && P.$('branch-1').disabled === true);
+  check('a wrong pick does not show the right-answer feedback', P.$('tree-narrator').textContent === zh.pruneMiss);
+  P.ctx.startAct2();
+  P.$('branch-2').click();
+  check('the correct pick is judged right', P.$('branch-2').classList.contains('right') && !P.$('branch-2').classList.contains('wrong') && P.$('tree-narrator').textContent === zh.pruneHit);
+  check('any pick still opens Act 3', !!P.$('btn-to-act3'));
+  P.get('pruneQuiz = function () { return { correct: [0], branches: [] }; }');
+  P.ctx.startAct2();
+  P.$('branch-0').click();
+  check('the judgement follows the computed answer, not a fixed branch', P.$('branch-0').classList.contains('right') && P.$('tree-narrator').textContent === zh.pruneHit);
+
   /* ── 7. GA4 event names unchanged ─────────────────────────────────────── */
   const events = [...new Set([...inline.matchAll(/track\('([\w]+)'/g)].map(m => m[1]))].sort();
   check('GA4 event names unchanged', JSON.stringify(events) === JSON.stringify(['l8_predict_engine', 'l8_prune_predict', 'l8_rehearsal_follow', 'level_abandon', 'level_complete', 'level_start']));

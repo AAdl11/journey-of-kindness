@@ -92,6 +92,11 @@ button { min-height: 44px; min-width: 44px; }
 .branch-heads { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
 .branch-head { background: rgba(255,255,255,.1); color: #fcd34d; border: 2px solid rgba(251,191,36,.5); padding: 10px 16px; border-radius: 14px; font-weight: 700; cursor: pointer; }
 .branch-head.picked { background: rgba(251,191,36,.3); }
+.branch-head:disabled { cursor: default; }
+.branch-head.right { border-color: #22c55e; }
+.branch-head.right::before { content: '✅ '; }
+.branch-head.wrong { border-color: #ef4444; }
+.branch-head.wrong::before { content: '❌ '; }
 
 /* ═══ Engineer view (button-toggled panel) ═══ */
 .engineer { width: calc(100% - 16px); max-width: 620px; margin: 6px auto 90px; }
@@ -1027,15 +1032,28 @@ function startAct2() {
   });
   document.getElementById('tree-actions').innerHTML = '';
 }
+/* Board item 4: the answer is computed live by Alpha-Beta on this position: the root branch(es) with the
+   highest skipped ÷ total node share. Ties all count; any other pick is judged wrong. */
+function pruneQuiz() { return SEARCH.pruneByBranch(buildTree().root.state); }
+function pruneIsCorrect(i) { return pruneQuiz().correct.indexOf(i) >= 0; }
+function markPruneAnswer() {
+  const quiz = pruneQuiz();
+  document.querySelectorAll('.branch-head').forEach(function (b, j) {
+    b.disabled = true;
+    b.classList.toggle('right', quiz.correct.indexOf(j) >= 0);
+    b.classList.toggle('wrong', j === prunePick && quiz.correct.indexOf(j) < 0);
+  });
+}
 function runAct2Reveal() {
   const viz = computeAbViz();
   const td = buildTree();
   const picked = td.root.children[prunePick];
   let wasPruned = false;
   (function scan(x) { if (viz.marks.get(x) === 'pruned') wasPruned = true; x.children.forEach(scan); })(picked);
-  track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned });
-  document.getElementById('branch-heads').innerHTML = '';
-  document.getElementById('tree-narrator').textContent = wasPruned ? t('pruneHit') : t('pruneMiss');
+  const correct = pruneIsCorrect(prunePick);
+  track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct });
+  markPruneAnswer();
+  document.getElementById('tree-narrator').textContent = correct ? t('pruneHit') : t('pruneMiss');
   const counterEl = document.getElementById('tree-counter');
   const finish = function () {
     renderTreeSvg(viz.marks);

@@ -209,6 +209,47 @@ function compareOrdering(state) {
     };
 }
 
+/* pruneByBranch(state) → { branches, correct }   (丁一 4, Act 2 quiz)
+   Runs Alpha-Beta in natural order exactly like alphabeta() does and, for each
+   root branch, counts the nodes of its full subtree (child included) and how
+   many of them the search actually visited. skipped = total − explored.
+   correct lists every branch index whose skipped ÷ total share is the highest
+   (exact fraction comparison, so ties all count). If the root itself cuts off,
+   the remaining root branches are skipped entirely (explored 0). */
+function countNodes(state) {
+    if (E.isTerminal(state)) return 1;
+    let n = 1;
+    for (const a of E.legalMoves(state)) n += countNodes(E.apply(state, a));
+    return n;
+}
+
+function pruneByBranch(state) {
+    if (E.isTerminal(state)) return { branches: [], correct: [] };
+    const isMax = state.toMove === 'MAX';
+    let aBound = -Infinity, bBound = Infinity, bestValue = null, cut = false;
+    const branches = E.legalMoves(state).map(action => {
+        const child = E.apply(state, action);
+        const total = countNodes(child);
+        let explored = 0;
+        if (!cut) {
+            const r = alphabeta(child, aBound, bBound, { order: 'natural' });
+            explored = r.nodesExplored;
+            if (bestValue === null || (isMax ? r.value > bestValue : r.value < bestValue)) bestValue = r.value;
+            if (isMax) aBound = Math.max(aBound, bestValue); else bBound = Math.min(bBound, bestValue);
+            if (bBound < aBound) cut = true;
+        }
+        return { action, total, explored, skipped: total - explored };
+    });
+    let best = 0;
+    for (let i = 1; i < branches.length; i++)
+        if (branches[i].skipped * branches[best].total > branches[best].skipped * branches[i].total) best = i;
+    const correct = [];
+    branches.forEach((b, i) => {
+        if (b.skipped * branches[best].total === branches[best].skipped * b.total) correct.push(i);
+    });
+    return { branches, correct };
+}
+
 /* ── Step 6: two-player adversarial Monte Carlo Tree Search ───────────────
    Every value is stored from MAX's perspective. Tree selection is therefore:
      MAX node: maximize mean + C * sqrt(ln(parentVisits) / childVisits)
@@ -367,7 +408,7 @@ function mcts(state, iters, seed) {
 }
 
 return Object.freeze({
-    minimax, alphabeta, compareOrdering,
+    minimax, alphabeta, compareOrdering, pruneByBranch,
     mcts, uctScore, selectUctIndex, utilityBounds,
 });
 })();
