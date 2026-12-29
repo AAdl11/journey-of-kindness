@@ -551,6 +551,13 @@
             #ataraxy-screen { padding-top: 76px !important; }
             .elo-tooltip { left: auto; right: 0; transform: none; top: 100%; bottom: auto; }
         }
+        /* 12/29 庚段：輪到點數不夠的同學時，學生卡下面列事實和三個選擇；結果卡內容多時可以捲動 */
+        .low-box { background: rgba(255, 255, 255, 0.96); border: 3px solid #f9a8d4; border-radius: 16px; padding: 14px; color: #1f2937; }
+        .low-box .btn { display: block; width: 100%; min-height: 44px; margin-top: 8px; white-space: normal; }
+        .low-box .btn-secondary { background: #ffffff; color: #6d28d9; border: 2px solid #c4b5fd; }
+        .low-box .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+        #result-card { max-height: 92vh; overflow-y: auto; }
+        @media (max-width: 640px) { body.l2-low-turn .cart-area { position: static; box-shadow: none; } }
     </style>
 </head>
 <body class="min-h-screen" translate="no">
@@ -701,6 +708,9 @@
                     </div>
                 </div>
                 
+                <!-- 12/29 庚段：輪到 Marcus／Mai 時，只寫事實和三個按鈕（數字現場算） -->
+                <div id="low-box" class="low-box" style="display: none;"></div>
+
                 <div class="shop-area flex-1">
                     <div class="flex justify-between items-center">
                         <p class="font-bold text-green-600 text-lg">🏪 <span data-en="Products" data-zh="商品" data-es="Productos">商品</span></p>
@@ -826,6 +836,7 @@
         <div id="result-emoji" class="text-7xl mb-4">😊</div>
         <p id="result-title" class="text-2xl font-bold mb-3 text-green-600"></p>
         <p id="result-message" class="text-base text-gray-600 mb-4"></p>
+        <div id="result-check" class="text-sm text-left mb-3" style="display: none;"></div>
         <p id="result-logic" class="text-sm text-purple-700 mb-5 p-3 bg-purple-100 rounded-lg mono"></p>
         <div id="result-elo" class="text-xl font-bold text-orange-500 mb-5">分數 +30</div>
         <div id="donate-box" class="mb-4" style="display: none;"></div>
@@ -951,6 +962,8 @@ function setLang(lang) {
     renderPriceList();
     if (document.getElementById('bucket-overlay').style.display === 'flex') renderBucket();
     if (document.getElementById('donate-box').style.display !== 'none') renderDonate();
+    if (state.phase === 'shop') renderLowBox();
+    if (state.lastLow && document.getElementById('result-overlay').style.display === 'flex') showLowResult(state.lastLow);
     renderDonatedLine();
 }
 
@@ -1146,7 +1159,17 @@ const state = {
     bucketRound: 0,     // 「再選一次」重新判斷了幾次
     bucketGuess: null,  // 愛心桶那一題：玩家的答案（null 是還沒答）
     bucketAnswer: null, // 那一題的正解（作答時由模型檢查算）
-    donatedTotal: 0     // 結尾顯示：最後一次判斷時捐進愛心桶的點數
+    donatedTotal: 0,    // 結尾顯示：最後一次判斷時捐進愛心桶的點數
+    // 12/29 庚段：六位照原本的順序；選「先把點數留著」的同學排到 order 後面，六位都輪完再輪一次
+    order: [0, 1, 2, 3, 4, 5],
+    pos: 0,
+    waited: {},         // 選了等的同學：{ 名字: true }
+    helped: {},         // 玩家用愛心桶補了誰：{ 名字: 補了幾點 }
+    helpedLate: {},     // 在最後的愛心桶結果頁才補的
+    done: {},           // 點數不夠的同學這一輪怎麼結束：'helped'、'other'（用自己的點數買別的）、'skip'（這一次先不買）
+    coinFor: null,      // 金幣題是在哪一位的那一輪答的
+    lastLow: null,      // 結果卡上正在顯示哪一位用愛心桶買到的模型檢查
+    againNames: []      // 「再選一次」時還留著點數的同學
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1190,6 +1213,7 @@ function presentAward() {
             setTimeout(() => {
                 state.phase = 'shop';
                 state.shopIndex = 0;
+                state.pos = 0;
                 showScreen('game-screen');
                 loadShopStudent(0);
                 renderProducts();
@@ -1220,6 +1244,7 @@ function loadShopStudent(idx) {
     updateCart();
     updateLogic(s.points);
     updateProductsAvailability(s.points);
+    renderLowBox();
     
     // 🎓 視覺設計：全勤獎為主角，保持正面氛圍
     const studentCard = document.querySelector('.student-card');
@@ -1312,7 +1337,7 @@ function updateCart() {
     document.getElementById('cart-total').textContent = total;
     document.getElementById('remaining-points').textContent = remaining;
     document.getElementById('remaining-points').className = 'text-xl font-bold ' + (remaining >= 0 ? 'text-green-600' : 'text-red-600');
-    document.getElementById('checkout-btn').disabled = state.cart.length === 0;
+    document.getElementById('checkout-btn').disabled = state.cart.length === 0 || (s && s.isLowPoints && coinShowNow(s));
 }
 
 const ENTAIL_TXT = {
@@ -1539,6 +1564,7 @@ function showCheckoutResult() {
         const wish = products[s.wishItem];
         title = pick('notWish')(s.name, wish.name[L] || wish.name.en);
         msg = pick('bought')(s.name, itemList);
+        state.done[s.name] = 'other';
         state.sadCount++;
         playSound('correct');
     } else if (good) {
@@ -1568,6 +1594,9 @@ function showCheckoutResult() {
     document.getElementById('happy-count').textContent = state.happyCount;
     document.getElementById('sad-count').textContent = state.sadCount;
     
+    state.lastLow = null;
+    const rc = document.getElementById('result-check'); rc.style.display = 'none'; rc.innerHTML = '';
+    document.getElementById('result-message').style.display = '';
     const card = document.getElementById('result-card');
     card.className = 'result-card slide-up ' + (emoji === '😊' ? 'correct' : emoji === '😢' ? 'sad' : 'ok');
     document.getElementById('result-emoji').textContent = emoji;
@@ -1592,9 +1621,11 @@ function showCheckoutResult() {
 
 function nextStudent() {
     document.getElementById('result-overlay').style.display = 'none';
-    state.shopIndex++;
-    if (state.shopIndex >= shopStudents.length) openBucket();
+    state.lastLow = null;
+    state.pos++;
+    if (state.pos >= state.order.length) openBucket();
     else {
+        state.shopIndex = state.order[state.pos];
         loadShopStudent(state.shopIndex); renderProducts();
         // 下一位同學：學生卡如果已經捲出畫面，回到最上面
         const card = document.querySelector('.student-card');
@@ -1604,8 +1635,9 @@ function nextStudent() {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 愛心桶（12/28 18:15 明覺交接板，明暺 18:00 定案）：只有孩子自己捐，大人不介入。
-// Marcus 和 Mai 各自判斷：差額小的先補，夠才補；每一位的 B 丟進 KB 現場判斷 KB ⊨ C。
-// 不夠就照實呈現，給「再選一次」；全部捐了還是不夠，給「重玩這一關」。結局照實算，不再一律 6/6。
+// 12/29 庚段（交接板 23:05，順序照明暺 23:10 定案）：誰拿到愛心桶由玩家決定，不再自動「差額小的先補」。
+// 輪到 Marcus／Mai 時列事實，三個按鈕：用愛心桶補、用自己的點數買別的、先把點數留著（回來那一輪改「這一次先不買」）。
+// 最後的結果頁照實呈現；不夠就給「再選一次」；全部捐了還是不夠，給「重玩這一關」。
 // ═══════════════════════════════════════════════════════════════════════════
 const BUCKET_TXT = {
     zh: {
@@ -1625,7 +1657,15 @@ const BUCKET_TXT = {
         notThisTime: name => `${name} 這一次買不到想要的東西。`, short: n => `愛心桶還差 ${n} 點。`,
         again: '再選一次', row: (name, n) => `${name} 剩 ${n} 點`, recheck: '重新判斷',
         replay: '重玩這一關', replayWhy: '這一次，大家剩下的點數全部捐出來也不夠。',
-        end: '看結局'
+        end: '看結局',
+        need: (item, price, name, pts, gap) => `${item} ${price} 點。${name} 有 ${pts} 點，還差 ${gap} 點。`,
+        now: n => `🪣 愛心桶現在有 ${n} 點。`,
+        other: (name, gap) => `${name} 還差 ${gap} 點。`,
+        use: (gap, item) => `用愛心桶補 ${gap} 點，買${item}`,
+        shop: '用自己的點數買別的',
+        wait: '先把點數留著，等一下再回來',
+        skip: '這一次先不買',
+        stillHas: (name, n) => `${name} 還有 ${n} 點。`
     },
     en: {
         ask: (name, n) => `${name} has ${n} points left.`, give: 'Give them to the Kindness Bucket', keep: 'Keep them',
@@ -1644,7 +1684,15 @@ const BUCKET_TXT = {
         notThisTime: (name, item) => `${name} can't get the ${item.toLowerCase()} this time.`, short: n => `The bucket is ${n} points short.`,
         again: 'Choose again', row: (name, n) => `${name}: ${n} points left`, recheck: 'Check again',
         replay: 'Replay this level', replayWhy: 'This time, even all the leftover points together were not enough.',
-        end: 'See the ending'
+        end: 'See the ending',
+        need: (item, price, name, pts, gap) => `The ${item.toLowerCase()} costs ${price} points. ${name} has ${pts} points and needs ${gap} more.`,
+        now: n => `🪣 The Kindness Bucket has ${n} points now.`,
+        other: (name, gap) => `${name} needs ${gap} more points.`,
+        use: (gap, item) => `Use ${gap} bucket points to buy the ${item.toLowerCase()}`,
+        shop: 'Buy something else with their own points',
+        wait: 'Keep the points for now and come back later',
+        skip: 'Don’t buy anything this time',
+        stillHas: (name, n) => `${name} still has ${n} points.`
     },
     es: {
         ask: (name, n) => `A ${name} le quedan ${n} puntos.`, give: 'Donarlos al Bote de Bondad', keep: 'Guardarlos',
@@ -1663,7 +1711,15 @@ const BUCKET_TXT = {
         notThisTime: name => `${name} no puede conseguir lo que quería esta vez.`, short: n => `Al bote le faltan ${n} puntos.`,
         again: 'Elegir otra vez', row: (name, n) => `A ${name} le quedan ${n} puntos`, recheck: 'Comprobar otra vez',
         replay: 'Volver a jugar este nivel', replayWhy: 'Esta vez, ni siquiera todos los puntos que sobraron juntos alcanzaron.',
-        end: 'Ver el final'
+        end: 'Ver el final',
+        need: (item, price, name, pts, gap) => `${item}: ${price} puntos. ${name} tiene ${pts} puntos y le faltan ${gap}.`,
+        now: n => `🪣 El Bote de Bondad tiene ahora ${n} puntos.`,
+        other: (name, gap) => `A ${name} le faltan ${gap} puntos.`,
+        use: (gap, item) => `Usar ${gap} puntos del bote para comprar este artículo: ${item.toLowerCase()}`,
+        shop: 'Comprar otra cosa con sus propios puntos',
+        wait: 'Guardar los puntos por ahora y volver más tarde',
+        skip: 'No comprar nada esta vez',
+        stillHas: (name, n) => `A ${name} todavía le quedan ${n} puntos.`
     }
 };
 function bucketT() { return BUCKET_TXT[currentLang] || BUCKET_TXT.en; }
@@ -1679,7 +1735,7 @@ function renderDonate() {
     const t = bucketT();
     if (!s || (!state.donateLeft && !state.donated)) { box.style.display = 'none'; box.innerHTML = ''; return; }
     box.style.display = '';
-    if (state.donated) { box.innerHTML = `<p class="font-bold text-pink-600">${t.count(bucketTotal())}</p>`; return; }
+    if (state.donated) { box.innerHTML = `<p class="font-bold text-pink-600">${t.count(bucketLeft())}</p>`; return; }
     box.innerHTML = `<p class="text-sm text-gray-700 mb-2">${t.ask(s.name, state.donateLeft)}</p>`
         + `<div class="flex gap-2 justify-center"><button type="button" class="btn btn-secondary px-4 py-2" onclick="donate(true)">${t.give}</button>`
         + `<button type="button" class="btn btn-secondary px-4 py-2" onclick="donate(false)">${t.keep}</button></div>`;
@@ -1694,23 +1750,198 @@ function donate(yes) {
     renderDonate();
 }
 
-// 這一次怎麼分：差額 = 想要的東西的價錢 − 自己剩的點數；差額小的先補（L2PropLogic.allocate）
-function bucketPlan(gifts) {
-    const lows = shopStudents.filter(x => x.isLowPoints).map(x => {
-        const left = state.lowLeft[x.name] ?? x.points;
-        const item = products[x.wishItem];
-        return { s: x, name: x.name, item, gap: Math.max(0, item.price - left) };
-    });
-    const bucket = bucketTotal(gifts);
-    const order = L2PropLogic.allocate(bucket, lows.map(x => ({ name: x.name, gap: x.gap })));
-    const results = order.map(o => Object.assign({}, o, { s: lows.find(x => x.name === o.name).s, item: lows.find(x => x.name === o.name).item, check: L2PropLogic.bucketCheck(o.B) }));
-    return { lows, bucket, results };
+// 12/29 庚段：桶裡還能用的點數 = 同學捐的 − 玩家已經用來補的
+function bucketLeft(gifts) {
+    return bucketTotal(gifts) - Object.values(state.helped).reduce((a, n) => a + n, 0);
 }
-// 四位剩的點數全部捐出來的話，每一位都推得出嗎？
+// 差額 = 想要的東西的價錢 − 自己現在的點數（用自己的點數買了別的，差額就變大）
+function lowGap(s) {
+    const left = state.lowLeft[s.name] ?? s.points;
+    return Math.max(0, products[s.wishItem].price - left);
+}
+// 六位都輪完以後，選了等的同學回來的那一輪
+function isReturnTurn() { return state.pos >= shopStudents.length; }
+// 金幣題：第一位選了等的同學回來的那一輪問；沒有人選等的話，就在第一位點數不夠的同學第一次輪到時問
+function coinShowNow(s) {
+    if (!s || !s.isLowPoints || state.done[s.name] || state.bucketGuess !== null) return false;
+    return isReturnTurn() || Object.keys(state.waited).length === 0;
+}
+// 這一輪可以按哪些按鈕（畫面照這個畫；測試也用它檢查每一輪都有按鈕可以往下走）
+function lowOptions(s) {
+    const coin = coinShowNow(s);
+    const gap = lowGap(s), left = bucketLeft();
+    return {
+        coin,
+        a: { show: !coin, enabled: !coin && left >= gap, gap, short: Math.max(0, gap - left) },
+        b: { show: !coin },
+        c: { show: !(coin && isReturnTurn()), kind: isReturnTurn() ? 'skip' : 'wait' }
+    };
+}
+
+function renderLowBox() {
+    const box = document.getElementById('low-box');
+    if (!box) return;
+    const s = shopStudents[state.shopIndex];
+    const on = state.phase === 'shop' && s && s.isLowPoints && !state.done[s.name];
+    // 手機上購物車平常黏在畫面底下；輪到這一塊的時候不黏，免得蓋住這一塊的按鈕
+    if (document.body && document.body.classList) document.body.classList.toggle('l2-low-turn', !!on);
+    if (!on) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const t = bucketT(), L = currentLang;
+    const item = products[s.wishItem], itemName = item.name[L] || item.name.en;
+    const o = lowOptions(s);
+    const pts = state.lowLeft[s.name] ?? s.points;
+    let html = `<p class="mb-1">${item.emoji} ${t.need(itemName, item.price, s.name, pts, o.a.gap)}</p>`
+        + `<p class="mb-1 font-bold text-pink-600">${t.now(bucketLeft())}</p>`;
+    // 兩位都還沒決定的時候，另一位的差額也列出來
+    for (const x of shopStudents) {
+        if (x !== s && x.isLowPoints && !state.done[x.name]) html += `<p class="mb-1">${t.other(x.name, lowGap(x))}</p>`;
+    }
+    if (o.coin) {
+        html += `<p class="text-xs text-gray-700 mt-2">${t.sym[2]}</p>`
+            + `<p class="mono text-purple-800 my-1">KB = { ${L2PropLogic.RULES.map(r => r.text).join(', ')}, H, ¬W, ${t.bOrNot} }</p>`
+            + `<p class="mb-1 font-bold">${t.q(bucketLeft(), s.name, o.a.gap)}</p>`
+            + `<div class="flex gap-2"><button type="button" class="btn btn-secondary" onclick="lowGuess(true)">${t.yes}</button>`
+            + `<button type="button" class="btn btn-secondary" onclick="lowGuess(false)">${t.no}</button></div>`;
+    } else if (state.coinFor === s.name) {
+        const right = state.bucketGuess === state.bucketAnswer;
+        html += `<p class="my-1 font-bold ${right ? 'text-green-700' : 'text-pink-600'}">${right ? t.right : t.wrong(state.bucketAnswer)}</p>`;
+    }
+    if (o.a.show) {
+        html += `<button type="button" class="btn btn-primary" onclick="lowUseBucket()"${o.a.enabled ? '' : ' disabled'}>${t.use(o.a.gap, itemName)}</button>`;
+        if (!o.a.enabled) html += `<p class="text-sm text-gray-700 mt-1">${t.short(o.a.short)}</p>`;
+    }
+    if (o.b.show) html += `<button type="button" class="btn btn-secondary" onclick="lowGoShop()">${t.shop}</button>`;
+    if (o.c.show) html += `<button type="button" class="btn btn-secondary" onclick="${o.c.kind === 'wait' ? 'lowWait()' : 'lowSkip()'}">${o.c.kind === 'wait' ? t.wait : t.skip}</button>`;
+    box.innerHTML = html;
+    box.style.display = '';
+    updateCart();
+}
+
+function lowGuess(v) {
+    const s = shopStudents[state.shopIndex];
+    if (!coinShowNow(s)) return;
+    state.bucketAnswer = L2PropLogic.bucketCheck(bucketLeft() >= lowGap(s)).entails;
+    state.bucketGuess = v;
+    state.coinFor = s.name;
+    if (v === state.bucketAnswer && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);
+    playSound(v === state.bucketAnswer ? 'correct' : 'wrong');
+    renderLowBox();
+}
+
+// a：用愛心桶補差額，買想要的東西（自己的點數全部用上，購物車清空）
+function lowUseBucket() {
+    const s = shopStudents[state.shopIndex];
+    const o = lowOptions(s);
+    if (!o.a.enabled) return;
+    const before = bucketLeft();
+    state.helped[s.name] = o.a.gap;
+    state.lowLeft[s.name] = 0;
+    state.done[s.name] = 'helped';
+    state.cart = [];
+    state.happyCount++;
+    state.elo += 30; state.eloEarned += 30;
+    playSound('correct');
+    showLowResult({ name: s.name, before, gap: o.a.gap });
+    renderLowBox();
+    if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 } });
+}
+
+// 按了 a 之後當場顯示這一位的模型檢查
+function lowCheckHtml(name, before, gap) {
+    const t = bucketT(), ET = ENTAIL_TXT[currentLang] || ENTAIL_TXT.en;
+    const check = L2PropLogic.bucketCheck(true);
+    return `<p class="mb-1">${t.bFact(name, before, gap, true)}</p>` + modelTable(check)
+        + `<p class="mb-1">${ET.yes}${zhJoin()}${ruleChainText(check.used)}</p>`
+        + `<p class="mb-1 font-bold text-green-700">${t.madeTrue(name)}</p>`;
+}
+
+function showLowResult(r) {
+    const s = shopStudents.find(x => x.name === r.name);
+    const t = bucketT(), L = currentLang;
+    const item = products[s.wishItem];
+    state.lastLow = r;
+    document.getElementById('donate-box').style.display = 'none';
+    document.getElementById('result-card').className = 'result-card slide-up correct';
+    document.getElementById('result-emoji').textContent = '😊';
+    document.getElementById('result-title').textContent = `${item.emoji} ${t.got(s.name, item.name[L] || item.name.en)}`;
+    document.getElementById('result-title').className = 'text-2xl font-bold mb-3 text-green-600';
+    document.getElementById('result-message').style.display = 'none';
+    const rc = document.getElementById('result-check');
+    rc.innerHTML = lowCheckHtml(r.name, r.before, r.gap);
+    rc.style.display = '';
+    document.getElementById('result-logic').textContent = `${s.points} + 🪣 ${r.gap} = ${item.price} ✓`;
+    document.getElementById('result-elo').textContent = ({ en: 'Score ', zh: '分數 ', es: 'Puntos ' }[L] || 'Score ') + '+30';
+    document.getElementById('result-elo').className = 'text-xl font-bold mb-5 text-orange-500';
+    document.getElementById('happy-count').textContent = state.happyCount;
+    document.getElementById('sad-count').textContent = state.sadCount;
+    document.getElementById('result-overlay').style.display = 'flex';
+}
+
+// b：用自己的點數買別的，就是下面的商品區
+function lowGoShop() {
+    const el = document.querySelector('.shop-area');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// c（第一次輪到）：點數一點都不動，六位都輪完再回來
+function lowWait() {
+    const s = shopStudents[state.shopIndex];
+    if (!s || !s.isLowPoints || isReturnTurn() || state.done[s.name]) return;
+    state.waited[s.name] = true;
+    state.order.push(state.shopIndex);
+    state.cart = [];
+    playSound('add');
+    nextStudent();
+}
+
+// c（回來那一輪）：這一次先不買，點數都還在
+function lowSkip() {
+    const s = shopStudents[state.shopIndex];
+    if (!s || !s.isLowPoints || !isReturnTurn() || state.done[s.name]) return;
+    const L = currentLang, t = bucketT();
+    const item = products[s.wishItem];
+    state.done[s.name] = 'skip';
+    state.lowLeft[s.name] = s.points;
+    state.cart = [];
+    state.sadCount++;
+    state.lastLow = null;
+    state.donateLeft = 0; state.donated = false;
+    renderDonate();
+    const notWish = { en: (name, it) => `${name} did not get the ${it.toLowerCase()} this time.`, zh: (name, it) => `${name} 這一次沒有買到${it}。`, es: (name, it) => `Esta vez, ${name} no consiguió este artículo: ${it.toLowerCase()}.` };
+    document.getElementById('result-card').className = 'result-card slide-up sad';
+    document.getElementById('result-emoji').textContent = '😢';
+    document.getElementById('result-title').textContent = (notWish[L] || notWish.en)(s.name, item.name[L] || item.name.en);
+    document.getElementById('result-title').className = 'text-2xl font-bold mb-3 text-blue-600';
+    document.getElementById('result-message').style.display = '';
+    document.getElementById('result-message').textContent = t.stillHas(s.name, s.points);
+    const rc = document.getElementById('result-check'); rc.style.display = 'none'; rc.innerHTML = '';
+    document.getElementById('result-logic').textContent = '🐯 ' + s.points;
+    document.getElementById('result-elo').textContent = ({ en: 'Score ', zh: '分數 ', es: 'Puntos ' }[L] || 'Score ') + '+0';
+    document.getElementById('result-elo').className = 'text-xl font-bold mb-5 text-orange-500';
+    document.getElementById('happy-count').textContent = state.happyCount;
+    document.getElementById('sad-count').textContent = state.sadCount;
+    playSound('add');
+    renderLowBox();
+    document.getElementById('result-overlay').style.display = 'flex';
+}
+
+// 最後的結果頁：每一位點數不夠的同學現在怎樣（B 用玩家實際分配之後桶裡剩的點數算）
+function bucketPlan(gifts) {
+    const left = bucketLeft(gifts);
+    const results = shopStudents.filter(x => x.isLowPoints).map(x => {
+        const item = products[x.wishItem];
+        if (state.helped[x.name] !== undefined) return { s: x, name: x.name, item, gap: state.helped[x.name], helped: true, check: L2PropLogic.bucketCheck(true) };
+        const gap = lowGap(x), B = left >= gap;
+        return { s: x, name: x.name, item, gap, helped: false, before: left, B, short: B ? 0 : gap - left, check: L2PropLogic.bucketCheck(B) };
+    });
+    return { bucket: left, results };
+}
+// 還留著點數的同學全部捐出來的話，還沒買到的每一位都補得上嗎？
 function bucketMaxEnough() {
     const all = {};
     for (const [k, g] of Object.entries(state.gifts)) all[k] = { left: g.left, gave: true };
-    return bucketPlan(all).results.every(r => r.check.entails);
+    const need = bucketPlan().results.filter(r => !r.helped).reduce((a, r) => a + r.gap, 0);
+    return bucketLeft(all) >= need;
 }
 
 function modelTable(r) {
@@ -1722,53 +1953,43 @@ function modelTable(r) {
 }
 
 function renderBucket() {
-    const t = bucketT();
+    const t = bucketT(), L = currentLang;
     const plan = bucketPlan();
     const body = document.getElementById('bucket-body');
     let html = `<p class="text-xl font-bold text-purple-700 mb-2 text-center">${t.title}</p>`;
     if (state.bucketView === 'again') {
-        // 再選一次：四位同學的捐或留著都可以改，購物車不變
+        // 再選一次：還留著點數的同學可以改成捐；已經捐了、已經用掉的不動
         html += `<p class="mb-2 font-bold text-pink-600 text-center">${t.count(plan.bucket)}</p>`
-            + Object.entries(state.gifts).map(([name, g]) => `<div class="mb-3 text-center"><p class="mb-1">${t.row(name, g.left)}</p><span class="flex gap-2 justify-center">`
+            + state.againNames.filter(name => state.gifts[name]).map(name => { const g = state.gifts[name]; return `<div class="mb-3 text-center"><p class="mb-1">${t.row(name, g.left)}</p><span class="flex gap-2 justify-center">`
                 + `<button type="button" class="btn ${g.gave ? 'btn-primary' : 'btn-secondary'} px-3 py-1 text-sm" onclick="setGift('${name}', true)">${t.give}</button>`
-                + `<button type="button" class="btn ${g.gave ? 'btn-secondary' : 'btn-primary'} px-3 py-1 text-sm" onclick="setGift('${name}', false)">${t.keep}</button></span></div>`).join('')
+                + `<button type="button" class="btn ${g.gave ? 'btn-secondary' : 'btn-primary'} px-3 py-1 text-sm" onclick="setGift('${name}', false)">${t.keep}</button></span></div>`; }).join('')
             + `<div class="text-center mt-3"><button type="button" class="btn btn-primary px-6 py-2" onclick="bucketRecheck()">${t.recheck}</button></div>`;
         body.innerHTML = html;
         return;
     }
-    html += `<p class="mb-2">${t.intro(plan.bucket)}</p>`
-        + plan.results.map(x => `<p class="mb-1">${x.item.emoji} ${t.gap(x.name, x.item.name[currentLang] || x.item.name.en, x.gap)}</p>`).join('')
-        + `<div class="text-xs text-gray-700 my-2">${t.sym.map(x => `<p>${x}</p>`).join('')}</div>`;
-    const first = plan.results[0];
-    // 金幣題（12/28 18:15）：判斷第一位（差額小的那位）之前先猜；作答前不露表格，正解由模型檢查現場算，第一次答對才給
-    if (state.bucketGuess === null && first) {
-        html += `<p class="mono text-purple-800 my-1">KB = { ${L2PropLogic.RULES.map(r => r.text).join(', ')}, H, ¬W, ${t.bOrNot} }</p>`
-            + `<p class="mb-2 font-bold">${t.q(plan.bucket, first.name, first.gap)}</p>`
-            + `<div class="flex gap-2 justify-center"><button type="button" class="btn btn-secondary px-4 py-2" onclick="bucketGuessEntail(true)">${t.yes}</button>`
-            + `<button type="button" class="btn btn-secondary px-4 py-2" onclick="bucketGuessEntail(false)">${t.no}</button></div>`;
-        body.innerHTML = html;
-        return;
-    }
-    if (state.bucketRound === 0 && state.bucketGuess !== null && first) {
-        const right = state.bucketGuess === state.bucketAnswer;
-        html += `<p class="mb-2 font-bold ${right ? 'text-green-700' : 'text-pink-600'}">${right ? t.right : t.wrong(state.bucketAnswer)}</p>`;
-    }
-    const ET = ENTAIL_TXT[currentLang] || ENTAIL_TXT.en;
+    html += `<p class="mb-2">${t.intro(plan.bucket)}</p>`;
+    const ET = ENTAIL_TXT[L] || ENTAIL_TXT.en;
     for (const x of plan.results) {
-        html += `<div class="border-t border-purple-200 pt-2 mt-2"><p class="font-bold">${x.s.avatar} ${x.name}</p>`
+        const itemName = x.item.name[L] || x.item.name.en;
+        html += `<div class="border-t border-purple-200 pt-2 mt-2"><p class="font-bold">${x.s.avatar} ${x.name}</p>`;
+        if (x.helped) {
+            if (state.helpedLate[x.name]) html += lowCheckHtml(x.name, state.helpedLate[x.name].before, x.gap);
+            html += `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${t.got(x.name, itemName)}</p></div>`;
+            continue;
+        }
+        html += `<p class="mb-1">${x.item.emoji} ${t.gap(x.name, itemName, x.gap)}</p>`
             + `<p class="mb-1">${t.bFact(x.name, x.before, x.gap, x.B)}</p>`
             + modelTable(x.check);
         if (x.check.entails) {
             html += `<p class="mb-1">${ET.yes}${zhJoin()}${ruleChainText(x.check.used)}</p>`
-                + `<p class="mb-1 font-bold text-green-700">${t.madeTrue(x.name)}</p>`
-                + `<p class="mb-1 font-bold text-green-700">😊 ${x.item.emoji} ${t.got(x.name, x.item.name[currentLang] || x.item.name.en)}</p>`;
+                + `<div class="text-center"><button type="button" class="btn btn-primary px-6 py-2 my-1" style="min-height:44px" onclick="finalUseBucket('${x.name}')">${t.use(x.gap, itemName)}</button></div>`;
         } else {
             html += `<p class="mb-1">${t.notEntails(x.check.models.filter(m => !m.C).length)}</p>`
-                + `<p class="mb-1">${t.notThisTime(x.name, x.item.name[currentLang] || x.item.name.en)}${zhJoin()}${t.short(x.short)}</p>`;
+                + `<p class="mb-1">${t.notThisTime(x.name, itemName)}${zhJoin()}${t.short(x.short)}</p>`;
         }
         html += '</div>';
     }
-    const anyFail = plan.results.some(x => !x.check.entails);
+    const anyFail = plan.results.some(x => !x.helped && !x.check.entails);
     html += '<div class="text-center mt-3 flex flex-col gap-2 items-center">';
     if (anyFail) {
         const canGiveMore = Object.values(state.gifts).some(g => !g.gave);
@@ -1780,29 +2001,43 @@ function renderBucket() {
 }
 
 function openBucket() {
+    state.phase = 'bucket';
+    renderLowBox();
     state.bucketView = 'result';
     state.bucketRound = 0;
     renderBucket();
     document.getElementById('bucket-overlay').style.display = 'flex';
 }
 
-function bucketGuessEntail(v) {
-    if (state.bucketGuess !== null) return;
-    const first = bucketPlan().results[0];
-    state.bucketAnswer = L2PropLogic.bucketCheck(first.B).entails;
-    state.bucketGuess = v;
-    if (v === state.bucketAnswer && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);
-    playSound(v === state.bucketAnswer ? 'correct' : 'wrong');
+// 最後結果頁的 a：桶裡剩的夠，玩家決定補這一位（這一位那一輪算的「沒買到」改成「滿意」）
+function finalUseBucket(name) {
+    const s = shopStudents.find(x => x.name === name);
+    if (!s || state.helped[name] !== undefined) return;
+    const gap = lowGap(s), before = bucketLeft();
+    if (before < gap) return;
+    state.helped[name] = gap;
+    state.helpedLate[name] = { before };
+    state.lowLeft[name] = 0;
+    state.done[name] = 'helped';
+    state.sadCount = Math.max(0, state.sadCount - 1);
+    state.happyCount++;
+    document.getElementById('happy-count').textContent = state.happyCount;
+    document.getElementById('sad-count').textContent = state.sadCount;
+    playSound('correct');
+    if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
     renderBucket();
 }
 
-function bucketAgain() { state.bucketView = 'again'; renderBucket(); }
-function setGift(name, gave) { if (state.gifts[name]) state.gifts[name].gave = gave; state.bucket = bucketTotal(); renderBucket(); }
+function bucketAgain() {
+    state.againNames = Object.keys(state.gifts).filter(k => !state.gifts[k].gave);
+    state.bucketView = 'again';
+    renderBucket();
+}
+function setGift(name, gave) { if (state.gifts[name] && state.againNames.includes(name)) state.gifts[name].gave = gave; state.bucket = bucketTotal(); renderBucket(); }
 function bucketRecheck() {
     state.bucketView = 'result';
     state.bucketRound++;
     renderBucket();
-    if (bucketPlan().results.some(x => x.check.entails) && typeof confetti === 'function') confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
 }
 function bucketReplay() {
     document.getElementById('bucket-overlay').style.display = 'none';
@@ -1811,10 +2046,7 @@ function bucketReplay() {
 
 function finishBucket() {
     document.getElementById('bucket-overlay').style.display = 'none';
-    // 結局照實算：愛心桶補得上的那一位才改算開心，補不上的照舊
-    const got = bucketPlan().results.filter(x => x.check.entails).length;
-    state.sadCount = Math.max(0, state.sadCount - got);
-    state.happyCount += got;
+    // 12/29 庚段：滿意／沒買到在每一位那一輪結束時就算好了（最後結果頁補到的也當場改過），這裡不再重算
     document.getElementById('happy-count').textContent = state.happyCount;
     document.getElementById('sad-count').textContent = state.sadCount;
     completeLevel();
@@ -1916,6 +2148,15 @@ function resetState() {
     state.bucketGuess = null;
     state.bucketAnswer = null;
     state.donatedTotal = 0;
+    state.order = [0, 1, 2, 3, 4, 5];
+    state.pos = 0;
+    state.waited = {};
+    state.helped = {};
+    state.helpedLate = {};
+    state.done = {};
+    state.coinFor = null;
+    state.lastLow = null;
+    state.againNames = [];
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

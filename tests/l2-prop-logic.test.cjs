@@ -82,10 +82,11 @@ check('checkout 用 KB ⊨ C', html.includes('const valid = L2PropLogic.check(to
 check('側欄作答前不露答案', html.includes("const k = entailGuess === null ? 'wait'") && html.includes("wait: { zh: '結帳時再判斷'"));
 check('規則句子由前向鏈結算出', html.includes('ruleChainText(r.used)') && html.includes('ruleChainText(x.check.used)'));
 check('商店結帳那一題不給金幣', !/function guessEntail[\s\S]*?\n\}/.exec(html)[0].includes('JokCoins.earn'));
-check('愛心桶金幣：正解取自模型檢查，第一次答對才給，答過不能改', html.includes('state.bucketAnswer = L2PropLogic.bucketCheck(first.B).entails;') && html.includes("if (v === state.bucketAnswer && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);") && html.includes('if (state.bucketGuess !== null) return;'));
-check('愛心桶作答前不露表格', /if \(state\.bucketGuess === null && first\) \{[\s\S]*?return;\n    \}/.test(html) && !/if \(state\.bucketGuess === null && first\) \{[^}]*modelTable/.test(html));
-check('分配用 L2PropLogic.allocate', html.includes('L2PropLogic.allocate(bucket,'));
-check('結局照實算，不再一律 6/6', html.includes('const got = bucketPlan().results.filter(x => x.check.entails).length;') && !html.includes('結局一律 6/6'));
+// 12/29 庚段：金幣題移到第一位點數不夠的同學那一輪（回來那一輪），在三個按鈕之前問
+check('愛心桶金幣：正解取自模型檢查，第一次答對才給，答過不能改', html.includes('state.bucketAnswer = L2PropLogic.bucketCheck(bucketLeft() >= lowGap(s)).entails;') && html.includes("if (v === state.bucketAnswer && typeof JokCoins !== 'undefined') JokCoins.earn(2, currentLang);") && html.includes('state.bucketGuess !== null) return false;'));
+check('金幣題作答前不露表格，三個按鈕還沒出現', /if \(o\.coin\) \{[\s\S]*?\} else if/.test(html) && !/if \(o\.coin\) \{[^}]*modelTable/.test(html) && html.includes("a: { show: !coin,"));
+check('畫面不用 L2PropLogic.allocate 決定順序，由玩家按「用愛心桶補」', !html.includes('L2PropLogic.allocate(') && html.includes('onclick="lowUseBucket()"'));
+check('結局照實算，不再一律 6/6', html.includes('state.sadCount = Math.max(0, state.sadCount - 1);') && !html.includes('結局一律 6/6'));
 check('再選一次、重玩這一關都有', html.includes('onclick="bucketAgain()"') && html.includes('onclick="bucketReplay()"') && html.includes('bucketMaxEnough()'));
 check('進商店前那一句（明暺定稿）', html.includes('data-zh="Tiger Paw 點數是這一週在課堂上的表現，老師每天給。星期五中午，商店開張。"'));
 check('五欄表可以左右滑，不縮字', (html.match(/class="l2-model-grid" style="overflow-x:auto;max-width:100%;"/g) || []).length === 2);
