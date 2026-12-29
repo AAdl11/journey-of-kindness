@@ -227,7 +227,7 @@ button { min-height: 44px; min-width: 44px; }
     <div class="tree-scroll" id="tree-scroll" tabindex="0">
       <div class="tree-svg-wrap" id="tree-svg-wrap"></div>
     </div>
-    <div class="zoom-bar">
+    <div class="zoom-bar" id="tree-zoom-bar">
       <button onclick="treeZoom(1.25)" aria-label="zoom in">+</button>
       <button onclick="treeZoom(0.8)" aria-label="zoom out">−</button>
       <button class="mono" id="btn-skip-anim" onclick="skipReveal()" data-str="skipAnim" style="font-size:.75rem;"></button>
@@ -1032,6 +1032,7 @@ function startAct2() {
     heads.appendChild(b);
   });
   document.getElementById('tree-actions').innerHTML = '';
+  keepAboveNav(document.getElementById('tree-zoom-bar'));   // longer en/es prompt: keep + / − / skip above the fixed nav
 }
 /* Board item 4 / board W1 item 1: the answer is computed live by Alpha-Beta on this position: the root branch(es) with the
    highest COUNT of skipped nodes (the question asks for "the most"). Ties all count; any other pick is judged wrong. */
@@ -1060,6 +1061,9 @@ function runAct2Reveal() {
   track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct });
   markPruneAnswer();
   document.getElementById('tree-narrator').textContent = pruneFactsText();
+  /* the facts lines push the zoom bar (+ / − / skip animation) down; on a 390×844 phone it lands under the
+     fixed bottom nav while the reveal runs, so lift it above the nav */
+  keepAboveNav(document.getElementById('tree-zoom-bar'));
   const counterEl = document.getElementById('tree-counter');
   const finish = function () {
     renderTreeSvg(viz.marks);
@@ -1102,7 +1106,8 @@ function showOrderingToggle() {
   next.textContent = t('toAct3');
   next.onclick = startAct3;
   bar.appendChild(lesson); bar.appendChild(tg); bar.appendChild(next);
-  keepAboveNav(lesson);
+  /* lift the last button, so the ordering toggle above it is not left under the fixed bottom nav */
+  keepAboveNav(next);
   updateEngineerCounts();
 }
 
