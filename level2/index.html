@@ -541,6 +541,16 @@
             .game-layout { flex-direction: column; }
             .side-panel { max-width: 100%; }
         }
+        /* 12/29 走查修正（只限手機寬度）：
+           語言鈕只停在頁面最上方（不跟著捲動，捲動時不蓋商品格），按鈕至少 44px；
+           開場卡、商店、靜心之門往下讓出語言鈕的位置；分數說明框改在徽章下方、靠右對齊，不再把頁面撐寬、也不被語言鈕蓋住 */
+        @media (max-width: 640px) {
+            .lang-toggle { position: absolute; }
+            .lang-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            #intro-screen, #game-screen { padding-top: 76px; }
+            #ataraxy-screen { padding-top: 76px !important; }
+            .elo-tooltip { left: auto; right: 0; transform: none; top: 100%; bottom: auto; }
+        }
     </style>
 </head>
 <body class="min-h-screen" translate="no">
@@ -922,6 +932,7 @@ let currentLang = 'zh';
 function setLang(lang) {
     setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    try { localStorage.setItem('jok-lang', lang); } catch (_) {}
     document.getElementById('lang-en').classList.toggle('active', lang === 'en');
     document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
     document.getElementById('lang-es').classList.toggle('active', lang === 'es');
@@ -1900,6 +1911,11 @@ function resetState() {
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
+    // 12/29：沿用首頁（或上一關）存的語言
+    try {
+        const savedLang = localStorage.getItem('jok-lang');
+        if (['en', 'zh', 'es'].includes(savedLang) && savedLang !== currentLang) setLang(savedLang);
+    } catch (_) {}
     console.log('🐯 Level 2 Ready!');
     console.log('🎵 Music: happy_campus.mp3');
 });
