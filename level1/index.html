@@ -330,7 +330,7 @@
             <button onclick="showMenu()" class="btn btn-secondary text-xs py-1 px-3">← <span data-en="Menu" data-zh="選單" data-es="Menú">選單</span></button>
             <div class="text-center">
                 <span class="font-bold text-sm">🚚 Level 1: A* Search</span>
-                <span class="text-xs text-gray-300 ml-1" data-en="— Mrs. Garcia Mission" data-zh="— Mrs. Garcia 食物包任務" data-es="— Misión Mrs. Garcia">— Mrs. Garcia 食物包任務</span>
+                <span class="text-xs text-gray-300 ml-1" data-en="· Mrs. Garcia Mission" data-zh="— Mrs. Garcia 食物包任務" data-es="— Misión Mrs. Garcia">— Mrs. Garcia 食物包任務</span>
             </div>
             <div class="elo-badge">⭐ <span data-en="Score" data-zh="分數" data-es="Puntos">分數</span>: <span id="elo-display" class="mono">1200</span></div>
         </div>
@@ -865,14 +865,14 @@ function subtitleContent() {
     if (i >= pathLen) {
         const T = {
             zh: '送達!AI 用 ' + pathLen + ' 步完成。換你了 — 按 🎮 親自走走看,能不能也走出 ' + pathLen + ' 步?',
-            en: 'Delivered! The AI did it in ' + pathLen + ' steps. Your turn — press 🎮 and see if you can match ' + pathLen + '.',
+            en: 'Delivered! The AI did it in ' + pathLen + ' steps. Your turn. Press 🎮 and see if you can match ' + pathLen + '.',
             es: '¡Entregado! La IA lo hizo en ' + pathLen + ' pasos. Tu turno — pulsa 🎮 y trata de igualarlo.'
         };
         return { text: T[currentLang] || T.en, progress: '🚚 ' + i + '/' + pathLen };
     }
     const T = {
         zh: 'AI 沿最短路徑前進:第 ' + i + '/' + pathLen + ' 步。這條路保證最優,因為 h 從不高估距離(admissible)。',
-        en: 'AI walks the shortest path: step ' + i + '/' + pathLen + '. Optimality guaranteed — h never overestimates (admissible).',
+        en: 'AI walks the shortest path: step ' + i + '/' + pathLen + '. Optimality guaranteed: h never overestimates (admissible).',
         es: 'La IA recorre la ruta más corta: paso ' + i + '/' + pathLen + '. Óptima garantizada — h nunca sobreestima (admisible).'
     };
     return { text: T[currentLang] || T.en, progress: '🚚 ' + i + '/' + pathLen };
@@ -957,13 +957,13 @@ const cinematic = { active: false, timer: null };
 
 const aiLines = {
     intro:  { zh:'🤖 讓我先示範:A* 最短路徑。看好每一步「為什麼」。', en:'🤖 Let me show you first: the A* shortest path. Watch the "why" of each step.', es:'🤖 Déjame mostrarte: la ruta más corta A*. Observa el "porqué" de cada paso.' },
-    premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries — and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
+    premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries, and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
     think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 I\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
     done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
     cold:   { zh:'🤖 最短的路不只一條。我挑了其中一條，沒有經過阿嬤家。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. I picked one, and it does not pass Grandma\'s house. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. Elegí una, y no pasa por la casa de la abuela. Solo veo "distancia": ese es mi límite.' },
     coldSame:{ zh:'🤖 最短的路不只一條。經過阿嬤家的那一條也是 {n} 步。我挑了另一條。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. The one past Grandma\'s house is also {n} steps. I picked another. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. La que pasa por la casa de la abuela también tiene {n} pasos. Elegí otra. Solo veo "distancia": ese es mi límite.' },
     arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
-    handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
+    handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot. Go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
 const L = (obj) => obj[currentLang] || obj.en;
 // 12/28 A1: the badge is a plain per-run score (fixed bonuses, no opponent, not a rating).
@@ -1411,7 +1411,7 @@ function showHardFail() {
     document.getElementById('ai-subtitle').classList.add('hidden');
     const T = {
         zh: { t:'⛽ 油量用完了', d:'這一趟差一點。最優解是「先直上、經過阿嬤、再切終點」——每一步的 f 都不浪費。你已經很接近了,再想一次那條完美的線?', retry:'⚡ 點上方「你」再挑戰' },
-        en: { t:'⛽ Out of fuel', d:'So close. The optimal is: go up, pass Grandma, then cut to the goal — every step\u2019s f counts. You\u2019re nearly there. Picture that perfect line again?', retry:'⚡ Tap "You" to retry' },
+        en: { t:'⛽ Out of fuel', d:'So close. The optimal is: go up, pass Grandma, then cut to the goal. Every step\u2019s f counts. You\u2019re nearly there. Picture that perfect line again?', retry:'⚡ Tap "You" to retry' },
         es: { t:'⛽ Sin combustible', d:'Casi. Lo óptimo: sube, pasa por la abuela, luego corta a la meta — cada f cuenta. Estás muy cerca. ¿Imaginas esa línea perfecta otra vez?', retry:'⚡ Toca "Tú" para reintentar' }
     };
     const t = T[currentLang] || T.en;
@@ -1475,7 +1475,7 @@ function showChallengeResult() {
             good_t:'💚 You saved her!',
             good_ai:(d)=>'🤖 You saved her, and nothing matters more. You took '+steps+' steps; the optimal route is '+best+'. Think: is there a route that saves her and trims '+d+' steps? Try again?',
             missed_t:'🚚 You delivered, as fast as me.',
-            missed_ai:'🤖 You took the shortest path — like me. But did you notice someone on it needed one more glance? Walk it again; watch the flashing cell.',
+            missed_ai:'🤖 You took the shortest path, like me. But did you notice someone on it needed one more glance? Walk it again; watch the flashing cell.',
             retry:'🎮 Tap "You" above to try again'
         },
         es: {
@@ -1494,7 +1494,7 @@ function showChallengeResult() {
         title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvaste una vida' : 'Master! Zero margin, life saved');
         aiLine = currentLang==='zh' ? '🤖 完美無瑕的 '+steps+' 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
                : (currentLang==='es' ? '🤖 '+steps+' pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
-               : '🤖 A flawless '+steps+', and you saved her. You don\u2019t just understand A* — you understand how to make kindness optimal. Even I want to learn that.');
+               : '🤖 A flawless '+steps+', and you saved her. You don\u2019t just understand A*. You understand how to make kindness optimal. Even I want to learn that.');
         tone='fs-you';
     } else if (saved && steps <= best) {
         gameState.elo += 60; icon='🏅'; title=t.perfect_t; aiLine=t.perfect_ai; tone='fs-you';

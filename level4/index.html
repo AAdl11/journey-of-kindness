@@ -593,7 +593,7 @@
      style="display:none;position:fixed;inset:0;z-index:8500;background:rgba(3,7,18,.82);align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
     <div style="width:min(620px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(145deg,#172554,#312e81);border:2px solid rgba(251,191,36,.75);border-radius:20px;padding:22px;color:white;box-shadow:0 24px 80px rgba(0,0,0,.55);">
         <h2 id="completion-title" style="font-size:1.6rem;font-weight:800;text-align:center;color:#fde68a;margin-bottom:8px;"
-            data-en="🎉 Rescue complete — what next?" data-zh="🎉 救援完成——接下來做什麼？" data-es="🎉 Rescate completo — ¿qué sigue?">🎉 救援完成——接下來做什麼？</h2>
+            data-en="🎉 Rescue complete. What next?" data-zh="🎉 救援完成——接下來做什麼？" data-es="🎉 Rescate completo — ¿qué sigue?">🎉 救援完成——接下來做什麼？</h2>
         <p style="text-align:center;color:#dbeafe;line-height:1.6;margin-bottom:14px;"
            data-en="You decide when to enter Ataraxy Portico. Try the same world, watch the AI, generate a new world, or take the 6×6 endurance challenge."
            data-zh="由你決定何時進入靜心之門。可以重玩同一世界、觀看 AI 演示、產生新世界，或挑戰 6×6 耐力關。"
@@ -1066,8 +1066,8 @@ const RT = {
         horn:'Horn forward chaining', res:'Resolution (refutation)',
         yes:'PROVED', no:'CANNOT PROVE', skip:n => `Forward chaining skipped ${n} non-Horn ${n === 1 ? 'clause' : 'clauses'}, so it is not complete here: some conclusions that do follow, it cannot reach.`,
         steps:n => `${n} clause pairs checked`, cap:'Stopped at the step limit. This does not mean it cannot be proved, only that the search did not finish.',
-        lesson:'Forward chaining is complete only for Horn clauses. A breeze gives P∨P∨…, which has two positive literals — not Horn. That is why it fails here and resolution does not.',
-        same:'Both methods prove it. This cell is inside Horn range — no disjunction needed.',
+        lesson:'Forward chaining is complete only for Horn clauses. A breeze gives P∨P∨…, which has two positive literals, so it is not Horn. That is why it fails here and resolution does not.',
+        same:'Both methods prove it. This cell is inside Horn range: no disjunction needed.',
         need:'Walk around first. The KB is built only from cells you have actually visited.',
         close:'Close', trace:'Proof trace', tryTrace:'Attempt: no empty clause was derived',
         rule:'Safe ⇔ ¬P ∧ ¬W ∧ ¬L (P = danger, W = rumor source, L = language barrier; L, not B, because the textbook uses B for Breeze). Each part needs its own proof.',
@@ -1531,7 +1531,7 @@ function useClarity(tx, ty) {
         addFact(`RumorCleared(${target.x},${target.y})`);
         for (let cx = 1; cx <= GRID_SIZE; cx++) for (let cy = 1; cy <= GRID_SIZE; cy++) addFact(`NotRumor(${cx},${cy})`);
         showStory('👻🌫️ ' + (currentLang === 'en'
-            ? `Truth revealed at (${target.x},${target.y}) — the rumor is dispelled.`
+            ? `Truth revealed at (${target.x},${target.y}). The rumor is dispelled.`
             : (currentLang === 'es'
                 ? `Verdad revelada en (${target.x},${target.y}) — el rumor se disipa.`
                 : `真相大白 (${target.x},${target.y})——謠言散了。`)));
@@ -1541,7 +1541,7 @@ function useClarity(tx, ty) {
         addFact(`NotRumor(${target.x},${target.y})`);
         addFact(`ClarityMiss(${target.x},${target.y})`);
         showStory('💭 ' + (currentLang === 'en'
-            ? `Nothing at (${target.x},${target.y}) — now known: no rumor source there.`
+            ? `Nothing at (${target.x},${target.y}). Now known: no rumor source there.`
             : (currentLang === 'es'
                 ? `Nada en (${target.x},${target.y}) — ahora se sabe: allí no hay fuente.`
                 : `(${target.x},${target.y}) 沒有東西——現在知道了：那裡不是謠言源。`)));
@@ -1784,7 +1784,7 @@ function aiStep() {
     if (world.clarity > 0) {
         const cand = inferRumorCandidates();
         if (cand.length === 1 && Math.abs(cand[0].x - x) + Math.abs(cand[0].y - y) === 1) {
-            showStory('🌫️ ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}) — dispelling.` : (currentLang === 'es' ? `La KB infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
+            showStory('🌫️ ' + (currentLang === 'en' ? `KB entails a unique rumor source at (${cand[0].x},${cand[0].y}). Dispelling it.` : (currentLang === 'es' ? `La KB infiere una única fuente en (${cand[0].x},${cand[0].y}) — aclarando.` : `知識庫推得唯一謠言源 (${cand[0].x},${cand[0].y})——澄清。`)));
             useClarity(cand[0].x, cand[0].y); return;
         }
     }
@@ -1795,7 +1795,7 @@ function aiStep() {
     // 走 "not unsafe" 的風險路線，此處刻意不採用。）
     stopAIDemo();
     showStory(currentLang === 'en'
-      ? '🧠 Reasoning exhausted — no cell can be PROVEN safe. The rest is a gamble, and I will not gamble for you.'
+      ? '🧠 Reasoning exhausted. No cell can be PROVEN safe. The rest is a gamble, and I will not gamble for you.'
       : (currentLang === 'es'
         ? '🧠 Razonamiento agotado — ninguna casilla puede DEMOSTRARSE segura. Lo que queda es apostar, y no apostaré por ti.'
         : '🧠 推理到此為止——沒有任何格子能被「證明」安全。剩下的是賭注，而我不替你賭。'), true);

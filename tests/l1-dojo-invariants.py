@@ -1,6 +1,19 @@
 from pathlib import Path
 import re,subprocess,json,hashlib
 p='level1/index.html';base=subprocess.check_output(['git','show','6f2fa87:'+p]).decode();new=Path(p).read_text()
+# 12/29 己段（交接板 12/29 17:35）己一 2：英文畫面字串拿掉破折號（中文、西文不動）。先退回這一項。
+for a,b,n in [
+ ('steps. Your turn. Press 🎮','steps. Your turn — press 🎮',1),
+ ('Optimality guaranteed: h never overestimates','Optimality guaranteed — h never overestimates',1),
+ ('a week of groceries, and the message','a week of groceries — and the message',1),
+ ('I believe you can see what I cannot. Go try.','I believe you can see what I cannot — go try.',1),
+ ('then cut to the goal. Every step\\u2019s f counts.','then cut to the goal — every step\\u2019s f counts.',1),
+ ('You took the shortest path, like me.','You took the shortest path — like me.',1),
+ ('understand A*. You understand how','understand A* — you understand how',1),
+ ('data-en="· Mrs. Garcia Mission"','data-en="— Mrs. Garcia Mission"',1),
+]:
+ assert new.count(a)==n,('authorized 12/29 己一 2 edit not found the expected number of times',a[:60],new.count(a))
+ new=new.replace(a,b)
 # 12/29 己段（交接板 12/29 17:35）己一 1：「你走過的格子」記走到的那一格，makeChoice 改成先移動、再記錄。先退回這一項。
 for a,b,n in [
  ("        gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; \n        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); \n","        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); \n        gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; \n",1),
