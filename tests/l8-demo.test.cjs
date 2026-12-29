@@ -239,6 +239,17 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
   R.ctx.startAct3();
   check('Act 3 start leaves no prediction state behind', !R.get('pendingPredict') && R.$('predict-chips').children.length === 0);
 
+  /* ── 9. 丁一 1: restarting an act starts the run over; L8 has no running score kept across replays ── */
+  const Z = loadLevel(makeStorage({ jok_progress: JSON.stringify({ levels: { '8': { demoSeen: true } } }) }));
+  Z.ctx.startMission(); Z.ctx.startAct3();
+  const fresh = { t: Z.get('G.t'), served: Z.get('G.households.filter(h => h.served).length'), hud: Z.$('hud-served').textContent };
+  Z.get(`(function () { let p = 0; while (!ENGINE.isTerminal(G) && p < 6) { G = ENGINE.apply(G, SEARCH.mcts(G, 100, 20260823 + p).action); p++; } ply = p; renderHud(); })()`);
+  check('Act 3 setup: the run has moved on before the restart', Z.get('G.t') > fresh.t);
+  Z.ctx.restartAct();
+  check('restart act: time and households served are back to the start (care score is computed from this state)',
+    Z.get('G.t') === fresh.t && Z.get('G.households.filter(h => h.served).length') === fresh.served &&
+    Z.$('hud-served').textContent === fresh.hud && Z.get('ply') === 0);
+
   /* ── 7. GA4 event names unchanged ─────────────────────────────────────── */
   const events = [...new Set([...inline.matchAll(/track\('([\w]+)'/g)].map(m => m[1]))].sort();
   check('GA4 event names unchanged', JSON.stringify(events) === JSON.stringify(['l8_predict_engine', 'l8_prune_predict', 'l8_rehearsal_follow', 'level_abandon', 'level_complete', 'level_start']));
