@@ -900,7 +900,8 @@
             <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 completado!">🎉 第二關完成！</p>
             <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Happy students:" data-zh="滿意的學生:" data-es="Estudiantes felices:">滿意的學生:</span> <span id="final-score">0</span>/6 😊</p>
             <p class="text-xl font-bold" style="color: #4ade80;"><span data-en="Score" data-zh="分數" data-es="Puntos">分數</span>: +<span id="elo-earned">0</span></p>
-            <p class="text-lg font-bold" style="color: #fef3c7; text-shadow: 0 1px 6px rgba(0,0,0,0.5);" data-en="Good deeds count, any day." data-zh="做好事，隨時都算數。" data-es="Las buenas acciones cuentan en cualquier momento.">做好事，隨時都算數。</p>
+            <!-- 12/28 19:10 明暺定案：原本的標語整句拿掉，不換別的；結尾只列事實，捐了 0 點時不顯示 -->
+            <p id="donated-line" class="text-base font-bold" style="color: #fef3c7; text-shadow: 0 1px 6px rgba(0,0,0,0.5); display: none;"></p>
         </div>
         
         <div class="nav-buttons">
@@ -939,6 +940,16 @@ function setLang(lang) {
     renderPriceList();
     if (document.getElementById('bucket-overlay').style.display === 'flex') renderBucket();
     if (document.getElementById('donate-box').style.display !== 'none') renderDonate();
+    renderDonatedLine();
+}
+
+// 結尾：「這一次，同學一共捐了 N 點。」N 現場算（最後一次判斷時捐進愛心桶的點數）；N 是 0 不顯示
+function renderDonatedLine() {
+    const el = document.getElementById('donated-line');
+    if (!el) return;
+    const n = state.donatedTotal || 0;
+    el.style.display = n > 0 ? '' : 'none';
+    el.textContent = n > 0 ? ({ zh: `這一次，同學一共捐了 ${n} 點。`, en: `This time, classmates gave ${n} points in all.`, es: `Esta vez, los compañeros donaron ${n} puntos en total.` }[currentLang] || '') : '';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1152,7 +1163,8 @@ const state = {
     bucketView: 'result',
     bucketRound: 0,     // 「再選一次」重新判斷了幾次
     bucketGuess: null,  // 愛心桶那一題：玩家的答案（null 是還沒答）
-    bucketAnswer: null  // 那一題的正解（作答時由模型檢查算）
+    bucketAnswer: null, // 那一題的正解（作答時由模型檢查算）
+    donatedTotal: 0     // 結尾顯示：最後一次判斷時捐進愛心桶的點數
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1625,11 +1637,11 @@ const BUCKET_TXT = {
         right: '答對了。', wrong: v => `不對，${v ? '推得出' : '推不出'}。`,
         bFact: (name, before, gap, B) => B ? `桶裡剩 ${before} 點，夠補 ${name} 的 ${gap} 點，所以 B 是真的。` : `桶裡剩 ${before} 點，不夠補 ${name} 的 ${gap} 點，所以 B 是假的。`,
         notEntails: n => `有 ${n} 個模型裡 C 為假，所以 KB ⊭ C。`,
-        madeTrue: name => `規則沒有改。是同學捐的點數讓 B 變成真的，所以 ${name} 可以結帳。`,
+        madeTrue: name => `規則一個字都沒改。同學捐的點數，讓「愛心桶夠補差額」（B）變成真的，所以 ${name} 可以結帳。`,
         got: name => `${name} 買到想要的了！`,
         notThisTime: name => `${name} 這一次買不到想要的東西。`, short: n => `愛心桶還差 ${n} 點。`,
         again: '再選一次', row: (name, n) => `${name} 剩 ${n} 點`, recheck: '重新判斷',
-        replay: '重玩這一關', replayWhy: '這一次，大家剩下的點數全部捐出來也不夠。重玩時，每個人買什麼由你決定。',
+        replay: '重玩這一關', replayWhy: '這一次，大家剩下的點數全部捐出來也不夠。',
         end: '看結局'
     },
     en: {
@@ -1644,11 +1656,11 @@ const BUCKET_TXT = {
         right: 'Right.', wrong: v => `Not quite. ${v ? 'It does follow.' : 'It does not follow.'}`,
         bFact: (name, before, gap, B) => B ? `The bucket has ${before} points left, enough for ${name}'s ${gap}, so B is true.` : `The bucket has ${before} points left, not enough for ${name}'s ${gap}, so B is false.`,
         notEntails: n => `C is false in ${n === 1 ? 'one model' : n + ' models'}, so KB ⊭ C.`,
-        madeTrue: name => `The rules did not change. The points classmates gave made B true, so ${name} can check out.`,
+        madeTrue: name => `The rules did not change by a single word. The points classmates gave made "the bucket covers the gap" (B) true, so ${name} can check out.`,
         got: name => `${name} got what they wanted!`,
         notThisTime: name => `${name} can't get what they wanted this time.`, short: n => `The bucket is ${n} points short.`,
         again: 'Choose again', row: (name, n) => `${name}: ${n} points left`, recheck: 'Check again',
-        replay: 'Replay this level', replayWhy: 'This time, even all the leftover points together were not enough. When you replay, you decide what everyone buys.',
+        replay: 'Replay this level', replayWhy: 'This time, even all the leftover points together were not enough.',
         end: 'See the ending'
     },
     es: {
@@ -1663,11 +1675,11 @@ const BUCKET_TXT = {
         right: 'Correcto.', wrong: v => `No. ${v ? 'Sí se deduce.' : 'No se deduce.'}`,
         bFact: (name, before, gap, B) => B ? `Al bote le quedan ${before} puntos, suficientes para los ${gap} de ${name}, así que B es verdadera.` : `Al bote le quedan ${before} puntos, no alcanzan para los ${gap} de ${name}, así que B es falsa.`,
         notEntails: n => `C es falsa en ${n === 1 ? 'un modelo' : n + ' modelos'}, así que KB ⊭ C.`,
-        madeTrue: name => `Las reglas no cambiaron. Los puntos que donaron los compañeros hicieron verdadera a B, así que ${name} puede pagar.`,
+        madeTrue: name => `Las reglas no cambiaron ni una palabra. Los puntos que donaron los compañeros hicieron verdadera la afirmación «el bote alcanza para cubrir la diferencia» (B), así que ${name} puede pagar.`,
         got: name => `¡${name} consiguió lo que quería!`,
         notThisTime: name => `${name} no puede conseguir lo que quería esta vez.`, short: n => `Al bote le faltan ${n} puntos.`,
         again: 'Elegir otra vez', row: (name, n) => `A ${name} le quedan ${n} puntos`, recheck: 'Comprobar otra vez',
-        replay: 'Volver a jugar este nivel', replayWhy: 'Esta vez, ni siquiera todos los puntos que sobraron juntos alcanzaron. Cuando vuelvas a jugar, tú decides qué compra cada uno.',
+        replay: 'Volver a jugar este nivel', replayWhy: 'Esta vez, ni siquiera todos los puntos que sobraron juntos alcanzaron.',
         end: 'Ver el final'
     }
 };
@@ -1836,6 +1848,8 @@ function completeLevel() {
     med.volume = 0.5;
     med.play().catch(e => {});
     document.getElementById('final-score').textContent = state.happyCount;
+    state.donatedTotal = bucketTotal();
+    renderDonatedLine();
     document.getElementById('elo-earned').textContent = state.eloEarned;
     showScreen('ataraxy-screen');
     startBreathing();
@@ -1911,6 +1925,7 @@ function resetState() {
     state.bucketRound = 0;
     state.bucketGuess = null;
     state.bucketAnswer = null;
+    state.donatedTotal = 0;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

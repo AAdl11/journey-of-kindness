@@ -91,5 +91,10 @@ check('進商店前那一句（明暺定稿）', html.includes('data-zh="Tiger P
 check('五欄表可以左右滑，不縮字', (html.match(/class="l2-model-grid" style="overflow-x:auto;max-width:100%;"/g) || []).length === 2);
 check('符號 B、P 三語', ['B = Bucket：愛心桶的點數夠補差額', 'P = CanPay：付得起'].every(t => html.includes(t)));
 check('ELO 預測標籤三語', ['😊 Satisfied', '🙂 Okay', '😢 Over budget'].every(s => html.includes('data-en="' + s + '"')) && !/font-medium">😊 滿意<\/p>/.test(html));
+// 12/28 19:10 明暺文字定案
+check('買到那一句照定稿（三語）', html.includes('規則一個字都沒改。同學捐的點數，讓「愛心桶夠補差額」（B）變成真的，所以 ${name} 可以結帳。') && html.includes('The rules did not change by a single word.') && html.includes('Las reglas no cambiaron ni una palabra.'));
+check('重玩那一句只留事實，不加「由你決定」', html.includes("replayWhy: '這一次，大家剩下的點數全部捐出來也不夠。',") && !html.includes('由你決定') && !html.includes('you decide what everyone buys'));
+check('結尾的標語整句拿掉', !html.includes('做好事，隨時都算數') && !html.includes('Good deeds count, any day'));
+check('結尾列「同學一共捐了 N 點」，N 現場算，0 點不顯示', html.includes('state.donatedTotal = bucketTotal();') && html.includes("el.style.display = n > 0 ? '' : 'none';") && html.includes('這一次，同學一共捐了 ${n} 點。'));
 console.log(`l2-prop-logic: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
