@@ -6,7 +6,7 @@
      · zero page JS errors (third-party resource fetch failures excluded)
      · no horizontal clipping on any screen
      · complete scripted playthrough: Act 1 predict → tree, Act 2 prune +
-       ordering toggle, Act 3 ghost rehearsals → finish
+       ordering toggle, Act 3 pick first, then ghost rehearsals → finish
      · all ten approved art assets are rendered by their intended scene hooks
      · touch targets ≥ 44 px, Spanish selection never blank
 
@@ -122,24 +122,31 @@ async function playthrough(browser, viewport, label) {
     const t2 = await page.textContent('#btn-order-toggle');
     ok(t1 !== t2 && /62/.test(t2), label + ': ordering toggle shows the second count (' + t2.trim() + ')');
 
-    /* ── Act 3: ghost rehearsals to terminal ── */
+    /* ── Act 3: the player picks first, then the ghost volunteers rehearse (board 1/2 06:55) ── */
     await page.click('#btn-to-act3');
     await page.waitForSelector('#tile-2-2', { timeout: 5000 });
     await noOverflow(page, label + ' act3 board');
     let sawGhost = false;
     let sawGhostArt = false;
+    let ghostBeforePick = false;
     for (let turn = 0; turn < 30; turn++) {
         const done = await page.$('#result-overlay.open');
         if (done) break;
         try {
-            await page.waitForSelector('#btn-follow', { timeout: 20000 });
+            await page.waitForSelector('#btn-wait', { timeout: 20000 });
         } catch (e) {
             const finished = await page.$('#result-overlay.open');
             if (finished) break;
             throw e;
         }
-        /* Sample the rehearsal ghosts while they are still on screen: the very
-           next click runs playerAction(), which calls clearGhosts(). */
+        /* Before the player has chosen, nothing is simulated and no ghost is drawn. */
+        if (await page.$('.ghost')) ghostBeforePick = true;
+        /* Pick one step: the first lit tile, otherwise wait. */
+        const tile = await page.$('.tile.tap-target');
+        if (tile) await tile.click(); else await page.click('#btn-wait');
+        await page.waitForSelector('#btn-keep', { timeout: 20000 });
+        /* Sample the rehearsal ghosts while they are still on screen: the next
+           click runs commitAction(), which calls clearGhosts(). */
         const ghostNow = await page.evaluate(() => {
             const ghosts = document.querySelectorAll('.ghost');
             return {
@@ -149,9 +156,10 @@ async function playthrough(browser, viewport, label) {
         });
         if (ghostNow.present) sawGhost = true;
         if (ghostNow.backgroundImage.includes('l8_ghost_volunteer_sheet.png')) sawGhostArt = true;
-        await page.click('#btn-follow');
+        await page.click('#btn-keep');
         await page.waitForTimeout(250);
     }
+    ok(!ghostBeforePick, label + ': no ghost on the board before the player picks');
     ok(sawGhost, label + ': ghost volunteers rehearsed routes');
     ok(sawGhostArt, label + ': rendered art l8_ghost_volunteer_sheet.png');
     await page.waitForSelector('#result-overlay.open', { timeout: 30000 });
