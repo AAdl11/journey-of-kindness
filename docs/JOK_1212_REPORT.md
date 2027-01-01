@@ -2,6 +2,49 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（二十五）：交接板第八關第三幕「先選，再看預演」段做完
+這一則接在回報（二十四）上面，最新的在最上面。候選分支的遊戲程式最新是 85b8815，閘門腳本 99b7f76，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 06:53 的話：「交接板最上面有新的一則「1/2 06:55 第八關第三幕「先選，再看預演」段」（必修）。照做，做完給我第八關新預覽連結，先不合併。」
+
+一、套用（85b8815）
+L8_pick_first_0102.txt 從 Drive 下載，20830 bytes，SHA-256 c00d5797…859c02c，和交接板一樣。在 4875bfd 上 git apply，動 level8/index.html、level8/strings.js，新增 tests/l8-pick-first.test.cjs。除了套補丁，我沒有改遊戲的字或程式。
+
+二、實測
+1. 360×640、360×728、390×844，中英西，第三幕每一回合都先點一步再按確定，玩到結束：選之前畫面上沒有幽靈、只有「等待」和亮格；點完才預演，畫出幽靈，旁白對照你選的和走最多次的；一樣時一個按鈕「走這一步」，不一樣時「照我選的走」和「改走」兩個；沒有 JS 錯誤、沒有橫向捲動（實測）。
+2. 換語言：選完之後切換中英西，旁白和按鈕跟著換（實測）。
+3. 全部測試（含新的 l8-pick-first 16 項）、三個 gate、第四、五、六、八關檢查都過；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒 86 項全過（實測）。
+
+三、交接板 a：閘門和腳本（99b7f76）
+repo 裡只有 tools/l8_playwright_check.js 會按 #btn-follow。我改成每回合先點第一個亮格（沒有亮格就按「等待」），等 #btn-keep 出現、看過幽靈，再按 #btn-keep；另外加一項「選之前棋盤上沒有幽靈」。用本機 Chromium 跑，直式 390×844 和橫式 844×390 共 64 項全過（實測）。level8/ui_test.js 沒有用到 #btn-follow，不用改（讀碼）。我自己本機的舊走查腳本也有 #btn-follow，不在 repo 裡，不影響。
+
+四、交接板 b：360×640 旁白被切（只量、只回報，沒改版面）
+量法：第三幕每回合點完後等畫面自動捲到按鈕，量旁白頂端有沒有超出螢幕上緣（實測）。
+1. 你選的和預演一樣（一個按鈕）：三語都完整看得到。
+2. 你選的和預演不一樣（兩個按鈕，上下疊）：中文剛好看得到（離上緣 8px）；英文、西文旁白頂端被切 18 到 41px，剩 6 個時間單位以內多一句最壞情況時被切 63px。需要的高度最多 631px，可用的只有 568px（底部導覽列上方），差 63px。
+3. 360×728 也不是全沒事：英西在「不一樣、剩 6 個以內」時被切 15px；中文沒事。390×844 三語都沒事。
+能讓旁白、棋盤、按鈕在 640 高同時完整看到的做法（都還沒做，請明覺選）：
+甲. 兩個按鈕時改成左右並排：省約 54px。單做這一項，最壞情況還差約 9px。
+乙. 矮螢幕時棋盤跟著高度縮小：640 高時棋盤從 298px 縮到約 235px，每格約 47px，還在 44px 觸控下限以上；省約 63px，單做就夠。
+丙. 選完之後收起「這個局面還剩 N 個時間單位…」那一行：省約 95px，最有效，但交接板說這一行留到下一輪討論，所以我沒碰。
+我的建議是甲加一點點乙（棋盤在 640 高時縮到約 285px），版面變動最小。
+
+五、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. act3Brief｜五乘五、八戶人家，時間不夠每一家都到，整棵樹也大到沒人算得完。每一步你先選，幽靈志工再去預演未來，看他們走的和你選的一不一樣。｜Five by five, eight households, and not enough time to reach them all. The full tree is too big for anyone to check. At every step you choose first. Then ghost volunteers simulate futures, and you see whether they went your way.｜Cinco por cinco, ocho familias, y el tiempo no alcanza para llegar a todas. El árbol completo es demasiado grande para revisarlo. En cada paso eliges tú primero. Después los voluntarios fantasma simulan futuros y ves si fueron por tu camino.
+2. pickFirst｜輪到你。先選你的下一步，選好之後，幽靈志工才出發。｜Your turn. Choose your next move first. The ghost volunteers set out after you choose.｜Tu turno. Elige primero tu siguiente paso. Los voluntarios fantasma salen después de que elijas.
+3. pickSameFmt｜你選「{0}」。幽靈志工預演了 {1} 個未來，走最多次的也是這一步（{2} 次）。｜You chose "{0}". Out of {1} simulated futures, that was also the move tried most often ({2} times).｜Elegiste "{0}". De {1} futuros simulados, ese fue también el paso más probado ({2} veces).
+4. pickDiffFmt｜你選「{0}」（{4} 次預演裡走了 {1} 次）。走最多次的是「{2}」（{3} 次）。｜You chose "{0}" (tried {1} times out of {4}). The move tried most often was "{2}" ({3} times).｜Elegiste "{0}" (probado {1} veces de {4}). El paso más probado fue "{2}" ({3} veces).
+5. pickWorstFmt｜最壞情況：你選的這一步 {0} 分，走最多次的那一步 {1} 分。｜Worst case: {0} for your move, {1} for the most-tried move.｜Peor caso: {0} con tu paso, {1} con el paso más probado.
+6. 按鈕｜走這一步：{0}／照我選的走：{0}／改走：{0}｜Go: {0} / Keep my choice: {0} / Switch to: {0}｜Avanzar: {0} / Mantener mi elección: {0} / Cambiar a: {0}
+7. act3WinBodyFmt｜關懷分數 {0}。你從頭到尾沒看過整棵樹，沒有人看得完。每一步你先選，再拿預演來對照。看不完的時候，就多試幾次。這就是蒙地卡羅樹搜尋。｜Care score {0}. You never saw the whole tree. Nobody can. At every step you chose first, then checked your choice against simulated futures. When you cannot check everything, you try many times. That is Monte Carlo Tree Search.｜Puntaje de cuidado {0}. Nunca viste el árbol completo. Nadie puede. En cada paso elegiste primero y luego comparaste tu elección con futuros simulados. Cuando no se puede revisar todo, se prueba muchas veces. Eso es la búsqueda de árbol Monte Carlo.
+刪掉的三個字串（ghostLessonFmt、followBest、chooseOwn）三語都不再出現。
+
+六、截圖（claude/jok-screens 分支 02ea175，screens/l8_pick_first_0102/）
+360x640_zh_after_pick.png、360x728_zh_after_pick.png、360x640_en_cut_top.png（英文被切的樣子）。
+
+七、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/99b7f764430b4fe0bd706d51349dca4ad03bbcee/level8/index.html
+
 ## 1/1 空海回報（二十四）：交接板第七關 Qubi 不要圓框段做完
 這一則接在回報（二十三）上面，最新的在最上面。候選分支的遊戲程式最新是 905e01d，PR #31 跟上，沒有合併，main 還是 1af569a。
 
