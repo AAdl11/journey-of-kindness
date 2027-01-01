@@ -398,6 +398,14 @@
             .controls-bar { gap: 5px; padding: 6px; }
             .ctrl-btn { padding: 8px 10px; font-size: 12px; }
         }
+
+        /* 1/1 明暺走查（必修）：呼吸圈固定在門裡面，不再壓到門頂花紋和「深呼吸三次」；門是固定大小的一張圖，靜思語和按鈕排在門下面 */
+        .jok-gate { position: relative; flex: none; width: 100%; max-width: 560px; height: 560px; margin-top: 10px; border-radius: 24px; overflow: hidden; background: #c4b5fd url('assets/images/serenity_gate.webp') center / 560px 560px no-repeat; }
+        .jok-gate .breath-ring-large { position: absolute; left: calc(50% - 62px); top: 243px; width: 124px; height: 124px; border-width: 4px; animation: jokGateBreath 4s ease-in-out infinite; background: rgba(255, 255, 255, 0.86); }
+        .jok-gate #breath-counter { color: #4c1d95; text-shadow: none !important; }
+        .jok-gate-note { position: absolute; left: 0; right: 0; top: 466px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(59, 7, 100, 0.9); }
+        .jok-gate-below { margin-top: 16px; margin-bottom: 0 !important; }
+        @keyframes jokGateBreath { 0%, 100% { transform: scale(0.9); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
     </style>
 </head>
 <body translate="no">
@@ -614,31 +622,28 @@
      SCREEN 2: 靜心之門 / Ataraxy Portico
 ══════════════════════════════════════════════════════════════════════════ -->
 <div id="ataraxy-screen" class="screen flex-col items-center py-2 px-4" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);">
-    <div class="absolute inset-0" style="background: url('assets/images/serenity_gate.webp') center top/auto 100% no-repeat;"></div>
-    <div class="absolute inset-0 bg-purple-900/5"></div>
     
     <div class="relative z-10 text-center">
         <h2 class="text-3xl font-bold text-white" style="text-shadow: 0 0 30px rgba(251, 191, 36, 0.8), 0 4px 20px rgba(0,0,0,0.7);" data-en="Ataraxy Portico" data-zh="靜心之門" data-es="Portal de la Serenidad">靜心之門</h2>
     </div>
     
-    <div class="relative z-10 flex flex-col items-center" style="margin-top: 10px;">
+    <div class="jok-gate">
         <div class="breath-ring-large">
-            <p id="breath-counter" class="text-6xl font-bold text-yellow-400 mono" style="text-shadow: 0 0 50px rgba(251, 191, 36, 0.9);">3</p>
+            <p id="breath-counter" class="text-5xl font-bold text-yellow-400 mono" style="text-shadow: 0 0 50px rgba(251, 191, 36, 0.9);">3</p>
         </div>
-        <p class="text-lg text-yellow-300 font-bold mt-3" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);" data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira hondo tres veces...">深呼吸三次...</p>
+        <p class="jok-gate-note" data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira hondo tres veces...">深呼吸三次...</p>
     </div>
     
-    <div style="flex: 1;"></div>
     
-    <div class="relative z-10 flex flex-col items-center" style="margin-bottom: 18%;">
+    <div class="relative z-10 flex flex-col items-center jok-gate-below" style="margin-bottom: 18%;">
         <div class="jingsi-card fade-in breathing-card">
             <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「There is no one on earth I cannot love, trust, and forgive」" data-zh="「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」" data-es="「There is no one on earth I cannot love, trust, and forgive」">「普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人」</p>
-            <p class="text-sm text-white/90 italic" data-en="There is no one on earth I cannot love, trust, and forgive." data-zh="There is no one on earth I cannot love, trust, and forgive." data-es="No hay nadie en la tierra a quien no pueda amar, en quien no pueda confiar y a quien no pueda perdonar. (traducción no oficial)">There is no one on earth I cannot love, trust, and forgive.</p>
+            <p class="text-sm text-white/90" data-en="普天之下，沒有我不愛的人，沒有我不信任的人，也沒有我不原諒的人" data-zh="There is no one on earth I cannot love, trust, and forgive." data-es="No hay nadie en la tierra a quien no pueda amar, en quien no pueda confiar y a quien no pueda perdonar. (traducción no oficial)">There is no one on earth I cannot love, trust, and forgive.</p>
             <p class="text-xs text-purple-200 mt-2" data-en="— Master Cheng Yen" data-zh="— 證嚴上人" data-es="— Maestra Cheng Yen">— 證嚴上人</p>
         </div>
     </div>
     
-    <div class="relative z-10 flex flex-wrap gap-4 justify-center" style="margin-bottom: 8%;">
+    <div class="relative z-10 flex flex-wrap gap-4 justify-center" style="margin: 16px 0;">
         <button onclick="goToMainMenu()" class="btn btn-secondary" data-en="🏠 Home" data-zh="🏠 主頁" data-es="🏠 Inicio">🏠 主頁</button>
         <button onclick="goToPrevLevel()" class="btn btn-secondary" data-en="⬅️ Previous Level" data-zh="⬅️ 上一關" data-es="⬅️ Nivel anterior">⬅️ 上一關</button>
         <button onclick="backToGame()" class="btn btn-secondary" data-en="← Back to Level 4" data-zh="← 返回第四關" data-es="← Volver al Nivel 4">← 返回第四關</button>

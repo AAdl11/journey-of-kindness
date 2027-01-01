@@ -279,6 +279,14 @@
         .astar-think-btn:disabled { opacity: .5; }
         /* 12/29 走查修正（版面）：Tailwind 的 .hidden 被 .ctrl-btn{display:flex} 蓋掉，✓ 鈕一直看得到 */
         .ctrl-btn.hidden { display: none; }
+
+        /* 1/1 明暺走查（必修）：呼吸圈固定在門裡面，不再壓到門頂花紋和「深呼吸三次」；門是固定大小的一張圖，靜思語和按鈕排在門下面 */
+        .jok-gate { position: relative; flex: none; width: 100%; max-width: 560px; height: 560px; margin-top: 10px; border-radius: 24px; overflow: hidden; background: #c4b5fd url('靜心之門.png') center / 560px 560px no-repeat; }
+        .jok-gate .breath-ring-large { position: absolute; left: calc(50% - 62px); top: 243px; width: 124px; height: 124px; border-width: 4px; animation: jokGateBreath 4s ease-in-out infinite; background: rgba(255, 255, 255, 0.86); }
+        .jok-gate #breath-counter { color: #4c1d95; text-shadow: none !important; }
+        .jok-gate-note { position: absolute; left: 0; right: 0; top: 466px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(59, 7, 100, 0.9); }
+        .jok-gate-below { margin-top: 16px; margin-bottom: 0 !important; }
+        @keyframes jokGateBreath { 0%, 100% { transform: scale(0.9); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
     </style>
     <link rel="stylesheet" href="../assets/js/l1-dojo.css">
     <style>
@@ -424,8 +432,6 @@
      SCREEN 3: 靜心之門 / Ataraxy Portico
 ══════════════════════════════════════════════════════════════════════════ -->
 <div id="ataraxy-screen" class="screen flex-col items-center py-2 px-4" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);">
-    <div class="absolute inset-0" style="background: url('靜心之門.png') center top/auto 100% no-repeat;"></div>
-    <div class="absolute inset-0 bg-purple-900/5"></div>
     
     <!-- Top section with title -->
     <div class="relative z-10 text-center">
@@ -433,19 +439,17 @@
     </div>
     
     <!-- Breath ring area with countdown -->
-    <div class="relative z-10 flex flex-col items-center" style="margin-top: 10px;">
+    <div class="jok-gate">
         <div class="breath-ring-large">
-            <p id="breath-counter" class="text-2xl font-bold text-yellow-400 mono" style="text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.9);">準備...</p>
+            <p id="breath-counter" class="text-lg font-bold text-yellow-400 mono" style="text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.9);">準備...</p>
         </div>
         <!-- Take 3 breaths text directly under the ring -->
-        <p class="text-lg text-yellow-300 font-bold mt-3" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);"><span data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira profundo 3 veces...">深呼吸三次...</span></p>
+        <p class="jok-gate-note"><span data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira profundo 3 veces...">深呼吸三次...</span></p>
     </div>
     
-    <!-- Spacer -->
-    <div style="flex: 1;"></div>
     
     <!-- Card positioned lower, below lotus flower -->
-    <div class="relative z-10 flex flex-col items-center" style="margin-bottom: 18%;">
+    <div class="relative z-10 flex flex-col items-center jok-gate-below" style="margin-bottom: 18%;">
         <div class="jingsi-card fade-in breathing-card">
             <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「To willingly undergo hardships for the sake of others is compassion」" data-zh="「不辭勞苦的付出，便是『慈悲』」" data-es="「To willingly undergo hardships for the sake of others is compassion」">「不辭勞苦的付出，便是『慈悲』」</p>
             <p class="text-sm text-white/90" data-en="不辭勞苦的付出，便是『慈悲』" data-zh="To willingly undergo hardships for the sake of others is compassion." data-es="Soportar de buen grado las dificultades por el bien de los demás es compasión. (traducción no oficial)">To willingly undergo hardships for the sake of others is compassion.</p>
@@ -454,7 +458,7 @@
     </div>
     
     <!-- Button at stairs area -->
-    <div class="relative z-10" style="margin-bottom: 8%;">
+    <div class="relative z-10 flex flex-col items-center" style="margin: 16px 0;">
         <button id="continue-btn" onclick="continueJourney()" class="btn btn-primary text-base px-6 py-2" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);"><span data-en="Go to Level 2" data-zh="前往第二關" data-es="Ir al nivel 2">前往第二關</span> →</button>
         <div class="dojo-race-actions">
             <button class="btn btn-secondary" onclick="replayDojo()"><span data-en="Back to the Dojo" data-zh="回道場" data-es="Volver al dojo">回道場</span></button>
@@ -1744,7 +1748,7 @@ function startBreathingAnimation() {
         if (window.L1Dojo && breathEpoch !== L1Dojo.breathEpoch()) return;
         if (cycle >= totalCycles) {
             counter.textContent = breathTexts.done;
-            counter.style.fontSize = '4rem';
+            counter.style.fontSize = '3rem';
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
             }
@@ -1754,7 +1758,7 @@ function startBreathingAnimation() {
         
         // 深呼吸 4秒
         counter.textContent = breathTexts.inhale[currentLang] || breathTexts.inhale.en;
-        counter.style.fontSize = '2rem';
+        counter.style.fontSize = '18px';
         
         setTimeout(() => {
             if (window.L1Dojo && breathEpoch !== L1Dojo.breathEpoch()) return;
