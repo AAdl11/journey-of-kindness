@@ -285,6 +285,12 @@
             .breath-ring { width: 82px; height: 82px; }
             .jingsi-card { max-width: 680px; padding: 0.85rem 1.25rem; }
         }
+
+        /* 1/1 明暺走查（必修）：開場頁的「主選單／上一關」不再黏在螢幕底部蓋住「開始遊戲」，改排在開始按鈕下面 */
+        #intro-screen .nav-buttons { position: static; transform: none; margin: 16px auto 0; justify-content: center; }
+        /* 1/1：每點一次人物卡，畫面下方說一句現在選了幾位；超過上限時說明怎麼換人 */
+        #pick-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; width: max-content; max-width: calc(100vw - 32px); background: rgba(31, 41, 55, 0.95); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 1rem; font-weight: 600; line-height: 1.4; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,0.3); pointer-events: none; }
+        #pick-toast.warn { background: rgba(190, 24, 93, 0.97); }
     </style>
 </head>
 <body class="bg-gray-100" translate="no">
@@ -315,7 +321,7 @@
             <div class="space-y-2 text-gray-700">
                 <p>🔮 <span data-en="Observe evidence & update probabilities" data-zh="觀察證據，更新機率" data-es="Observa la evidencia y actualiza las probabilidades">觀察證據，更新機率</span></p>
                 <p>🚪 <span data-en="Choose who to visit (limited time!)" data-zh="選擇要拜訪誰（時間有限！）" data-es="Elige a quién visitar (¡el tiempo es limitado!)">選擇要拜訪誰（時間有限！）</span></p>
-                <p>💡 <span data-en="Sometimes data lies... trust your heart" data-zh="有時數據會騙人... 相信你的心" data-es="A veces los datos engañan... confía en tu corazón">有時數據會騙人... 相信你的心</span></p>
+                <p>💡 <span data-en="Someone who smiles and says hello every day is recorded as &quot;doing fine.&quot; What is on their mind was never written down, so the numbers cannot see it." data-zh="每天笑著打招呼的人，紀錄上是「很好」。他心裡的事沒有人記下來，數字就看不到。" data-es="Quien sonríe y saluda cada día queda registrado como «está bien». Lo que lleva por dentro nadie lo anotó, así que los números no lo ven.">每天笑著打招呼的人，紀錄上是「很好」。他心裡的事沒有人記下來，數字就看不到。</span></p>
             </div>
         </div>
         
@@ -442,6 +448,8 @@
 </div>
 
 <!-- ATARAXY - 靜心之門 (貝氏網路視覺化背景 - 愛心連結) -->
+<div id="pick-toast" role="status" aria-live="polite" hidden></div>
+
 <div id="ataraxy-screen" class="screen bg-ataraxy flex-col items-center justify-center p-4">
     <div class="text-center fade-in" style="position: relative; z-index: 10;">
         <!-- 標題 - 白色文字 -->
@@ -459,7 +467,7 @@
         <div class="jingsi-card mx-auto mb-5">
             <p class="text-2xl font-bold text-white mb-2" style="text-shadow: 0 2px 10px rgba(0,0,0,0.3);">「付出勞力又歡喜，便叫做『喜捨』」</p>
             <p class="text-lg text-white" style="text-shadow: 0 2px 8px rgba(0,0,0,0.3);">To give with joy is to help others with a happy mood.</p>
-            <p class="text-sm text-white mt-2" style="text-shadow: 0 2px 6px rgba(0,0,0,0.3);">— 證嚴法師 靜思語</p>
+            <p class="text-sm text-white mt-2" style="text-shadow: 0 2px 6px rgba(0,0,0,0.3);" data-en="— Master Cheng Yen" data-zh="— 證嚴法師 靜思語" data-es="— Maestra Cheng Yen">— 證嚴法師 靜思語</p>
         </div>
         
         <!-- 分數 - 白色文字 -->
@@ -802,6 +810,23 @@ function showBayesian(id) {
     renderBayesCpt(c);
 }
 
+// 1/1：選人當下就說清楚現在選了幾位；已經滿了再點別人，說明要先取消一位
+const PICK_TOAST = {
+    count: { zh: (k, m) => `已選 ${k} 位，今天最多 ${m} 位。`, en: (k, m) => `Picked ${k} of ${m} for today.`, es: (k, m) => `Elegidos: ${k} de ${m} para hoy.` },
+    full: { zh: m => `今天最多拜訪 ${m} 位。先點一下已選的人取消，再選這一位。`, en: m => `You can visit up to ${m} today. Tap a picked neighbor to remove them, then pick this one.`, es: m => `Hoy puedes visitar hasta ${m}. Toca a un vecino ya elegido para quitarlo y luego elige a este.` }
+};
+let pickToastTimer = null;
+function showPickToast(kind) {
+    const el = document.getElementById('pick-toast');
+    if (!el) return;
+    const T = PICK_TOAST[kind];
+    el.textContent = kind === 'full' ? (T[currentLang] || T.en)(MAX_VISITS) : (T[currentLang] || T.en)(state.selected.length, MAX_VISITS);
+    el.classList.toggle('warn', kind === 'full');
+    el.hidden = false;
+    clearTimeout(pickToastTimer);
+    pickToastTimer = setTimeout(() => { el.hidden = true; }, kind === 'full' ? 4200 : 2400);
+}
+
 function selectCharacter(id) {
     showBayesian(id);
     const card = document.getElementById('char-' + id);
@@ -809,9 +834,13 @@ function selectCharacter(id) {
     if(idx > -1) {
         state.selected.splice(idx, 1);
         card.classList.remove('selected');
+        showPickToast('count');
     } else if(state.selected.length < MAX_VISITS) {
         state.selected.push(id);
         card.classList.add('selected');
+        showPickToast('count');
+    } else {
+        showPickToast('full');
     }
     renderCounts();
     document.getElementById('visit-btn').disabled = state.selected.length === 0;
@@ -826,6 +855,7 @@ function overrideSelect(id) {
         state.selected.push(id);
         document.getElementById('char-' + id).classList.add('selected');
         renderCounts();
+        showPickToast('count');
         document.getElementById('visit-btn').disabled = false;
     }
 }
@@ -845,7 +875,7 @@ function goBackToSelect() {
     renderCharacters();
 }
 
-function confirmVisit() { state.currentVisitIndex = 0; state.dialogueIndex = 0; startVisit(); }
+function confirmVisit() { const pt = document.getElementById('pick-toast'); if (pt) pt.hidden = true; state.currentVisitIndex = 0; state.dialogueIndex = 0; startVisit(); }
 
 function startVisit() {
     const id = state.selected[state.currentVisitIndex];
