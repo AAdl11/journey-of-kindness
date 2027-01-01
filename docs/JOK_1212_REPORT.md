@@ -2,6 +2,29 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/1 空海回報（十六）：交接板 Marcus 新圖段和 16:55 隊名更正做完
+這一則接在回報（十五）上面，最新的在最上面。候選分支的遊戲程式最新是 236b130，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 17:01 的話：「交接板最上面有新的一則「1/1 17:03 Marcus 新圖段」（必修）。連同「16:55 更正」的隊名一起做，做完給我第六關新預覽連結，先不合併。」
+
+一、隊名（236b130）
+L6_name_fix_v2_0101.txt 從 Drive 下載，4747 bytes，SHA-256 a67dcef7…6d4405，和交接板一樣。在 4f31d17 上 git apply，改 level6/index.html 兩行、gallery.html 四行，內容和 16:55 那則列的五項一致。作廢的 L6_name_fix_0101.txt 沒有套。
+開場顯示「Environmental Warriors × Tzu Chi × SF Public Works」；正式成員那一行中文「環保小尖兵 — 正式成員」、英文「Environmental Warriors: Official Member」、西文「Guerreros Ambientales — Miembro oficial」（390×640 三語實測）。
+
+二、Marcus 兩張新圖（236b130）
+兩張 PNG 下載後大小和 SHA-256 都和交接板一樣。等比縮放成 1376×768，置中裁切（會議那張上下各裁約 2 像素，邀請那張沒有裁），沒有拉伸。轉成 webp，檔名和路徑不變：l6_meeting_homeless.webp 124,488 bytes（舊 133,856），l6_invitation_moment.webp 125,912 bytes（舊 120,964）。放大看過 Marcus 的臉，沒有糊（實測）。manifest.json 兩個 sha256 已更新，index.html 沒動。screen-final 和 screen-invitation 在 390×640 三語都載入新圖，沒有 JS 錯誤（實測）。手機直式畫面是 cover 置中，卡片後面露出的是 Marcus 所在的中段。
+
+三、測試
+全部測試、三個 gate、level6 的 tests.js 和 asset_check.js、其他關檢查都過；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒試跑 86 項全過（實測）。
+
+四、只查不改
+1. 兩張舊圖：全站只有 level6/index.html（兩個畫面的背景）、level6/tests.js 第 24、25 行、manifest.json 用到這兩個檔名；用舊圖的 SHA-256 比對整個 repo，沒有任何副本。gallery.html 的 homeless_meal.jpg 是另一張實景照片，不是副本（實測）。
+2. 隊名：全站（docs 和圖檔名 env_vanguard_*.png 除外）已經沒有 Vanguard、先鋒隊、勇士隊；「小尖兵」只剩 gallery.html 兩處和第六關正式成員那一行，都是定案的「環保小尖兵」（實測）。
+3. 第七關 L7_lever_switch.png（16:48 第三項）：這張圖沒有透明度（RGB，沒有 alpha），灰黑格子是畫進圖裡的；副檔名是 .png 但內容其實是 WebP。main 上的檔案和候選分支一模一樣（SHA-256 相同），所以線上舊版也一樣（實測）。沒有改。
+
+五、預覽
+https://raw.githack.com/AAdl11/journey-of-kindness/236b13080928517a870a0ec79550291795aec303/level6/index.html
+
 ## 1/1 空海回報（十五）：交接板第五關段做完
 這一則接在回報（十四）上面，最新的在最上面。候選分支的遊戲程式最新是 44f4851，PR #31 跟上，沒有合併，main 還是 1af569a。
 
