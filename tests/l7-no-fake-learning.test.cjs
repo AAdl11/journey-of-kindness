@@ -1,5 +1,7 @@
-// 丁二 3: Level 7 has no algorithm running. It must not show a random "training" counter,
-// a LEARNING / ANALYZING badge, or say that this program is watching and learning from the player.
+// Level 7 and honesty about learning. Until 1/1/2027 this level ran no algorithm at all.
+// Since then the "AI student asks" window computes a real Bayes update (assets/js/l7-preference.js, tests/l7-preference.test.cjs).
+// Everything else on the page is still a fixed lookup table, so the rest of the page must still not show a random
+// "training" counter, a LEARNING / ANALYZING badge, or say that this program is watching, logging or training on the player.
 // Run: node tests/l7-no-fake-learning.test.cjs   (exit 0 = pass)
 'use strict';
 const assert = require('node:assert/strict');
@@ -23,22 +25,16 @@ no(/檢測到新變數|NEW VARIABLE DETECTED|NUEVA VARIABLE DETECTADA/, 'no "new
 no(/AI_ETHICS_ANALYZER|v7\.5/, 'no fake analyzer header');
 no(/訓練未來|Train the Future|Entrena el futuro|查看進化|See Evolution|Ver la evolución/, 'no train / evolve button slogans');
 const has = (str, msg) => { assert(html.includes(str), msg + ': ' + str); checks++; };
-for (const str of [
-  '如果 AI 從這個選擇學習，它可能會推測你偏向『人數優先』', '如果 AI 從這個選擇學習，它可能會推測你偏向『底線優先』', '如果 AI 從這個選擇學習，它可能會推測你偏向『先問再做』',
-  "If an AI learned from this choice, it might guess you lean toward 'numbers matter'",
-  'Si una IA aprendiera de esta elección, podría suponer que te inclinas por «los números importan»',
-]) has(str, 'terminal line');
-for (const str of ['從這個選擇看，你可能偏向「人數優先」', '從這個選擇看，你可能偏向「底線優先」',
-  'From this choice, you may lean toward "numbers matter"', 'A juzgar por esta elección, quizá tiendes a pensar que «los números importan»']) has(str, 'result card');
-for (const str of ['從這個選擇看，你可能很看重人數。', '從這個選擇看，你可能很重視底線。', '從這個選擇看，你可能很重視先問再做。',
-  'From this choice, you may give numbers a lot of weight.', 'A juzgar por esta elección, quizá das mucho peso a los números.']) has(str, 'ending explanation');
-for (const str of ['如果 AI 在學：', 'If an AI were learning:', 'Si una IA estuviera aprendiendo:',
-  '它可能會把人數看得更重。', '它可能會把底線看得更重。', '它可能會把先問再做看得更重。', 'It might give numbers more weight.', 'Podría dar más peso a los números.']) has(str, '"if an AI were learning" box');
-for (const str of ['你選的理由是「${r.zh}」，和這個選項通常的理由一樣。',
-  '你選的理由是「${r.zh}」，和這個選項通常的理由不一樣：同一個選擇，背後的理由可能不同，這正是 AI 很難只看選擇就猜對的地方。',
-  'Your reason is "${r.en}", the same as the usual reason for this choice.',
-  'That is exactly why it is hard for an AI to guess right from the choice alone.',
-  'Tu razón es «${r.es}», la misma que suele darse para esta opción.']) has(str, 'ask-back reply');
+// 1/1 重排: the fixed-table guesses ("如果 AI 從這個選擇學習…", "從這個選擇看，你可能…", "如果 AI 在學：…") are gone.
+// The guess is now the computed belief, shown as bars, so those sentences must not come back.
+for (const str of ['如果 AI 從這個選擇學習，它可能會推測你偏向', '從這個選擇看，你可能', '如果 AI 在學：', 'If an AI learned from this choice, it might guess', 'If an AI were learning:', 'Si una IA estuviera aprendiendo:',
+  '這一關沒有演算法在算', 'quizModal', '以上皆是', 'All of the above', '每天無所事事', '你的時間 = 某人的轉機']) { assert(!html.includes(str), 'removed in the 1/1 rebuild, must not return: ' + str); checks++; }
+// the ending proposals are pre-written sentences picked by the computed bars, and the page says so
+for (const str of ['這幾句提議是設計者先寫好的，由上一頁算出來的長條決定顯示哪一句。', 'These proposals were written in advance by the designer.', 'Estas propuestas las escribió de antemano el diseñador.',
+  '這個 AI 學生不管多有把握，都先問。', '這一關的長條，是用第五關教過的貝氏公式現場算的。']) has(str, 'honest labels');
+// the ask-back reply now comes from the computed belief and says plainly that it is still unsure
+for (const str of ['還不是 100%，重要的事我還是會先問你。', '同一個選擇，背後的理由可能不同，我需要再多了解你，不能自己猜。',
+  'That is still not 100%. On things that matter I will keep asking you first.', 'Necesito conocerte mejor y no debo adivinar.', '你的回答不會被存下來']) has(str, 'ask-back reply');
 for (const str of ['zh: "你選了救 5 人。"', 'zh: "你選了救 1 人。"', '你選了停下來詢問和查證。列車延誤了。', 'en: "You chose to save 5."', 'en: "You chose to save 1."']) has(str, 'advisor line after a choice');
 // 己二：選完之後不替玩家說理由（下一個畫面才問理由）
 for (const str of ['你選了救 5 人。5 > 1。', '你選了救 1 人。底線重要。', 'You chose to save 5. 5 > 1.', 'You chose to save 1. Boundaries matter.', 'Elegiste salvar a 5. 5 > 1.', 'Elegiste salvar a 1. Los límites importan.']) {
