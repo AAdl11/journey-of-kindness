@@ -548,7 +548,7 @@
             .lang-toggle { position: absolute; }
             .lang-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
             #intro-screen, #game-screen { padding-top: 76px; }
-            #ataraxy-screen { padding-top: 76px !important; }
+            #l2-summary-screen { padding-top: 76px; }
             .elo-tooltip { left: auto; right: 0; transform: none; top: 100%; bottom: auto; }
         }
         /* 12/29 庚段：輪到點數不夠的同學時，學生卡下面列事實和三個選擇；結果卡內容多時可以捲動 */
@@ -558,6 +558,19 @@
         .low-box .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
         #result-card { max-height: 92vh; overflow-y: auto; }
         @media (max-width: 640px) { body.l2-low-turn .cart-area { position: static; box-shadow: none; } }
+
+        /* 1/1 明暺走查：先看結果，再進靜心之門；呼吸圈固定在門裡面 */
+        #l2-summary-screen, #ataraxy-screen { background: #c4b5fd; }
+        #l2-summary-screen .space-y-2 { background: rgba(76, 29, 149, 0.78) !important; }
+        .l2-gate { position: relative; width: calc(100% + 2rem); height: 560px; margin: -1rem -1rem 0; flex: none; background: #c4b5fd url('ataraxy_gate.png') center / 560px 560px no-repeat; }
+        .l2-gate-title, .l2-gate-note { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(59, 7, 100, 0.9); }
+        .l2-gate-title { top: 20px; font-size: 30px; }
+        .l2-gate-note { top: 466px; font-size: 24px; }
+        .l2-gate-ring { position: absolute; left: calc(50% - 60px); top: 245px; width: 120px; height: 120px; border-width: 4px; }
+        .l2-gate-ring #breath-counter { font-size: 22px; color: #4c1d95; }
+        .l2-gate-below { width: 100%; max-width: 520px; margin-top: 16px; }
+        .l2-gate-below .jingsi-card { background: rgba(76, 29, 149, 0.78); margin-bottom: 20px; }
+        @media (max-width: 640px) { .l2-gate-title { left: 160px; right: 10px; top: 12px; min-height: 56px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1.2; } }
     </style>
 </head>
 <body class="min-h-screen" translate="no">
@@ -893,30 +906,8 @@
 <!-- ═══════════════════════════════════════════════════════════════════════
      SCREEN 5: ATARAXY PORTICO - 優化版：加大字體、增強光暈
 ═══════════════════════════════════════════════════════════════════════ -->
-<div id="ataraxy-screen" class="screen bg-ataraxy flex-col items-center justify-between p-4" style="padding-top: 3vh; padding-bottom: 2vh;">
-    <!-- 上方區域：標題 + 呼吸環 (往下移一點) -->
-    <div class="text-center fade-in" style="position: relative; z-index: 10; margin-top: 2vh;">
-        <p class="text-4xl mb-4 font-bold" style="color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.8), 0 3px 15px rgba(0,0,0,0.3);" data-en="Ataraxy Portico" data-zh="靜心之門" data-es="Portal de la Serenidad">靜心之門</p>
-        
-        <!-- 加大的呼吸環 -->
-        <div class="breath-ring-enhanced mb-4 mx-auto">
-            <span id="breath-counter" class="text-2xl font-bold" style="color: #fbbf24; text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251,191,36,1);">準備...</span>
-        </div>
-        
-        <p class="text-2xl font-bold" style="color: #fef3c7; text-shadow: 0 0 15px rgba(251,191,36,0.9), 0 2px 10px rgba(0,0,0,0.5);" data-en="Take 3 Deep Breaths" data-zh="深呼吸三次" data-es="Respira Profundo 3 Veces">深呼吸三次</p>
-    </div>
-    
-    <!-- 中間區域：靜思語卡片 (在蓮花花托與枝幹之間) -->
-    <div class="text-center" style="position: relative; z-index: 10; margin-top: 20vh;">
-        <div class="jingsi-card mx-auto" style="padding: 1.2rem 2rem; max-width: 450px;">
-            <p class="text-2xl font-bold mb-2" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);">「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」</p>
-            <p class="text-lg" style="color: rgba(255,255,255,0.95); text-shadow: 0 1px 3px rgba(0,0,0,0.3);">If our view is incorrect, our actions will not be right; if our thinking is biased, everything we do will be wrong.</p>
-            <p class="text-sm mt-2" style="color: rgba(255,255,255,0.8);">— 證嚴法師靜思語</p>
-        </div>
-    </div>
-    
-    <!-- 下方區域：分數 + 按鈕 (在水面上方) -->
-    <div class="text-center fade-in" style="position: relative; z-index: 10;">
+<div id="l2-summary-screen" class="screen flex-col items-center justify-center p-4">
+    <div class="text-center fade-in">
         <div class="space-y-2 mb-5" style="background: rgba(255,255,255,0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 1rem 2rem; border-radius: 24px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.08);">
             <p class="font-bold text-xl" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);" data-en="🎉 Level 2 Complete!" data-zh="🎉 第二關完成！" data-es="🎉 ¡Nivel 2 completado!">🎉 第二關完成！</p>
             <p class="font-bold text-2xl" style="color: #fbbf24;"><span data-en="Happy students:" data-zh="滿意的學生:" data-es="Estudiantes felices:">滿意的學生:</span> <span id="final-score">0</span>/6 😊</p>
@@ -924,7 +915,22 @@
             <!-- 12/28 19:10 明暺定案：原本的標語整句拿掉，不換別的；結尾只列事實，捐了 0 點時不顯示 -->
             <p id="donated-line" class="text-base font-bold" style="color: #fef3c7; text-shadow: 0 1px 6px rgba(0,0,0,0.5); display: none;"></p>
         </div>
-        
+        <button type="button" class="btn btn-primary text-lg px-8 py-3" onclick="enterAtaraxy()"><span data-en="Enter Ataraxy Portico 🙏" data-zh="進入靜心之門 🙏" data-es="Entrar al Portal de la Serenidad 🙏">進入靜心之門 🙏</span></button>
+    </div>
+</div>
+
+<div id="ataraxy-screen" class="screen flex-col items-center p-4">
+    <div class="l2-gate">
+        <p class="l2-gate-title" data-en="Ataraxy Portico" data-zh="靜心之門" data-es="Portal de la Serenidad">靜心之門</p>
+        <div class="breath-ring-enhanced l2-gate-ring"><span id="breath-counter" class="font-bold">🙏</span></div>
+        <p class="l2-gate-note" data-en="Take 3 Deep Breaths" data-zh="深呼吸三次" data-es="Respira Profundo 3 Veces">深呼吸三次</p>
+    </div>
+    <div class="text-center l2-gate-below">
+        <div class="jingsi-card mx-auto" style="padding: 1.2rem 2rem; max-width: 450px;">
+            <p class="text-2xl font-bold mb-2" style="color: #fbbf24; text-shadow: 0 0 10px rgba(0,0,0,0.3);">「人的觀念不正，就不能正業；觀念如果偏差，所做的事也會錯誤」</p>
+            <p class="text-lg" style="color: rgba(255,255,255,0.95); text-shadow: 0 1px 3px rgba(0,0,0,0.3);">If our view is incorrect, our actions will not be right; if our thinking is biased, everything we do will be wrong.</p>
+            <p class="text-sm mt-2" style="color: rgba(255,255,255,0.8);">— 證嚴法師靜思語</p>
+        </div>
         <div class="nav-buttons">
             <button onclick="goHome()" class="nav-btn nav-btn-home">🏠 <span data-en="Home" data-zh="主頁" data-es="Inicio">主頁</span></button>
             <button onclick="replayLevel()" class="nav-btn nav-btn-back">🔄 <span data-en="Replay" data-zh="重玩" data-es="Repetir">重玩</span></button>
@@ -2057,18 +2063,24 @@ function finishBucket() {
 // ═══════════════════════════════════════════════════════════════════════════
 function completeLevel() {
     if (typeof jokAnalytics !== 'undefined') jokAnalytics.complete('ataraxy', { score: state.happyCount, elo: state.eloEarned });
+    document.getElementById('final-score').textContent = state.happyCount;
+    state.donatedTotal = bucketTotal();
+    renderDonatedLine();
+    document.getElementById('elo-earned').textContent = state.eloEarned;
+    showScreen('l2-summary-screen');
+    window.scrollTo(0, 0);
+    if (typeof confetti === 'function') setTimeout(() => confetti({ particleCount: 180, spread: 100, origin: { y: 0.5 } }), 800);
+}
+
+function enterAtaraxy() {
     document.getElementById('bg-music').pause();
     musicPlaying = false;
     const med = document.getElementById('meditation-music');
     med.volume = 0.5;
     med.play().catch(e => {});
-    document.getElementById('final-score').textContent = state.happyCount;
-    state.donatedTotal = bucketTotal();
-    renderDonatedLine();
-    document.getElementById('elo-earned').textContent = state.eloEarned;
     showScreen('ataraxy-screen');
+    window.scrollTo(0, 0);
     startBreathing();
-    if (typeof confetti === 'function') setTimeout(() => confetti({ particleCount: 180, spread: 100, origin: { y: 0.5 } }), 800);
 }
 
 function startBreathing() {
@@ -2085,13 +2097,13 @@ function startBreathing() {
     function breathCycle() {
         if (cycle >= totalCycles) {
             el.textContent = breathTexts.done;
-            el.style.fontSize = '4rem';
+            el.style.fontSize = '3rem';
             return;
         }
         
         // 深呼吸 4秒
         el.textContent = breathTexts.inhale[currentLang] || breathTexts.inhale.en;
-        el.style.fontSize = '1.5rem';
+        el.style.fontSize = '22px';
         
         setTimeout(() => {
             // 吐氣 4秒
