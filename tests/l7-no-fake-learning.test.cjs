@@ -30,6 +30,9 @@ const has = (str, msg) => { assert(html.includes(str), msg + ': ' + str); checks
 for (const str of ['如果 AI 從這個選擇學習，它可能會推測你偏向', '從這個選擇看，你可能', '如果 AI 在學：', 'If an AI learned from this choice, it might guess', 'If an AI were learning:', 'Si una IA estuviera aprendiendo:',
   '這一關沒有演算法在算', 'quizModal', '以上皆是', 'All of the above', '每天無所事事', '你的時間 = 某人的轉機']) { assert(!html.includes(str), 'removed in the 1/1 rebuild, must not return: ' + str); checks++; }
 // the ending proposals are pre-written sentences picked by the computed bars, and the page says so
+// 1/1 招牌字：封面不喊大字，結局標題和終端機只說玩家選了什麼，不替玩家貼標籤或說理由
+for (const str of ['AI EVOLUTION', '善的奇點', 'Singularity', '優化者', '守護者', '查證者', 'The Optimizer', '效用最大化', '結果論對齊', '義務論對齊', 'ending-philosophy']) { assert(!html.includes(str), 'headline wording removed on 1/1, must not return: ' + str); checks++; }
+for (const str of ['AI 猜你最重視什麼？', '你選了救五個家庭', '你選了救一位長者', '你選了先停下來問清楚', '>> 選擇 A：救五個家庭']) has(str, 'plain headline wording');
 for (const str of ['這幾句提議是設計者先寫好的，由上一頁算出來的長條決定顯示哪一句。', 'These proposals were written in advance by the designer.', 'Estas propuestas las escribió de antemano el diseñador.',
   '這個 AI 學生不管多有把握，都先問。', '這一關的長條，是用第五關教過的貝氏公式現場算的。']) has(str, 'honest labels');
 // the ask-back reply now comes from the computed belief and says plainly that it is still unsure
