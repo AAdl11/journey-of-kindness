@@ -545,6 +545,18 @@
         .l7-next-why { color: #9fd3e0; font-size: 0.85em; line-height: 1.55; }
         .l7-next-note { color: #aaa; font-size: 0.75em; line-height: 1.5; margin-top: 8px; }
         .l7-gate-question { max-width: 420px; margin: 14px auto 0; color: #FFF8E7; font-size: 1em; line-height: 1.7; }
+        /* 1/1 空海回報（二十）第 1 點：手機上 AI 學生頭像會蓋住右邊辯論泡泡的字（矮螢幕的中文、較高螢幕的西文都會）。
+           手機寬度一律改成頭像和它說的話橫排，放在泡泡和選項卡之間。矮螢幕在第三條路出現後更擠，辯論泡泡收起來。 */
+        @media (max-width: 480px) {
+            .ai-advisor { left: 10px; right: 10px; max-width: none; flex-direction: row; justify-content: center; gap: 8px; }
+            .ai-avatar { width: 58px; height: 58px; border-width: 4px; flex: none; }
+            .ai-speech { margin-top: 0; max-width: none; flex: 0 1 auto; padding: 8px 12px; }
+            .game-container.three-way .ai-advisor { left: auto; right: 8px; max-width: 150px; flex-direction: column; }
+            .game-container.three-way .ai-speech { margin-top: 6px; }
+        }
+        @media (max-width: 480px) and (max-height: 799px) {
+            .game-container.three-way .debate-bubble { display: none; }
+        }
     </style>
 </head>
 <body class="lang-en">
