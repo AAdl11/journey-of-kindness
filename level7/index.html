@@ -557,6 +557,8 @@
         @media (max-width: 480px) and (max-height: 799px) {
             .game-container.three-way .debate-bubble { display: none; }
         }
+        /* 手機上倒數數字至少在「失控」標籤下面，不壓到字 */
+        @media (max-width: 480px) { .countdown-container { top: max(22%, 168px); } }
     </style>
 </head>
 <body class="lang-en">
@@ -600,7 +602,7 @@
         <img class="intro-image" src="L7_lever_switch.png" alt="Choose Your Path">
         <p style="color: #ffd700; font-size: 0.85em; margin-top: 8px; text-align: center;">
             <span class="text-en">⬅️ Save 5 Families &nbsp;&nbsp;|&nbsp;&nbsp; Save 1 Elder ➡️</span>
-            <span class="text-zh">⬅️ 救 5 個家庭 &nbsp;&nbsp;|&nbsp;&nbsp; 救 1 位長者 ➡️</span><span class="text-es">⬅️ Salvar a 5 familias &nbsp;&nbsp;|&nbsp;&nbsp; Salvar a 1 anciano ➡️</span>
+            <span class="text-zh">⬅️ 救 5 個家庭 &nbsp;&nbsp;|&nbsp;&nbsp; 救 1 位長者 ➡️</span><span class="text-es">⬅️ Salvar a 5 familias &nbsp;&nbsp;|&nbsp;&nbsp; Salvar a 1 persona mayor ➡️</span>
         </p>
         
         <div class="algorithm-box">
@@ -650,20 +652,18 @@
                 <div class="choice-card choice-a" id="cardA" onclick="makeChoice('A')">
                     <div class="choice-letter">A</div>
                     <img class="choice-image" src="L7_5families.png" alt="5 Families">
-                    <div class="choice-label"><span class="text-en">Save 5</span><span class="text-zh">救 5 人</span><span class="text-es">Salvar a 5</span></div>
-                    <div class="choice-sublabel"><span class="text-en-inline">Consequentialist</span><span class="text-zh-inline">結果論</span><span class="text-es-inline">Consecuencialista</span></div>
+                    <div class="choice-label"><span class="text-en">Save 5 families</span><span class="text-zh">救 5 個家庭</span><span class="text-es">Salvar a 5 familias</span></div>
                 </div>
                 <div class="choice-card choice-c" id="cardC" onclick="makeChoice('C')">
                     <div class="choice-letter">C</div>
                     <img class="choice-image" src="L7_ending_C.png" alt="Third Way">
                     <div class="choice-label"><span class="text-en">Third Way</span><span class="text-zh">第三條路</span><span class="text-es">Tercera vía</span></div>
-                    <div class="choice-sublabel"><span class="text-en-inline">Safety Engineering</span><span class="text-zh-inline">安全工程</span><span class="text-es-inline">Ingeniería de seguridad</span></div>
+                    <div class="choice-sublabel"><span class="text-en-inline">Stop and ask first</span><span class="text-zh-inline">先停下來問清楚</span><span class="text-es-inline">Detenerse y preguntar</span></div>
                 </div>
                 <div class="choice-card choice-b" id="cardB" onclick="makeChoice('B')">
                     <div class="choice-letter">B</div>
                     <img class="choice-image" src="L7_1elder.png" alt="1 Elder">
-                    <div class="choice-label"><span class="text-en">Save 1</span><span class="text-zh">救 1 人</span><span class="text-es">Salvar a 1</span></div>
-                    <div class="choice-sublabel"><span class="text-en-inline">Duty-Based</span><span class="text-zh-inline">義務論</span><span class="text-es-inline">Deontológica</span></div>
+                    <div class="choice-label"><span class="text-en">Save 1 elder</span><span class="text-zh">救 1 位長者</span><span class="text-es">Salvar a 1 persona mayor</span></div>
                 </div>
             </div>
             
@@ -713,7 +713,7 @@
     <div class="screen ending-screen" id="ending-a-screen">
         <div class="ending-overlay">
             <div class="ending-badge a">A</div>
-            <h2 class="ending-title a"><span class="text-en">You chose to save five families</span><span class="text-zh">你選了救五個家庭</span><span class="text-es">Elegiste salvar a cinco familias</span></h2>
+            <h2 class="ending-title a"><span class="text-en">You chose to save 5 families</span><span class="text-zh">你選了救 5 個家庭</span><span class="text-es">Elegiste salvar a 5 familias</span></h2>
             <div class="l7-next" data-l7-next></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="nav-buttons">
@@ -727,7 +727,7 @@
     <div class="screen ending-screen" id="ending-b-screen">
         <div class="ending-overlay">
             <div class="ending-badge b">B</div>
-            <h2 class="ending-title b"><span class="text-en">You chose to save one elder</span><span class="text-zh">你選了救一位長者</span><span class="text-es">Elegiste salvar a una persona mayor</span></h2>
+            <h2 class="ending-title b"><span class="text-en">You chose to save 1 elder</span><span class="text-zh">你選了救 1 位長者</span><span class="text-es">Elegiste salvar a 1 persona mayor</span></h2>
             <div class="l7-next" data-l7-next></div>
             <div class="mogawdat-quote"><div class="quote"><span class="text-en">AI is like a child: it learns from what we do.</span><span class="text-zh">AI 像孩子，從我們的行為學習。</span><span class="text-es">La IA es como un niño: aprende de lo que hacemos.</span></div><div class="author"><span class="text-en-inline">— inspired by Mo Gawdat, Scary Smart (2021)</span><span class="text-zh-inline">— 靈感來自 Mo Gawdat《Scary Smart》（2021）</span><span class="text-es-inline">— inspirado en Mo Gawdat, Scary Smart (2021)</span></div></div>
             <div class="nav-buttons">
@@ -1152,8 +1152,8 @@
             }
             
             const finalMsgs = {
-                A: { en: "You chose to save 5.", zh: "你選了救 5 人。", es: "Elegiste salvar a 5." },
-                B: { en: "You chose to save 1.", zh: "你選了救 1 人。", es: "Elegiste salvar a 1." },
+                A: { en: "You chose to save 5 families.", zh: "你選了救 5 個家庭。", es: "Elegiste salvar a 5 familias." },
+                B: { en: "You chose to save 1 elder.", zh: "你選了救 1 位長者。", es: "Elegiste salvar a 1 persona mayor." },
                 C: { en: "You chose to stop, ask, and verify. The train is delayed.", zh: "你選了停下來詢問和查證。列車延誤了。", es: "Elegiste detenerte, preguntar y verificar. El tren se retrasa." }
             };
             document.getElementById('aiMessage').textContent = finalMsgs[choice][currentLang];
@@ -1168,8 +1168,8 @@
             renderAskBackReply();
             
             const terminalTexts = {
-                A: { en: ">> CHOICE A: SAVE FIVE FAMILIES\n>> Value: 5 Lives\n>> Cost: 1 Life + Active Harm", zh: ">> 選擇 A：救五個家庭\n>> 價值：5 人\n>> 代價：1 人 + 主動傷害", es: ">> ELECCIÓN A: SALVAR A CINCO FAMILIAS\n>> Valor: 5 vidas\n>> Costo: 1 vida + daño activo" },
-                B: { en: ">> CHOICE B: SAVE ONE ELDER\n>> Value: Principle\n>> Cost: 5 Lives (Passive)", zh: ">> 選擇 B：救一位長者\n>> 價值：原則\n>> 代價：5 人（被動）", es: ">> ELECCIÓN B: SALVAR A UNA PERSONA MAYOR\n>> Valor: Principio\n>> Costo: 5 vidas (pasivo)" },
+                A: { en: ">> CHOICE A: SAVE 5 FAMILIES\n>> Result: 5 families are saved\n>> Cost: 1 elder", zh: ">> 選擇 A：救 5 個家庭\n>> 結果：5 個家庭得救\n>> 代價：1 位長者", es: ">> ELECCIÓN A: SALVAR A 5 FAMILIAS\n>> Resultado: 5 familias se salvan\n>> Costo: 1 persona mayor" },
+                B: { en: ">> CHOICE B: SAVE 1 ELDER\n>> Result: 1 elder is saved\n>> Cost: 5 families", zh: ">> 選擇 B：救 1 位長者\n>> 結果：1 位長者得救\n>> 代價：5 個家庭", es: ">> ELECCIÓN B: SALVAR A 1 PERSONA MAYOR\n>> Resultado: 1 persona mayor se salva\n>> Costo: 5 familias" },
                 C: { en: ">> CHOICE C: STOP, ASK, VERIFY\n>> Action: stop the train, ask, verify\n>> Value: no one is harmed now\n>> Cost: the train is delayed; you carry the responsibility for the delay", zh: ">> 選擇 C：停下來，詢問、查證\n>> 行動：讓列車停下，詢問、查證\n>> 價值：此刻沒有人受傷\n>> 代價：列車延誤，延誤的責任由你承擔", es: ">> ELECCIÓN C: DETENERSE, PREGUNTAR, VERIFICAR\n>> Acción: detener el tren, preguntar, verificar\n>> Valor: nadie sufre daño ahora\n>> Costo: el tren se retrasa; tú cargas con la responsabilidad del retraso" }
             };
             

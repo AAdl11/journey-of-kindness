@@ -32,13 +32,16 @@ for (const str of ['如果 AI 從這個選擇學習，它可能會推測你偏�
 // the ending proposals are pre-written sentences picked by the computed bars, and the page says so
 // 1/1 招牌字：封面不喊大字，結局標題和終端機只說玩家選了什麼，不替玩家貼標籤或說理由
 for (const str of ['AI EVOLUTION', '善的奇點', 'Singularity', '優化者', '守護者', '查證者', 'The Optimizer', '效用最大化', '結果論對齊', '義務論對齊', 'ending-philosophy']) { assert(!html.includes(str), 'headline wording removed on 1/1, must not return: ' + str); checks++; }
-for (const str of ['AI 猜你最重視什麼？', '你選了救五個家庭', '你選了救一位長者', '你選了先停下來問清楚', '>> 選擇 A：救五個家庭']) has(str, 'plain headline wording');
+// 1/1 用字統一：全關都說「5 個家庭／1 位長者」，不再出現「救 5 人／救 1 人」，選項卡上不先標理論名稱
+for (const str of ['救 5 人', '救 1 人', '你選了救五個家庭', '價值：原則', '主動傷害\\n', 'Salvar a 1 anciano', '>Consequentialist</span><span class="text-zh-inline">結果論<', '>Duty-Based</span><span class="text-zh-inline">義務論<']) { assert(!html.includes(str), 'wording unified on 1/1, must not return: ' + str); checks++; }
+for (const str of ['>救 5 個家庭<', '>救 1 位長者<', '>> 結果：5 個家庭得救', '>> 代價：5 個家庭']) has(str, 'unified 5 families / 1 elder wording');
+for (const str of ['AI 猜你最重視什麼？', '你選了救 5 個家庭', '你選了救 1 位長者', '你選了先停下來問清楚', '>> 選擇 A：救 5 個家庭']) has(str, 'plain headline wording');
 for (const str of ['這幾句提議是設計者先寫好的，由上一頁算出來的長條決定顯示哪一句。', 'These proposals were written in advance by the designer.', 'Estas propuestas las escribió de antemano el diseñador.',
   '這個 AI 學生不管多有把握，都先問。', '這一關的長條，是用第五關教過的貝氏公式現場算的。']) has(str, 'honest labels');
 // the ask-back reply now comes from the computed belief and says plainly that it is still unsure
 for (const str of ['還不是 100%，重要的事我還是會先問你。', '同一個選擇，背後的理由可能不同，我需要再多了解你，不能自己猜。',
   'That is still not 100%. On things that matter I will keep asking you first.', 'Necesito conocerte mejor y no debo adivinar.', '你的回答不會被存下來']) has(str, 'ask-back reply');
-for (const str of ['zh: "你選了救 5 人。"', 'zh: "你選了救 1 人。"', '你選了停下來詢問和查證。列車延誤了。', 'en: "You chose to save 5."', 'en: "You chose to save 1."']) has(str, 'advisor line after a choice');
+for (const str of ['zh: "你選了救 5 個家庭。"', 'zh: "你選了救 1 位長者。"', '你選了停下來詢問和查證。列車延誤了。', 'en: "You chose to save 5 families."', 'en: "You chose to save 1 elder."']) has(str, 'advisor line after a choice');
 // 己二：選完之後不替玩家說理由（下一個畫面才問理由）
 for (const str of ['你選了救 5 人。5 > 1。', '你選了救 1 人。底線重要。', 'You chose to save 5. 5 > 1.', 'You chose to save 1. Boundaries matter.', 'Elegiste salvar a 5. 5 > 1.', 'Elegiste salvar a 1. Los límites importan.']) {
   assert(!html.includes(str), 'advisor line after a choice must not give the player a reason: ' + str); checks++;
