@@ -61,6 +61,7 @@ button { min-height: 44px; min-width: 44px; }
 .tile { position: relative; width: var(--tile); height: var(--tile); border: 1px solid rgba(255,255,255,.32); background: rgba(30,41,59,.46); display:flex; align-items:center; justify-content:center; }
 .tile.dead { background: rgba(0,0,0,.45); }
 .tile.tap-target { background: rgba(251,191,36,.28); cursor: pointer; animation: pulseGlow 1.6s infinite; }
+.tile.picked { outline: 3px solid #fbbf24; outline-offset: -3px; border-radius: 10px; }
 .tile.tap-target::after { content: '👣'; position: absolute; font-size: calc(var(--tile) * .3); opacity: .9; }
 .house { position: absolute; inset: 3%; border-radius: 12px; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.58)); }
 .house-art { position: absolute; inset: 0; background: url('assets/images/l8_house_marker_sheet.png') no-repeat; background-size: 200% 100%; }
@@ -323,6 +324,7 @@ let ply = 0;
 let mctsIters = TEST_MODE ? 100 : 500;
 let started = false, finished = false;
 let pendingPredict = null;                /* set while awaiting the Act-1 prediction */
+let act3Pick = null;                      /* Act 3: the move the player chose before the simulations ran */
 let lastMcts = null;                      /* latest rehearsal, for follow-tracking + Engineer table */
 /* 12/28 A7: once few enough time units are left, the same position is also solved by full Minimax
    and shown next to the MCTS pick. Earlier positions are too large for exact search on a phone. */
@@ -358,6 +360,7 @@ function setLang(next) {
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === next));
   document.querySelectorAll('[data-str]').forEach(el => { el.textContent = t(el.dataset.str); });
   if (typeof renderCompare === 'function') renderCompare();
+  if (typeof renderPick === 'function') renderPick();
   document.getElementById('board').setAttribute('aria-label', t('a11yBoard'));
   document.getElementById('tree-scroll').setAttribute('aria-label', t('a11yTree'));
   if (G) renderHud();
@@ -589,7 +592,7 @@ function replayDemo() {
 function startAct3() {
   cancelDemo();
   actToken++;
-  phase = 'act3'; ply = 0; lastMcts = null; awaitingPlayer = false;
+  phase = 'act3'; ply = 0; lastMcts = null; act3Pick = null; awaitingPlayer = false;
   clearCompare();
   pawnFrame = 0; clearPrediction();
   document.getElementById('totem').classList.remove('acting');
@@ -717,10 +720,10 @@ function beginMaxTurn() {
   w.textContent = t('wait');
   w.onclick = () => playerAction({ type: 'WAIT' });
   bar.appendChild(w);
-  narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t('yourTurn')));
+  narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? 'pickFirst' : 'yourTurn')));
   awaitingPlayer = true;
   keepAboveNav(bar);
-  if (phase === 'act3') rehearse();          /* the act's core teaching loop */
+  /* Act 3: nothing is simulated until the player has chosen (see proposeAct3) */
 }
 function onTileTap(r, c) {
   if (demoActive) { heldTap = { r: r, c: c }; document.querySelectorAll('.tile.held').forEach(x => x.classList.remove('held')); markHeldTap(); return; }
@@ -732,16 +735,23 @@ function onTileTap(r, c) {
 }
 function playerAction(action) {
   if (pendingPredict || demoActive) return;
+  if (phase === 'act3') return proposeAct3(action);   /* choose first, simulate second */
+  commitAction(action);
+}
+function commitAction(action) {
+  if (pendingPredict || demoActive) return;
   awaitingPlayer = false;
   pawnFrame = action.type === 'MOVE' ? 1 + (ply % 4) : (action.type === 'SERVE' ? 5 : 0);
   if (phase === 'act3' && lastMcts) {
     const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
     track('l8_rehearsal_follow', {
       followed: JSON.stringify(best.action) === JSON.stringify(action),
+      firstPickSame: !!act3Pick && JSON.stringify(best.action) === JSON.stringify(act3Pick.first),
       bestVisits: best.visits, iters: lastMcts.iterations, ply: ply,
     });
     lastMcts = null;
   }
+  act3Pick = null;
   clearGhosts();
   clearCompare();
   G = ENGINE.apply(G, action);
@@ -1113,28 +1123,65 @@ function showOrderingToggle() {
 
 /* ── Act 3 ghost rehearsals ────────────────────────────────────────────── */
 function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
-function rehearse() {
+function sameAction(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+/* Act 3 loop: the player chooses, THEN the ghost volunteers simulate, then the
+   two are set side by side. The player may keep the choice or change it. */
+function proposeAct3(action) {
   if (ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
+  act3Pick = { first: act3Pick ? act3Pick.first : action, action: action, ready: false };
+  if (lastMcts) { act3Pick.ready = true; return renderPick(); }
+  document.getElementById('action-bar').innerHTML = '';
   narrate(fmt('rehearsingFmt', mctsIters));
-  const token = actToken;
+  const token = actToken, atPly = ply;
   setTimeout(function () {
-    if (token !== actToken || G.toMove !== 'MAX') return;
+    if (token !== actToken || atPly !== ply || G.toMove !== 'MAX' || !act3Pick) return;
     lastMcts = SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply);
-    drawGhosts(lastMcts);
     updateEngineerTable(lastMcts);
     showCompare(G, lastMcts);
-    const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
-    narrate(fmt('ghostLessonFmt', best.visits) + (lang === 'zh-Hant' ? '' : ' ') + t('chooseOwn'));
-    const bar = document.getElementById('action-bar');
-    if (!document.getElementById('btn-follow')) {
-      const f = document.createElement('button');
-      f.className = 'btn-ghosty'; f.id = 'btn-follow';
-      f.textContent = t('followBest');
-      f.onclick = function () { playerAction(best.action); };
-      bar.insertBefore(f, bar.firstChild);
-      keepAboveNav(bar);
-    }
+    act3Pick.ready = true;
+    renderPick();
   }, REDUCED ? 10 : 350);
+}
+function renderPick() {
+  if (phase !== 'act3' || !act3Pick || !act3Pick.ready || !lastMcts) return;
+  const mine = act3Pick.action;
+  drawGhosts(lastMcts);
+  document.querySelectorAll('.tile.picked').forEach(x => x.classList.remove('picked'));
+  if (mine.type === 'MOVE') {
+    const d = { N: [-1, 0], E: [0, 1], S: [1, 0], W: [0, -1] }[mine.dir];
+    const el = document.getElementById('tile-' + (G.pos[0] + d[0]) + '-' + (G.pos[1] + d[1]));
+    if (el) el.classList.add('picked');
+  }
+  const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
+  const row = lastMcts.rootActions.filter(r => sameAction(r.action, mine))[0];
+  const myVisits = row ? row.visits : 0;
+  const same = sameAction(best.action, mine);
+  let msg = same
+    ? fmt('pickSameFmt', actionLabel(mine), lastMcts.iterations, best.visits)
+    : fmt('pickDiffFmt', actionLabel(mine), myVisits, actionLabel(best.action), best.visits, lastMcts.iterations);
+  if (!same && lastCompare && lastCompare.exact) {
+    if (act3Pick.worstFor !== JSON.stringify(mine)) {
+      act3Pick.worst = SEARCH.minimax(ENGINE.apply(G, mine)).value;
+      act3Pick.worstFor = JSON.stringify(mine);
+    }
+    msg += (lang === 'zh-Hant' ? '' : ' ') + fmt('pickWorstFmt', act3Pick.worst, lastCompare.mctsValue);
+  }
+  narrate(msg);
+  const bar = document.getElementById('action-bar');
+  bar.innerHTML = '';
+  const keep = document.createElement('button');
+  keep.className = 'btn-primary'; keep.id = 'btn-keep';
+  keep.textContent = fmt(same ? 'pickGoFmt' : 'pickKeepFmt', actionLabel(mine));
+  keep.onclick = function () { commitAction(mine); };
+  bar.appendChild(keep);
+  if (!same) {
+    const sw = document.createElement('button');
+    sw.className = 'btn-ghosty'; sw.id = 'btn-switch';
+    sw.textContent = fmt('pickSwitchFmt', actionLabel(best.action));
+    sw.onclick = function () { commitAction(best.action); };
+    bar.appendChild(sw);
+  }
+  keepAboveNav(bar);
 }
 /* Same position, side by side: the MCTS pick and the full-Minimax pick (A7). */
 function compareWithMinimax(state, result) {
