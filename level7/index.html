@@ -544,6 +544,22 @@
             .ai-avatar { width: 95px; height: 95px; }
             .ai-speech { font-size: 0.85em; max-width: 165px; }
         }
+
+        /* 1/1 明暺走查（必修）：呼吸圈固定在門裡面的蓮花位置，不再壓到門頂花紋；靜思語和按鈕排在門下面 */
+        #mindfulness-screen { background: #1a1a2e; }
+        #mindfulness-screen .mindfulness-overlay { position: relative; min-height: 100vh; justify-content: flex-start; padding-top: 24px; background: none; }
+        .jok-gate { position: relative; flex: none; width: 100%; max-width: 560px; height: 560px; margin: 6px 0 8px; border-radius: 24px; overflow: hidden; background: #1a1a2e url('../assets/images/靜心之門.png') center / 560px 560px no-repeat; }
+        .jok-gate .breath-container { position: absolute; left: calc(50% - 62px); top: 243px; margin: 0; }
+        .jok-gate .breath-circle { width: 124px; height: 124px; background: rgba(255, 255, 255, 0.86); animation: jokGateBreath 4s ease-in-out infinite; }
+        .jok-gate .breath-text { color: #4c1d95; font-size: 18px; font-weight: 700; text-shadow: none; animation: none; }
+        .jok-gate .mindfulness-instruction { position: absolute; left: 0; right: 0; top: 462px; margin: 0; padding: 0 12px; color: #fff; font-size: 19px; font-weight: 700; text-shadow: 0 2px 10px rgba(59, 7, 100, 0.9); }
+        @keyframes jokGateBreath { 0%, 100% { transform: scale(0.9); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+        .reflect-btn { background: rgba(255, 215, 0, 0.16); border: 2px solid #ffd700; color: #ffd700; }
+        /* 手機：語言鈕和聲音鈕只停在頁面最上方，往下捲的時候不再蓋住內文 */
+        @media (max-width: 640px) {
+            .lang-toggle, .audio-control { position: absolute; }
+            #mindfulness-screen .mindfulness-overlay { padding-top: 70px; }
+        }
     </style>
 </head>
 <body class="lang-en">
@@ -763,6 +779,7 @@
             <div class="jingsi-quote"><div class="chinese">「人性之美，莫過於誠；人性之貴，莫過於信。」</div><div class="english">"The beauty of humanity lies in honesty. The value of humanity lies in faith."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One act of kindness can change the world.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
             <div class="nav-buttons">
+                <button class="nav-btn reflect-btn" onclick="showQuiz()">🧠 <span class="text-en-inline">One reflection question</span><span class="text-zh-inline">反思一題</span><span class="text-es-inline">Una pregunta para reflexionar</span></button>
                 <button class="nav-btn secondary" onclick="restartGame()"><span class="text-en-inline">↻ Retry</span><span class="text-zh-inline">↻ 重試</span><span class="text-es-inline">↻ Reintentar</span></button>
                 <button class="nav-btn primary" onclick="completeJourney()"><span class="text-en-inline">Complete →</span><span class="text-zh-inline">完成 →</span><span class="text-es-inline">Completar →</span></button>
             </div>
@@ -784,6 +801,7 @@
             <div class="jingsi-quote"><div class="chinese">「每天無所事事，是人生的消費者；積極付出，才是人生的創造者。」</div><div class="english">"Doing nothing and idling time away consumes our life. Giving to others with total dedication creates our life."</div></div>
             <div class="cta-box"><div class="cta-main"><span class="text-en">One act of kindness can change the world.</span><span class="text-zh">一人之善 → 一世之變。</span><span class="text-es">Un acto de bondad → Un mundo que cambia.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
             <div class="nav-buttons">
+                <button class="nav-btn reflect-btn" onclick="showQuiz()">🧠 <span class="text-en-inline">One reflection question</span><span class="text-zh-inline">反思一題</span><span class="text-es-inline">Una pregunta para reflexionar</span></button>
                 <button class="nav-btn secondary" onclick="restartGame()"><span class="text-en-inline">↻ Retry</span><span class="text-zh-inline">↻ 重試</span><span class="text-es-inline">↻ Reintentar</span></button>
                 <button class="nav-btn primary" onclick="completeJourney()"><span class="text-en-inline">Complete →</span><span class="text-zh-inline">完成 →</span><span class="text-es-inline">Completar →</span></button>
             </div>
@@ -812,6 +830,7 @@
             
             <div class="cta-box"><div class="cta-main"><span class="text-en">One person's kindness, one city's hope, one world's change.</span><span class="text-zh">一人之善，一城之望，一世之變。</span><span class="text-es">La bondad de una persona, la esperanza de una ciudad, el cambio de un mundo.</span></div><div class="cta-sub"><span class="text-en">Your hours = someone's turning point.</span><span class="text-zh">你的時間 = 某人的轉機。</span><span class="text-es">Tus horas = el punto de inflexión de alguien.</span></div></div>
             <div class="nav-buttons">
+                <button class="nav-btn reflect-btn" onclick="showQuiz()">🧠 <span class="text-en-inline">One reflection question</span><span class="text-zh-inline">反思一題</span><span class="text-es-inline">Una pregunta para reflexionar</span></button>
                 <button class="nav-btn secondary" onclick="restartGame()"><span class="text-en-inline">↻ Play Again</span><span class="text-zh-inline">↻ 再玩</span><span class="text-es-inline">↻ Jugar de nuevo</span></button>
                 <button class="nav-btn primary" onclick="completeJourney()"><span class="text-en-inline">Complete →</span><span class="text-zh-inline">完成 →</span><span class="text-es-inline">Completar →</span></button>
             </div>
@@ -823,11 +842,7 @@
         <div class="mindfulness-overlay">
             <h2 class="mindfulness-title"><span class="text-en-inline">Ataraxy Portico</span><span class="text-zh-inline">靜心之門</span><span class="text-es-inline">Portal de la Serenidad</span></h2>
             
-            <div class="mindfulness-quote">
-                <div class="chinese">「要用心，不要操心、煩心。」</div>
-                <div class="english">"Be mindful, not worried or perturbed."</div>
-            </div>
-            
+            <div class="jok-gate">
             <div class="breath-container">
                 <div class="breath-circle">
                     <span class="breath-text"><span class="text-en-inline">Breathe</span><span class="text-zh-inline">呼吸</span><span class="text-es-inline">Respira</span></span>
@@ -838,7 +853,13 @@
                 <span class="text-en">Let your choice settle into your heart...</span>
                 <span class="text-zh">讓你的選擇沉澱在心中...</span><span class="text-es">Deja que tu elección se asiente en tu corazón...</span>
             </p>
-            
+            </div>
+
+            <div class="mindfulness-quote">
+                <div class="chinese">「要用心，不要操心、煩心。」</div>
+                <div class="english">"Be mindful, not worried or perturbed."</div>
+            </div>
+
             <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 25px;">
                 <button class="mindfulness-btn" onclick="goToHome()" style="animation-delay: 1.5s;">
                     <span class="text-en-inline">🏠 Home</span>
@@ -1300,7 +1321,7 @@
             const bgs = { A: 'url("L7_ending_A.png")', B: 'url("L7_ending_B.png")', C: 'url("L7_ending_C.png")' };
             document.getElementById(screens[playerChoice]).style.backgroundImage = bgs[playerChoice];
             showScreen(screens[playerChoice]);
-            setTimeout(showQuiz, 800);
+            // 1/1 明暺走查：結局先讓人看完，反思題改由玩家自己按按鈕打開，不再自動跳出來蓋住畫面
         }
         
         function updateQuizContent() {
