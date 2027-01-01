@@ -559,6 +559,23 @@
         }
         /* 手機上倒數數字至少在「失控」標籤下面，不壓到字 */
         @media (max-width: 480px) { .countdown-container { top: max(22%, 168px); } }
+        /* 1/1 明暺試玩：Qubi 不要圓框。整支掃帚帶著螢幕、星光和尾巴，透明底，從右邊飛進來，說話泡泡有尖角指向它。 */
+        .ai-avatar { width: 190px; height: 190px; border: none; border-radius: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 0 14px rgba(90, 200, 255, 0.35)); animation: qubiFloat 3.2s ease-in-out infinite; }
+        .ai-advisor { animation: qubiFlyIn 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        @keyframes qubiFlyIn { from { transform: translateX(120%) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes qubiFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+        .ai-speech { position: relative; }
+        .ai-speech::after { content: ''; position: absolute; top: -12px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom: 12px solid #4a90a4; }
+        @media (max-width: 480px) {
+            .ai-advisor { flex-direction: row-reverse; gap: 12px; }
+            .ai-avatar { width: clamp(78px, calc(68vh - 372px), 150px); height: clamp(78px, calc(68vh - 372px), 150px); }
+            .ai-speech::after { top: 50%; left: auto; right: -12px; margin: -9px 0 0 0; border: 9px solid transparent; border-right: 0; border-left: 12px solid #4a90a4; }
+            .game-container.three-way .ai-advisor { flex-direction: column; gap: 0; }
+            .game-container.three-way .ai-avatar { width: 104px; height: 104px; }
+            .game-container.three-way .ai-speech { margin-top: 10px; }
+            .game-container.three-way .ai-speech::after { top: -12px; left: 50%; right: auto; margin: 0 0 0 -9px; border: 9px solid transparent; border-top: 0; border-bottom: 12px solid #4a90a4; }
+        }
+        @media (prefers-reduced-motion: reduce) { .ai-avatar, .ai-advisor { animation: none; } }
     </style>
 </head>
 <body class="lang-en">
@@ -585,9 +602,9 @@
         </div>
         
         <div class="context-2025">
-            <p class="text-en">🌐 <strong>2026:</strong> AI systems now make real decisions. The question is not which brand. It is <strong>which reasoning they learn from us</strong>.</p>
-            <p class="text-zh">🌐 <strong>2026年：</strong>AI 已經在做真實的決定。問題不是哪一家的產品——而是<strong>它們從我們身上學到哪一種推理</strong>。</p>
-            <p class="text-es">🌐 <strong>2026:</strong> Los sistemas de IA ya toman decisiones reales. La cuestión no es qué marca — sino <strong>qué razonamiento aprenden de nosotros</strong>.</p>
+            <p class="text-en">🌐 AI systems now make real decisions. The question is not which brand. It is <strong>which reasoning they learn from us</strong>.</p>
+            <p class="text-zh">🌐 AI 已經在做真實的決定。問題不是哪一家的產品——而是<strong>它們從我們身上學到哪一種推理</strong>。</p>
+            <p class="text-es">🌐 Los sistemas de IA ya toman decisiones reales. La cuestión no es qué marca — sino <strong>qué razonamiento aprenden de nosotros</strong>.</p>
         </div>
         
         <div class="l7-belief l7-intro-belief">
@@ -672,7 +689,7 @@
             </button>
             
             <div class="ai-advisor">
-                <img class="ai-avatar" src="L7_ai_advisor.png" alt="AI Advisor">
+                <img class="ai-avatar" src="L7_ai_advisor.png" alt="AI student">
                 <div class="ai-speech"><span id="aiMessage"></span></div>
             </div>
         </div>
