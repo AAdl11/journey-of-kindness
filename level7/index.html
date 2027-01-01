@@ -575,6 +575,8 @@
             .game-container.three-way .ai-speech { margin-top: 10px; }
             .game-container.three-way .ai-speech::after { top: -12px; left: 50%; right: auto; margin: 0 0 0 -9px; border: 9px solid transparent; border-top: 0; border-bottom: 12px solid #4a90a4; }
         }
+        /* 空海 1/1 實測：桌機 190px 的 Qubi 在高度不到約 900px 時會蓋住右邊辯論泡泡（西文最明顯，1280×720 中文也會）。桌機矮螢幕時 Qubi 跟著螢幕高度縮小，90 到 190px。 */
+        @media (min-width: 481px) { .ai-avatar { width: clamp(90px, calc(52vh - 285px), 190px); height: clamp(90px, calc(52vh - 285px), 190px); } }
         @media (prefers-reduced-motion: reduce) { .ai-avatar, .ai-advisor { animation: none; } }
     </style>
 </head>
