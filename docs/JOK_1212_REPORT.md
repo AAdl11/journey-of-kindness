@@ -2,6 +2,69 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（二十八）：交接板第八關「一個螢幕看全景」第一批做完
+這一則接在回報（二十七）上面，最新的在最上面。候選分支的遊戲程式最新是 a2d77e2，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 12:42 的話：「交接板最上面有新的一則「1/2 12:20 第八關「一個螢幕看全景」第一批」（必修）。照做，下面 10:40 那一則已作廢不要套。做完給我第八關新預覽連結，先不合併。」
+
+一、先退掉作廢的 10:40（f5b4d11）
+10:40 那一則我早上已經套上候選分支（335f92f，回報二十七）。這次用一個新的提交把它退回（git revert，不改歷史），退回後 level8 和 tests、tools 和 489f8dc 完全一樣（實測，git diff 為空）。回報二十七那兩個文件提交留著，當紀錄。
+
+二、套用（a2d77e2）
+L8_one_screen_0102.txt 從 Drive 下載，46196 bytes，SHA-256 28a70a42…306e，和交接板一樣。在 f5b4d11（內容等於 489f8dc）上 git apply，動 level8/index.html、level8/strings.js、tests/l8-pick-first.test.cjs、tests/l8-demo.test.cjs、tools/l8_playwright_check.js。補丁照原樣提交，沒有改遊戲的字或程式。
+
+三、測試和閘門
+全部測試（含 l8-pick-first 33 項、l8-demo）、三個 gate、第四、五、六、八關檢查都過；第八關瀏覽器閘門（本機 Chromium）直式 390×844 和橫式 844×390 共 70 項過，三幕都玩得完；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒 86 項全過（實測）。
+
+四、第三幕一個螢幕（底部按鈕列開著，每步點最後一個亮格，真正速度；實測）
+每回合輪到玩家時，時間、已服務、旁白、整個棋盤、原地等待是否都在畫面內、頁面可捲餘量是否為 0：
+　360×640：中 11/11、英 11/11、西 9/11（另外 2 回合東西都看得到，只是頁面多出 12px 和 7px 可捲）。格子：中 46 到 48px、英西 44px。
+　360×676：三語 11/11。格子：中 53 到 56、英 47、西 44。
+　360×728：三語 11/11。格子：中 63 到 64、英 57、西 53。
+　390×844：三語 11/11，格子 72。412×915：三語 11/11，格子 76。
+　捲動位置整場都是 0，不跳；沒有 JS 錯誤、沒有橫向捲動；每步一點就走。
+明覺量到的格子大小（360×640 英西 44、中 46；360×676 中 53）和我一樣。
+
+五、明覺要我補測的五件
+a. 橫式 844×390（實測）：放不下。第一幕和第三幕的格子都縮到 44px 下限，棋盤還是超出畫面下緣，頁面可捲 78 到 233px；第三幕 0/11 回合全部在畫面內，棋盤靠左、下半截和原地等待要往下捲才看得到；第一幕英西的時間那一排在猜測之後捲到畫面上緣外 7px、猜測鈕和按鈕有一部分被底部按鈕列擋住。閘門那 70 項照樣過，因為閘門只檢查能不能玩完和有沒有橫向捲動。截圖 a_landscape_844x390_zh.png。
+b. 第一幕示範和猜測鈕（五種直式大小，三語；實測）：
+　猜測時的兩顆選項鈕、開始時的按鈕、服務那一格，五種大小三語都在畫面內，頁面可捲 0。
+　示範播放時：360×640 英西棋盤下緣超出底部按鈕列約 26px（頁面可捲 26px），360×676 英西可捲 8px，其他都在畫面內。示範結束、輪到玩家之後 fitBoard 就縮好（360×640 英西格子 61px）。
+　服務那一格的標記是「🍚 ⏳1」，點下去就服務，沒有另外的按鈕（實測）。
+c. 底部按鈕列三顆，360 寬（實測，截圖 c_bottom_nav_360x640_en／es）：英文「Watch the demo again」「Restart act」「Show the math」，西文「Ver la demostración otra vez」「Reiniciar acto」「Ver el cálculo」，每顆都折成兩到三行，按鈕列高 77px。字看得清楚、三顆都按得到，只是擠。
+d. 看它怎麼算（實測，截圖 d_locked／d_open／d_closed）：
+　金幣不夠時：按下去會出現「Opens at 5 coins. You have 0.」（西文「Se abre con 5 monedas. Tienes 0.」），但這行字的位置（畫面 561 到 576px）剛好在底部按鈕列後面，被擋住，幾乎看不到。這是要修的。
+　有 5 枚金幣時：面板從底部往上開，佔畫面 276 到 576px，蓋住棋盤下半；頁面沒有變長（可捲 0）。再按一次就關掉，頁面還是可捲 0。
+e. 44px 格子（360×640 英西，第三幕尾聲；實測，截圖 e_badges_44px）：次數標記 26×16px，在房車和腳印的右上角，三個標記數字都看得清楚，沒有互相疊住；原地等待按鈕上寫「Wait here · 124」。腳下那一戶的次數標記會壓到一點房車圖，數字清楚。
+
+六、文字問題（只回報，沒改）
+1. 戰績表英西那一句 reportSameFmt：「In 11 steps, your move was also the one the ghost volunteers tried most often 8 times.」讀起來像「幽靈志工試了 8 次」，意思不清；中文「11 步裡，你有 8 步和幽靈志工走最多次的那一步一樣」沒問題。
+2. 次數是 1 的時候，英文「1 times」、西文「1 veces」文法不對（reportSameFmt、reportExactFmt）。
+
+七、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. wait／actWait｜原地等待｜Wait here｜Esperar aquí
+2. serveBadgeFmt｜🍚 ⏳{0}｜同｜同
+3. waitCountFmt、turnAfterFmt｜{0} · {1}、{0}{1}｜{0} · {1}、{0} {1}｜{0} · {1}、{0} {1}
+4. pickFirst｜點你的下一步，選好之後，幽靈志工才出發。｜Tap your next move. The ghost volunteers set out after you choose.｜Toca tu siguiente paso. Los voluntarios fantasma salen después de que elijas.
+5. pickNext｜輪到你。｜Your turn.｜Tu turno.
+6. pickSameFmt｜幽靈志工走最多次的也是這一步（{1} 次裡 {2} 次）。｜The ghost volunteers tried your move most often too ({2} of {1}).｜Tu paso fue también el que más probaron los voluntarios fantasma ({2} de {1}).
+7. pickDiffFmt｜你走「{0}」（{1} 次）。幽靈志工走最多次的是「{2}」（{4} 次裡 {3} 次）。｜You went "{0}" ({1}). The ghost volunteers tried "{2}" most often ({3} of {4}).｜Fuiste por "{0}" ({1}). Los voluntarios fantasma probaron más "{2}" ({3} de {4}).
+8. pickExactFmt｜全部算完：「{1}」更穩（最壞 {2} 分，你這步 {0} 分）。｜Checked in full: "{1}" was steadier (worst case {2}, yours {0}).｜Revisado por completo: "{1}" era más seguro (peor caso {2}, el tuyo {0}).
+9. pickExactBestFmt｜全部算完：你這一步就是最好的。｜Checked in full: yours was the best move.｜Revisado por completo: el tuyo era el mejor paso.
+10. reportScoreFmt｜關懷分數 {0}，服務了 {1} / {2} 戶。｜Care score {0}. Households served: {1} of {2}.｜Puntaje de cuidado {0}. Familias atendidas: {1} de {2}.
+11. reportUrgentFmt｜最急的 {1} 戶裡，服務了 {0} 戶。｜Most urgent households served: {0} of {1}.｜Familias más urgentes atendidas: {0} de {1}.
+12. reportSameFmt｜{0} 步裡，你有 {1} 步和幽靈志工走最多次的那一步一樣。｜In {0} steps, your move was also the one the ghost volunteers tried most often {1} times.｜En {0} pasos, tu paso fue también el que más probaron los voluntarios fantasma {1} veces.
+13. reportExactFmt｜最後 {0} 步全部算完：你有 {1} 步走到最好的一步，幽靈志工有 {2} 步。｜The last {0} steps were checked in full. You found the best move {1} times. The ghost volunteers found it {2} times.｜Los últimos {0} pasos se revisaron por completo. Encontraste el mejor paso {1} veces. Los voluntarios fantasma, {2} veces.
+14. reportClose｜看不完的時候，就多試幾次。試得不夠多，也會錯。這就是蒙地卡羅樹搜尋。｜When you cannot check everything, try many times. Too few tries can still be wrong. That is Monte Carlo Tree Search.｜Cuando no se puede revisar todo, se prueba muchas veces. Con pocas pruebas también se falla. Eso es la búsqueda de árbol Monte Carlo.
+15. engineerView｜🔍 看它怎麼算｜🔍 Show the math｜🔍 Ver el cálculo
+act3WinBodyFmt 已刪（讀碼）。回報二十七那一批西文（10:40）作廢，以這一批為準。
+
+八、截圖（claude/jok-screens 分支 d0d8a8b，screens/l8_one_screen_0102/，共 11 張）
+a_landscape_844x390_zh、c_bottom_nav_360x640_en／es、d_locked_360x640_en／es（提示被按鈕列擋住）、d_open_360x640_en／es、d_closed_360x640_en／es、e_badges_44px_360x640_en／es。
+
+九、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/a2d77e2747ee1b2c7365bd25c660bfec8a2e935a/level8/index.html
+
 ## 1/2 空海回報（二十七）：交接板第八關第三幕「戰績表、短句、時間看得到」段做完
 這一則接在回報（二十六）上面，最新的在最上面。候選分支的遊戲程式最新是 335f92f，PR #31 跟上，沒有合併，main 還是 1af569a。
 
