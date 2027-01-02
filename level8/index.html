@@ -150,6 +150,7 @@ button { min-height: 44px; min-width: 44px; }
   .screen { min-height: 100svh; }
   .screen.active { display: block; padding: 58px 0 78px; }
   .card, .card-dark { margin: 8px auto; max-width: calc(100% - 20px); padding: 16px; }
+  #screen-finish.active { padding: 58px 0 8px !important; }   /* the bottom nav is hidden here, so its space goes to the text */
   .controls { top: 8px; right: 8px; }
   .home-btn { top: 8px; left: 8px; }
   .narrator { font-size: .92rem; }
@@ -275,10 +276,11 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ FINISH ═══ -->
 <div id="screen-finish" class="screen bg-park" data-asset="assets/images/l8_bg_park.png" style="justify-content:center; padding: 70px 12px 90px;">
-  <div class="card fade-in-up" style="text-align:center;">
-    <h2 data-str="finishTitle" style="color:#b45309; font-size:1.5rem; margin-bottom:10px;"></h2>
-    <p data-str="finishBody" style="text-align:left; line-height:1.7; color:#374151; margin-bottom:12px;"></p>
-    <p data-str="finishQuoteNote" style="font-style:italic; color:#6b7280; margin-bottom:16px;"></p>
+  <div class="card fade-in-up" id="finish-card" style="text-align:center;">
+    <h2 data-str="finishTitle" style="color:#b45309; font-size:1.5em; margin-bottom:.5em;"></h2>
+    <p data-str="finishBody" style="text-align:left; line-height:1.55; color:#374151; margin-bottom:.7em; white-space:pre-line;"></p>
+    <p data-str="finishQuoteNote" style="font-size:.95em; line-height:1.45; font-style:italic; color:#6b7280; margin-bottom:.25em; white-space:pre-line;"></p>
+    <p data-str="finishQuoteCredit" style="font-size:.85em; color:#6b7280; margin-bottom:.9em;"></p>
     <!-- same layout in every language: the next step on its own row, then three equal buttons -->
     <div class="finish-actions">
       <button class="btn-primary" id="btn-to-outro" onclick="window.location.href='../outro.html'" data-str="toOutro"></button>
@@ -400,6 +402,7 @@ function setLang(next) {
   document.querySelectorAll('[data-str]').forEach(el => { el.textContent = t(el.dataset.str); });
   if (typeof renderCompare === 'function') renderCompare();
   if (typeof renderPick === 'function') renderPick();
+  if (typeof fitFinish === 'function') fitFinish();
   document.getElementById('board').setAttribute('aria-label', t('a11yBoard'));
   document.getElementById('tree-scroll').setAttribute('aria-label', t('a11yTree'));
   if (G) renderHud();
@@ -455,7 +458,20 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0, 0);
+  if (id === 'screen-finish') fitFinish();
 }
+/* The finish card is read in one look: if a language runs long, the type steps down until the card fits the screen. */
+function fitFinish() {
+  const card = document.getElementById('finish-card');
+  if (!card || !document.getElementById('screen-finish').classList.contains('active')) return;
+  let k = 1;
+  card.style.fontSize = '';
+  while (k > 0.78 && card.getBoundingClientRect().bottom > window.innerHeight - 6) {
+    k -= 0.02;
+    card.style.fontSize = (16 * k).toFixed(2) + 'px';
+  }
+}
+window.addEventListener('resize', fitFinish);
 function narrate(msg) { document.getElementById('narrator').textContent = msg; }
 function goHome() { window.location.href = '../index.html'; }
 function togglePause() { document.getElementById('pause-overlay').classList.toggle('open'); }

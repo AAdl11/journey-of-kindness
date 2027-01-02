@@ -42,5 +42,8 @@ check('the animation shows only what the search itself marked', /if \(viz\.marks
 check('the tree is scaled to its window, and the zoom buttons no longer sit on it', /function treeFitScale\(\)/.test(html) && html.indexOf('id="tree-zoom-bar"') < html.indexOf('class="tree-shell"'));
 check('the finish buttons have one fixed layout for every language', /class="finish-row"/.test(html) && /\.finish-row \{ display: grid; grid-template-columns: repeat\(3, 1fr\);/.test(html));
 check('pruneWatch exists in three languages', (strings.match(/\bpruneWatch:/g) || []).length === 3);
+check('the finish text says what the player did, with no slogan left', !/People stay people/.test(strings) && !/人永遠是人/.test(strings) && !/siguen siendo personas/.test(strings) && /看不完，就多預演幾次（MCTS）。/.test(strings));
+check('the closing aphorism is the book text, word for word (Time, p.17)', /finishQuoteNote: '「用智慧探討人生真義，用毅力安排人生時間。」'/.test(strings) && (strings.match(/Use wisdom to contemplate the meaning of life\. Use resolve to organize the time you are given\./g) || []).length === 2 && /\(traducción no oficial\)',\n    finishQuoteCredit/.test(strings) && !/寬容的路/.test(strings) && !/road of tolerance/.test(strings));
+check('the aphorism is credited in three languages', (strings.match(/\bfinishQuoteCredit:/g) || []).length === 3 && /data-str="finishQuoteCredit"/.test(html));
 console.log(bad ? 'L8 PICK-FIRST FAILED' : 'L8 pick-first: ' + n + ' checks passed');
 process.exit(bad ? 1 : 0);

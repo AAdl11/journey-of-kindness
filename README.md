@@ -69,7 +69,7 @@ All levels are grounded in Russell & Norvig, *Artificial Intelligence: A Modern 
 
 Every aphorism attributed to Master Cheng Yen in this game carries a source.
 
-- **Thirteen** are quoted verbatim, Chinese text and official English translation, from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive. Their Spanish versions are unofficial translations made for this project. In Spanish mode the game shows the official English first, with the Spanish underneath marked *traducción no oficial*.
+- **Fourteen** are quoted verbatim, Chinese text and official English translation, from 《讀靜思語，學英文》(*Learning English through Jing Si Aphorisms*, Still Thoughts Cultural Mission), with page numbers recorded in the project's quotation archive. Their Spanish versions are unofficial translations made for this project. In Spanish mode the game shows the official English first, with the Spanish underneath marked *traducción no oficial*.
 - **One** (Level 4) is not in that volume. It is a saying circulated within Tzu Chi; its English and Spanish are unofficial translations, and the game marks both as unofficial in every language mode.
 - Aphorisms that were in earlier versions of this game were **removed or replaced** during verification when no source could be established, or when the circulating text differed from the official record.
 
