@@ -2,6 +2,52 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（二十七）：交接板第八關第三幕「戰績表、短句、時間看得到」段做完
+這一則接在回報（二十六）上面，最新的在最上面。候選分支的遊戲程式最新是 335f92f，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 11:00 的話：「交接板最上面有新的一則「1/2 10:40 第八關第三幕「戰績表、短句、時間看得到」段」（必修）。照做，做完給我第八關新預覽連結，先不合併。」
+
+一、套用（335f92f）
+L8_tally_0102.txt 從 Drive 下載，23146 bytes，SHA-256 be79b250…8c84，和交接板一樣。在 489f8dc 上 git apply，動 level8/index.html、level8/strings.js、tests/l8-pick-first.test.cjs、tests/l8-demo.test.cjs。補丁照原樣提交，沒有改遊戲的字或程式。
+
+二、測試和閘門
+全部測試（含 l8-pick-first 27 項、l8-demo）、三個 gate、第四、五、六、八關檢查都過；第八關瀏覽器閘門（tools/l8_playwright_check.js，本機 Chromium）直式 390×844 和橫式 844×390 共 70 項過，不用改；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒 86 項全過（實測）。
+
+三、照上次點法再量（每步點最後一個亮格；真正速度；360×640、360×676、360×728、390×844、412×915，中英西，第三幕各玩到結束；實測）
+1. 每一步一點就走，每種都是 12 點 12 步；選之前沒有幽靈；沒有 JS 錯誤、沒有橫向捲動。
+2. 畫面跳不跳、旁白（現在旁白裡有時間和已服務）看不看得到，看得到的回合數／12：
+　中文：360×640、676、728 都不跳，旁白 12/12。
+　英文：360×640 尾聲還是跳 70px，旁白 7/12（5 回合出畫面）；360×676 和 360×728 不跳，12/12。
+　西文：360×640 跳 92px，旁白 2/12（10 回合出畫面）；360×676 跳 92px，3/12；360×728 跳 92px，7/12。西文比上次更差（上次 360×728 西文不跳）。
+　390×844、412×915：三語旁白都 12/12。第一步之後捲一次（162 到 215px），中英之後又小跳 7 到 20px。
+3. 原因（實測加讀碼）：矮手機上，西文的「Atender a esta familia」和「Esperar aquí」兩個按鈕排成上下兩排（按鈕列從 58px 變 103px），英文尾聲也會；加上尾聲那一句，總高度超過畫面，settleAct3 為了讓按鈕露出來就往下捲，旁白連同裡面的時間一起出了畫面。所以交接板第 3 點「數字都在旁白裡」在英西矮手機尾聲不成立。明覺的點法量到不跳，和我點法不同，兩種都是真的。
+4. 可以考慮的做法（沒做，請明覺選）：甲. 服務和原地等待兩個按鈕強制同一排（縮字或縮寬）；乙. 時間和已服務改放在藍色對照行或按鈕列旁邊，而不是旁白第一行；丙. settleAct3 改成以旁白頂端為準，按鈕不夠放時縮小棋盤。
+
+四、戰績表（結尾卡片）
+三語都照 act3Stats 的數字出現，和我那一場的實際走法一致（我的點法很差：關懷分數 -6、服務 0/8、12 步裡 1 步和多數一樣、最後 6 步你 4 步最好、幽靈志工 6 步；實測）。
+文字問題（只回報，沒改）：次數是 1 的時候，英文會寫成「1 times」，西文會寫成「1 veces」，文法不對；要改單複數（1 time／1 vez）。reportExactFmt 和 pickSameFmt 等數字也可能是 1，同樣情形。
+
+五、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. wait／actWait｜原地等待｜Wait here｜Esperar aquí
+2. turnClockFmt｜{0}・{1}。{2}｜{0} · {1}. {2}｜{0} · {1}. {2}
+3. pickFirst｜點你的下一步，選好之後，幽靈志工才出發。｜Tap your next move. The ghost volunteers set out after you choose.｜Toca tu siguiente paso. Los voluntarios fantasma salen después de que elijas.
+4. pickNext｜輪到你。｜Your turn.｜Tu turno.
+5. pickSameFmt｜多數幽靈志工和你走同一步（{1} 次裡 {2} 次）。｜Most ghost volunteers went your way ({2} of {1}).｜La mayoría de los voluntarios fantasma fue por tu camino ({2} de {1}).
+6. pickDiffFmt｜你走「{0}」，多數幽靈志工走「{2}」（{4} 次裡 {3} 次）。｜You went "{0}". Most ghost volunteers went "{2}" ({3} of {4}).｜Fuiste por "{0}". La mayoría de los voluntarios fantasma fue por "{2}" ({3} de {4}).
+7. pickExactFmt｜全部算完：「{1}」更穩（最壞 {2} 分，你這步 {0} 分）。｜Checked in full: "{1}" was steadier (worst case {2}, yours {0}).｜Revisado por completo: "{1}" era más seguro (peor caso {2}, el tuyo {0}).
+8. pickExactBestFmt｜全部算完：你這一步就是最好的。｜Checked in full: yours was the best move.｜Revisado por completo: el tuyo era el mejor paso.
+9. reportScoreFmt｜關懷分數 {0}，服務了 {1} / {2} 戶。｜Care score {0}. Households served: {1} of {2}.｜Puntaje de cuidado {0}. Familias atendidas: {1} de {2}.
+10. reportSameFmt｜{0} 步裡，你有 {1} 步和多數幽靈志工一樣。｜In {0} steps, you and most ghost volunteers chose the same move {1} times.｜En {0} pasos, tú y la mayoría de los voluntarios fantasma eligieron lo mismo {1} veces.
+11. reportExactFmt｜最後 {0} 步全部算完：你有 {1} 步走到最好的一步，幽靈志工有 {2} 步。｜The last {0} steps were checked in full. You found the best move {1} times. The ghost volunteers found it {2} times.｜Los últimos {0} pasos se revisaron por completo. Encontraste el mejor paso {1} veces. Los voluntarios fantasma, {2} veces.
+12. reportClose｜看不完的時候，就多試幾次。試得不夠多，也會錯。這就是蒙地卡羅樹搜尋。｜When you cannot check everything, try many times. Too few tries can still be wrong. That is Monte Carlo Tree Search.｜Cuando no se puede revisar todo, se prueba muchas veces. Con pocas pruebas también se falla. Eso es la búsqueda de árbol Monte Carlo.
+act3WinBodyFmt 已刪，三語都不再出現（讀碼）。
+
+六、截圖（claude/jok-screens 分支 ab26c67，screens/l8_tally_0102/）
+360x640_zh_turn8.png、360x640_es_turn10.png（西文旁白和時間出了畫面、兩個按鈕上下兩排）、360x640_zh_end_card.png（戰績表）。
+
+七、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/335f92f1c36133363857574a188efc92055a6c25/level8/index.html
+
 ## 1/2 空海回報（二十六）：交接板第八關第三幕「一步只點一下」段做完
 這一則接在回報（二十五）上面，最新的在最上面。候選分支的遊戲程式最新是 0d307e8，閘門腳本 8eb76f7，PR #31 跟上，沒有合併，main 還是 1af569a。
 
