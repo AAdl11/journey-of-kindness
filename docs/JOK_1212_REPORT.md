@@ -2,6 +2,54 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（二十六）：交接板第八關第三幕「一步只點一下」段做完
+這一則接在回報（二十五）上面，最新的在最上面。候選分支的遊戲程式最新是 0d307e8，閘門腳本 8eb76f7，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 08:13 的話：「交接板最上面有新的一則「1/2 08:10 第八關第三幕「一步只點一下」段」（必修）。照做，做完給我第八關新預覽連結，先不合併。」
+
+一、套用（0d307e8）
+L8_one_tap_0102.txt 從 Drive 下載，24121 bytes，SHA-256 6e21f95a…758a，和交接板一樣。在 d16faa6 上 git apply（只有一行結尾空白的警告），動 level8/index.html、level8/strings.js、tests/l8-pick-first.test.cjs、tools/l8_playwright_check.js。補丁照原樣提交，沒有改遊戲的字或程式。
+
+二、審閘門：明覺改的第三幕那一段跑不過，我修了（8eb76f7）
+用本機 Chromium 跑補丁裡的 tools/l8_playwright_check.js：第三幕第一步就停住，「等 .ghost 出現」20 秒逾時，1/25 失敗（實測）。原因：閘門用 ?uitest=1 開頁，這時 REDUCED 為真，幽靈只在畫面上停 10ms 就自動走下一步，輪詢抓不到（讀碼）。
+我的改法：在棋盤上掛 MutationObserver，記下每一次畫出的幽靈和它的圖；每回合等「等待」按鈕可以按、點一下、等 ply 加一。多加三項：每一步都是一點就走、每次選完都有幽靈預演、每一步之後都有藍色對照行。直式 390×844 和橫式 844×390 共 70 項全過（實測）。
+
+三、實測（真正的速度，不是測試模式；360×640、360×676、360×728、390×844、412×915，中英西，第三幕各玩到結束）
+1. 每一步一點就走：每種都是 12 點 12 步，沒有確認按鈕；選之前棋盤上沒有幽靈；沒有 JS 錯誤、沒有橫向捲動（實測）。
+2. 藍色對照行：每一步之後都有，留到下一次選擇；剩 6 個時間單位以內出現「全部算完」那一句，數字跟著局面變（實測）。
+3. 畫面跳不跳（量每回合輪到玩家時的捲動位置，實測）：
+　中文 360×640、360×676、360×728、西文 360×728：整場不動。
+　英文、西文 360×640 和 360×676：中後段跳一次，往下 70px。這時對照行加上「全部算完」變成四行，英文的「服務／等待」兩個按鈕也會排成兩排，捲下去之後旁白那一行整個出了畫面（640 高有 9 回合、676 高有 5 回合看不到旁白）。對照行和按鈕一直看得到。
+　英文 360×728：跳一次 9px。
+　390×844 中英、412×915 英西：第一步之後捲一次（163 到 196px）；其中 390×844 中文和 412×915 英文之後又小跳一次（12px、20px）。390×844 西文和 412×915 中文整場不動。
+4. 我每一步都點最後一個亮格，所以常常和預演不一樣、對照行比較長；明覺量到不跳，可能是點法不同，兩種都是真的。
+
+四、交接板要我量的：時間那一排看不看得到（只量，沒改；實測）
+「時間 N / 12」和「已服務」在同一排，看得到的回合數／整場回合數：
+　360×640：中 0/12、英 0/12、西 0/12
+　360×676：中 0/12、英 0/12、西 0/12
+　360×728：中 0/12、英 0/12、西 0/12
+　390×844：中 1/12、英 1/12、西 0/12（只有第一步捲動前看得到）
+　412×915：中 12/12、英 7/12、西 1/12
+也就是說，手機高度 844 以下，玩第三幕時幾乎看不到還剩多少時間；要到 915 高的中文才整場看得到。
+
+五、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. pickFirst｜輪到你。點你的下一步，選好之後，幽靈志工才出發。｜Your turn. Tap your next move. The ghost volunteers set out after you choose.｜Tu turno. Toca tu siguiente paso. Los voluntarios fantasma salen después de que elijas.
+2. pickSameFmt｜你選「{0}」。{1} 次預演裡，走最多次的也是這一步（{2} 次）。｜You chose "{0}". In {1} simulated futures, that was also the move tried most often ({2} times).｜Elegiste "{0}". En {1} futuros simulados, ese fue también el paso más probado ({2} veces).
+3. pickDiffFmt｜你選「{0}」（{1} 次）。{4} 次預演裡，走最多次的是「{2}」（{3} 次）。｜You chose "{0}" ({1} times). In {4} simulated futures, the move tried most often was "{2}" ({3} times).｜Elegiste "{0}" ({1} veces). En {4} futuros simulados, el paso más probado fue "{2}" ({3} veces).
+4. pickExactFmt｜全部算完：你這一步最壞 {0} 分。最好的一步是「{1}」，最壞 {2} 分。｜Checked in full: your move has a worst case of {0}. The best move was "{1}", worst case {2}.｜Revisado por completo: tu paso tiene un peor caso de {0}. El mejor paso era "{1}", peor caso {2}.
+5. pickExactBestFmt｜全部算完：你這一步最壞 {0} 分，沒有更好的走法。｜Checked in full: your move has a worst case of {0}. No move does better.｜Revisado por completo: tu paso tiene un peor caso de {0}. Ningún paso lo mejora.
+刪掉的 pickWorstFmt、pickGoFmt、pickKeepFmt、pickSwitchFmt 三語都不再出現（讀碼）。
+
+六、測試
+全部測試（含 l8-pick-first 17 項）、三個 gate、第四、五、六、八關檢查都過；第八關瀏覽器閘門 70 項過；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒 86 項全過（實測）。
+
+七、截圖（claude/jok-screens 分支 2182605，screens/l8_one_tap_0102/）
+360x640_zh_turn8.png、360x640_en_turn8.png（英文旁白出了畫面、按鈕排成兩排的樣子）。
+
+八、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/8eb76f74b7f2dd426576d0e436d655b4d0c06d22/level8/index.html
+
 ## 1/2 空海回報（二十五）：交接板第八關第三幕「先選，再看預演」段做完
 這一則接在回報（二十四）上面，最新的在最上面。候選分支的遊戲程式最新是 85b8815，閘門腳本 99b7f76，PR #31 跟上，沒有合併，main 還是 1af569a。
 
