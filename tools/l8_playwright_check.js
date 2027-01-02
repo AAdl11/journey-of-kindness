@@ -126,14 +126,24 @@ async function playthrough(browser, viewport, label) {
     await page.click('#btn-to-act3');
     await page.waitForSelector('#tile-2-2', { timeout: 5000 });
     await noOverflow(page, label + ' act3 board');
-    let sawGhost = false;
-    let sawGhostArt = false;
+    /* ?uitest=1 is REDUCED: the ghosts stay on screen only ~10 ms before the move is
+       played, too short to poll. Record every ghost the page draws instead. */
+    await page.evaluate(() => {
+        window.__l8Ghosts = { seen: 0, art: '' };
+        new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+            if (n.nodeType === 1 && n.classList.contains('ghost')) {
+                window.__l8Ghosts.seen++;
+                if (!window.__l8Ghosts.art) window.__l8Ghosts.art = getComputedStyle(n).backgroundImage;
+            }
+        }))).observe(document.getElementById('board'), { childList: true, subtree: true });
+    });
     let ghostBeforePick = false;
+    let taps = 0, oneTapMoves = 0, pickLineShown = 0, ghostTurns = 0;
     for (let turn = 0; turn < 30; turn++) {
         const done = await page.$('#result-overlay.open');
         if (done) break;
         try {
-            await page.waitForSelector('#btn-wait', { timeout: 20000 });
+            await page.waitForSelector('#btn-wait:not([disabled])', { timeout: 20000 });
         } catch (e) {
             const finished = await page.$('#result-overlay.open');
             if (finished) break;
@@ -141,23 +151,28 @@ async function playthrough(browser, viewport, label) {
         }
         /* Before the player has chosen, nothing is simulated and no ghost is drawn. */
         if (await page.$('.ghost')) ghostBeforePick = true;
-        /* Pick one step: the first lit tile, otherwise wait. */
+        const seenBefore = await page.evaluate(() => window.__l8Ghosts.seen);
+        const plyBefore = await page.evaluate(() => ply);
+        /* One tap per step: the first lit tile, otherwise wait. No second button. */
         const tile = await page.$('.tile.tap-target');
         if (tile) await tile.click(); else await page.click('#btn-wait');
-        await page.waitForSelector('.ghost', { timeout: 20000 });
-        /* Sample the rehearsal ghosts while they are still on screen: the move
-           is played by itself a moment later, and commitAction() calls clearGhosts(). */
-        const ghostNow = await page.evaluate(() => {
-            const ghosts = document.querySelectorAll('.ghost');
-            return {
-                present: ghosts.length > 0,
-                backgroundImage: ghosts.length ? getComputedStyle(ghosts[0]).backgroundImage : '',
-            };
-        });
-        if (ghostNow.present) sawGhost = true;
-        if (ghostNow.backgroundImage.includes('l8_ghost_volunteer_sheet.png')) sawGhostArt = true;
-        await page.waitForTimeout(900);
+        taps++;
+        await page.waitForFunction(b => ply > b || !!document.querySelector('#result-overlay.open'), plyBefore, { timeout: 20000 });
+        oneTapMoves++;
+        const after = await page.evaluate(() => ({
+            seen: window.__l8Ghosts.seen,
+            line: (document.getElementById('pick-line') || {}).textContent || '',
+        }));
+        if (after.seen > seenBefore) ghostTurns++;
+        if (after.line.trim()) pickLineShown++;
+        await page.waitForTimeout(150);
     }
+    const ghosts = await page.evaluate(() => window.__l8Ghosts);
+    const sawGhost = ghosts.seen > 0;
+    const sawGhostArt = ghosts.art.includes('l8_ghost_volunteer_sheet.png');
+    ok(taps > 0 && oneTapMoves === taps, label + ': every Act 3 step is played with one tap (' + oneTapMoves + '/' + taps + ')');
+    ok(ghostTurns === taps, label + ': the ghost volunteers rehearse after every pick (' + ghostTurns + '/' + taps + ')');
+    ok(pickLineShown === taps, label + ': the pick line is shown after every step (' + pickLineShown + '/' + taps + ')');
     ok(!ghostBeforePick, label + ': no ghost on the board before the player picks');
     ok(sawGhost, label + ': ghost volunteers rehearsed routes');
     ok(sawGhostArt, label + ': rendered art l8_ghost_volunteer_sheet.png');
