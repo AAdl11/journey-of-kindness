@@ -260,7 +260,7 @@ button { min-height: 44px; min-width: 44px; }
 <div class="overlay-panel" id="result-overlay">
   <div class="card-dark fade-in-up" style="text-align:center;">
     <h2 id="result-title" style="color:#fbbf24; font-size:1.35rem; margin-bottom:10px;"></h2>
-    <p id="result-body" style="line-height:1.65; text-align:left; margin-bottom:16px;"></p>
+    <p id="result-body" style="line-height:1.65; text-align:left; margin-bottom:16px; white-space:pre-line;"></p>
     <div id="result-actions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
   </div>
 </div>
@@ -325,6 +325,7 @@ let mctsIters = TEST_MODE ? 100 : 500;
 let started = false, finished = false;
 let pendingPredict = null;                /* set while awaiting the Act-1 prediction */
 let act3Pick = null;                      /* Act 3: the latest move the player chose, set beside the simulations run after it */
+let act3Stats = { steps: 0, same: 0, exact: 0, mineBest: 0, ghostBest: 0 };   /* Act 3: this run's own tally, shown on the result card */
 let act3Busy = false;                     /* Act 3: a chosen move is being shown, then applied */
 let lastMcts = null;                      /* latest rehearsal, for follow-tracking + Engineer table */
 /* 12/28 A7: once few enough time units are left, the same position is also solved by full Minimax
@@ -596,6 +597,7 @@ function startAct3() {
   cancelDemo();
   actToken++;
   phase = 'act3'; ply = 0; lastMcts = null; act3Pick = null; act3Busy = false; awaitingPlayer = false;
+  act3Stats = { steps: 0, same: 0, exact: 0, mineBest: 0, ghostBest: 0 };
   clearCompare();
   pawnFrame = 0; clearPrediction();
   document.getElementById('totem').classList.remove('acting');
@@ -724,7 +726,11 @@ function beginMaxTurn() {
   w.textContent = t('wait');
   w.onclick = () => playerAction({ type: 'WAIT' });
   bar.appendChild(w);
-  narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? 'pickFirst' : 'yourTurn')));
+  const turnMsg = moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? (act3Stats.steps === 0 ? 'pickFirst' : 'pickNext') : 'yourTurn'));
+  /* Act 3 on a phone scrolls the HUD row out of view, and running out of time is the
+     point of the act: say the time and the households served (same strings as the HUD chips)
+     in every turn line, so nothing the player needs is ever off screen. */
+  narrate(phase === 'act3' ? fmt('turnClockFmt', fmt('timeFmt', G.t, G.T), fmt('servedFmt', G.households.filter(h => h.served).length, G.households.length), turnMsg) : turnMsg);
   awaitingPlayer = true;
   if (phase === 'act3') settleAct3(); else keepAboveNav(bar);
   /* Act 3: nothing is simulated until the player has chosen (see pickAct3) */
@@ -885,7 +891,7 @@ function onTerminal() {
     track('level_complete', { utility: u, iters: mctsIters });
     saveProgress({ completed: true, utility: u, completedAt: Date.now() });
     openResult(u > 0 ? t('act3WinTitle') : t('act3EndTitle'),
-      fmt('act3WinBodyFmt', u),
+      act3Report(u),
       [[t('nextFinish'), function () { closeResult(); document.getElementById('bottom-nav').style.display = 'none'; document.getElementById('btn-pause').style.display = 'none'; showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
        [t('playAgain'), function () { closeResult(); startAct3(); }, 'btn-secondary'],
        [t('levelMenu'), goMenu, 'btn-secondary']]);
@@ -1142,6 +1148,15 @@ function showOrderingToggle() {
 
 /* ── Act 3 ghost rehearsals ────────────────────────────────────────────── */
 function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
+/* Result card of Act 3: the numbers of this run, then one closing line. */
+function act3Report(u) {
+  const k = act3Stats;
+  const served = G.households.filter(h => h.served).length;
+  const lines = [fmt('reportScoreFmt', u, served, G.households.length), fmt('reportSameFmt', k.steps, k.same)];
+  if (k.exact > 0) lines.push(fmt('reportExactFmt', k.exact, k.mineBest, k.ghostBest));
+  lines.push(t('reportClose'));
+  return lines.join('\n');
+}
 function sameAction(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 /* Act 3 loop, one tap per step: the player chooses; only then do the ghost
    volunteers simulate; the choice is set beside the simulations in one line,
@@ -1169,7 +1184,12 @@ function pickAct3(action) {
       act3Pick.exact = true;
       act3Pick.worst = SEARCH.minimax(ENGINE.apply(G, action)).value;   /* computed, never typed */
       act3Pick.mmAction = lastCompare.mmAction; act3Pick.mmValue = lastCompare.mmValue;
+      act3Stats.exact++;
+      if (act3Pick.worst === lastCompare.mmValue) act3Stats.mineBest++;
+      if (lastCompare.mctsValue === lastCompare.mmValue) act3Stats.ghostBest++;
     }
+    act3Stats.steps++;
+    if (act3Pick.same) act3Stats.same++;
     drawGhosts(lastMcts);
     renderPick();
     setTimeout(function () {
