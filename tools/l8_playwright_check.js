@@ -86,14 +86,14 @@ async function playthrough(browser, viewport, label) {
     });
     ok(roadArt.includes('l8_roadblock.png'), label + ': rendered art l8_roadblock.png');
     await page.click('#tile-0-2');                       /* MOVE N onto H_A */
-    await page.waitForSelector('#btn-serve', { timeout: 8000 });
+    await page.waitForSelector('.tile.serve-target', { timeout: 8000 });   /* serving = tapping the household tile */
     const wrongTapShrugged = await page.evaluate(() => {
         const before = document.getElementById('pawn').style.left;
         document.getElementById('tile-1-1').click();     /* MOVE illegal under urgency */
         return document.getElementById('pawn').style.left === before;
     });
     ok(wrongTapShrugged, label + ': urgency rule blocks moving off the need-3 tile');
-    await page.click('#btn-serve');
+    await page.click('.tile.serve-target');
     await page.waitForSelector('#result-overlay.open', { timeout: 8000 });
     const resultTitle = await page.textContent('#result-title');
     ok(resultTitle.length > 0, label + ': Act 1 result shown (' + resultTitle.trim() + ')');

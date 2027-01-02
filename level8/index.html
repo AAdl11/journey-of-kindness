@@ -51,7 +51,11 @@ button { min-height: 44px; min-width: 44px; }
 .lang-btn.active { background: linear-gradient(135deg,#f59e0b,#f97316); color: #fff; }
 
 /* ═══ HUD ═══ */
-.hud { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; margin: 8px 0 4px; }
+.hud { display: flex; gap: 8px; flex-wrap: nowrap; justify-content: center; align-items: center; margin: 6px 8px 4px; }
+.hud-act { color: #fde68a; font-weight: 700; font-size: .78rem; text-shadow: 0 1px 3px rgba(0,0,0,.8); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-key { font-size: 1rem; white-space: nowrap; }
+.goal-btn { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(251,191,36,.6); background: rgba(15,23,42,.75); color: #fbbf24; font-weight: 800; cursor: pointer; }
+.goal-line.tucked { display: none; }
 .hud-chip { background: rgba(15,23,42,.75); color: #fbbf24; border: 1px solid rgba(251,191,36,.4); border-radius: 30px; padding: 6px 14px; font-weight: 700; font-size: .9rem; }
 .narrator { min-height: 52px; max-width: 620px; width: calc(100% - 24px); background: rgba(15,23,42,.85); color: #f1f5f9; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 10px 14px; margin: 6px auto; font-size: 1rem; line-height: 1.5; }
 
@@ -61,6 +65,13 @@ button { min-height: 44px; min-width: 44px; }
 .tile { position: relative; width: var(--tile); height: var(--tile); border: 1px solid rgba(255,255,255,.32); background: rgba(30,41,59,.46); display:flex; align-items:center; justify-content:center; }
 .tile.dead { background: rgba(0,0,0,.45); }
 .tile.tap-target { background: rgba(251,191,36,.28); cursor: pointer; animation: pulseGlow 1.6s infinite; }
+.tile.serve-target::after { content: none; }
+.serve-badge { position: absolute; z-index: 35; left: 50%; bottom: 2px; transform: translateX(-50%); background: #f59e0b; color: #1c1917; font-weight: 800; font-size: calc(var(--tile) * .24); line-height: 1; padding: 3px 6px; border-radius: 10px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.visit-badge { position: absolute; z-index: 36; right: 2px; top: 2px; background: rgba(14,116,144,.95); color: #ecfeff; font-weight: 800; font-size: calc(var(--tile) * .22); line-height: 1; padding: 3px 5px; border-radius: 8px; pointer-events: none; }
+.visit-badge.top { background: #0ea5e9; outline: 2px solid #e0f2fe; }
+.visit-badge.mine { box-shadow: 0 0 0 2px #fbbf24; }
+.edge-bar.fresh, .house.fresh { animation: freshHit .9s ease-out 2; }
+@keyframes freshHit { 0% { filter: drop-shadow(0 0 0 rgba(248,113,113,0)); } 40% { filter: drop-shadow(0 0 12px rgba(248,113,113,1)) saturate(1.6); } 100% { filter: drop-shadow(0 3px 5px rgba(0,0,0,.7)); } }
 .tile.tap-target::after { content: '👣'; position: absolute; font-size: calc(var(--tile) * .3); opacity: .9; }
 .house { position: absolute; inset: 3%; border-radius: 12px; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.58)); }
 .house-art { position: absolute; inset: 0; background: url('assets/images/l8_house_marker_sheet.png') no-repeat; background-size: 200% 100%; }
@@ -73,9 +84,12 @@ button { min-height: 44px; min-width: 44px; }
 .edge-bar.predictable { cursor: pointer; outline: 3px dashed #f87171; outline-offset: 2px; filter: saturate(1.25) drop-shadow(0 0 9px rgba(248,113,113,.95)); }
 .fog-veil { position: absolute; inset: 0; z-index: 40; background: transparent url('assets/images/l8_fog_overlay.png') center/100% 100% no-repeat; pointer-events: none; display: none; border-radius: 20px; }
 .fog-veil.on { display: block; }
-.totem { display: flex; align-items: center; gap: 6px; background: rgba(30,41,59,.9); color: #cbd5e1; padding: 6px 12px; border-radius: 30px; border: 1px solid rgba(148,163,184,.4); font-size: .85rem; font-weight: 700; }
-.totem.acting { animation: pulseGlow 1s infinite; color: #f87171; }
-.totem-art { width: 38px; height: 38px; flex: 0 0 38px; background: url('assets/images/l8_engine_totem_sheet.png') left center/200% 100% no-repeat; filter: drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
+.totem { display: flex; align-items: center; gap: 4px; color: #cbd5e1; font-size: .78rem; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.8); min-width: 0; }   /* a status, not a button: no pill, no border */
+.totem-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.totem.acting { color: #fca5a5; }
+.totem.acting .totem-art { animation: totemNudge .5s ease-in-out infinite; }
+@keyframes totemNudge { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.totem-art { width: 30px; height: 30px; flex: 0 0 30px; background: url('assets/images/l8_engine_totem_sheet.png') left center/200% 100% no-repeat; filter: drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
 .totem.acting .totem-art { background-position: right center; }
 
 .action-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 4px 8px 10px; }
@@ -100,7 +114,8 @@ button { min-height: 44px; min-width: 44px; }
 .branch-head.wrong::before { content: '❌ '; }
 
 /* ═══ Engineer view (button-toggled panel) ═══ */
-.engineer { width: calc(100% - 16px); max-width: 620px; margin: 6px auto 90px; }
+/* a sheet above the bottom bar: it scrolls by itself and never lengthens the page */
+.engineer { position: fixed; left: 50%; transform: translateX(-50%); bottom: 64px; width: calc(100% - 16px); max-width: 620px; max-height: calc(100vh - 150px); overflow-y: auto; margin: 0; z-index: 1090; }
 .engineer-body { display: none; background: rgba(15,23,42,.92); color: #cbd5e1; border: 1px solid rgba(148,163,184,.3); border-radius: 14px; padding: 14px; font-size: .85rem; }
 .engineer-body.open { display: block; }
 .engineer-body table { width: 100%; border-collapse: collapse; margin-top: 6px; }
@@ -138,7 +153,15 @@ button { min-height: 44px; min-width: 44px; }
   .controls, .home-btn { position: absolute; }
   .bottom-nav { flex-wrap: nowrap; align-items: center; left: 8px; right: 8px; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
   .bottom-nav button { flex: 0 1 auto; line-height: 1.25; }
-  .bottom-nav button:last-child { flex-shrink: 0; white-space: nowrap; }
+  .bottom-nav button:last-child { flex-shrink: 1; }
+  .engineer { max-height: calc(100svh - 150px); }
+  .hud-act { display: none; }
+  .narrator { min-height: 0; }
+  #screen-act.active { padding-bottom: 62px; }
+  .totem-name { display: none; }
+  .board-wrap { width: fit-content; }
+  .compare-line { padding: 6px 10px; }
+  .narrator { padding: 8px 12px; margin: 4px auto; }
 }
 /* ═══ Phone landscape ═══ */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -200,13 +223,14 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ ACT BOARD (Acts 1 & 3) ═══ -->
 <div id="screen-act" class="screen bg-grove" style="padding: 58px 0 80px;">
-  <p class="goal-line" id="goal-line" role="note"></p>
-  <div class="hud">
-    <span class="hud-chip" id="hud-act"></span>
-    <span class="hud-chip" id="hud-time"></span>
-    <span class="hud-chip" id="hud-served"></span>
-    <span class="totem" id="totem" data-asset-totem="assets/images/l8_engine_totem_sheet.png"><span class="totem-art" aria-hidden="true"></span><span data-str="engineTotem"></span></span>
+  <div class="hud" id="hud">
+    <span class="hud-act" id="hud-act"></span>
+    <span class="hud-chip hud-key" id="hud-time"></span>
+    <span class="hud-chip hud-key" id="hud-served"></span>
+    <span class="totem" id="totem" role="img" data-asset-totem="assets/images/l8_engine_totem_sheet.png"><span class="totem-art" aria-hidden="true"></span><span class="totem-name" data-str="engineTotem"></span></span>
+    <button class="goal-btn" id="btn-goal" onclick="toggleGoal()">?</button>
   </div>
+  <p class="goal-line" id="goal-line" role="note"></p>
   <p class="narrator" id="narrator" role="status" aria-live="polite"></p>
   <p class="compare-line" id="pick-line" role="status" aria-live="polite" style="display:none"></p>
   <div class="board-wrap" id="board-wrap">
@@ -260,7 +284,7 @@ button { min-height: 44px; min-width: 44px; }
 <div class="overlay-panel" id="result-overlay">
   <div class="card-dark fade-in-up" style="text-align:center;">
     <h2 id="result-title" style="color:#fbbf24; font-size:1.35rem; margin-bottom:10px;"></h2>
-    <p id="result-body" style="line-height:1.65; text-align:left; margin-bottom:16px;"></p>
+    <p id="result-body" style="line-height:1.65; text-align:left; margin-bottom:16px; white-space:pre-line;"></p>
     <div id="result-actions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
   </div>
 </div>
@@ -279,7 +303,6 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ Engineer view (collapsed by default) ═══ -->
 <div class="engineer" id="engineer">
-  <button class="btn-secondary" style="width:100%;" id="btn-engineer" onclick="toggleEngineer()"><span class="gate-lock" aria-hidden="true"></span><span data-str="engineerView"></span></button>
   <p id="engineer-lock" class="engineer-lock" role="status" style="display:none;text-align:center;color:#fde68a;font-size:.85rem;margin:6px 0 0;"></p>
   <div class="engineer-body" id="engineer-body">
     <p><b data-str="engineerIters"></b></p>
@@ -297,6 +320,7 @@ button { min-height: 44px; min-width: 44px; }
 <div class="bottom-nav" id="bottom-nav" style="display:none;">
   <button id="btn-replay-demo" onclick="replayDemo()" data-str="replayDemo" style="display:none;"></button>
   <button onclick="restartAct()" data-str="restartAct"></button>
+  <button id="btn-engineer" onclick="toggleEngineer()"><span class="gate-lock" aria-hidden="true"></span><span data-str="engineerView"></span></button>
 </div>
 
 <script src="engine.js"></script>
@@ -325,6 +349,8 @@ let mctsIters = TEST_MODE ? 100 : 500;
 let started = false, finished = false;
 let pendingPredict = null;                /* set while awaiting the Act-1 prediction */
 let act3Pick = null;                      /* Act 3: the latest move the player chose, set beside the simulations run after it */
+let act3Stats = { steps: 0, same: 0, exact: 0, mineBest: 0, ghostBest: 0 };   /* Act 3: this run's own tally, shown on the result card */
+let lastEngineSaid = '';                   /* the Engine's last move, in words, kept in the next turn line */
 let act3Busy = false;                     /* Act 3: a chosen move is being shown, then applied */
 let lastMcts = null;                      /* latest rehearsal, for follow-tracking + Engineer table */
 /* 12/28 A7: once few enough time units are left, the same position is also solved by full Minimax
@@ -442,8 +468,11 @@ function toggleEngineer() {
   }
   document.getElementById('engineer-body').classList.toggle('open');
 }
+function toggleGoal() { document.getElementById('goal-line').classList.toggle('tucked'); fitBoard(); }
+function tuckGoal() { const g = document.getElementById('goal-line'); if (!g.classList.contains('tucked')) { g.classList.add('tucked'); } }
 function setGoal(id, key) {
   const el = document.getElementById(id);
+  el.classList.remove('tucked');
   if (!key) { el.style.display = 'none'; delete el.dataset.str; el.textContent = ''; return; }
   el.style.display = '';
   el.dataset.str = key;
@@ -484,6 +513,7 @@ function startAct1() {
   act3Pick = null; act3Busy = false; renderPick();
   document.getElementById('action-bar').style.minHeight = '';
   pawnFrame = 0; clearPrediction(); awaitingPlayer = false;
+  fitShrink = 0; lastEngineSaid = '';
   document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A1F');
   const scr = document.getElementById('screen-act');
@@ -596,8 +626,10 @@ function startAct3() {
   cancelDemo();
   actToken++;
   phase = 'act3'; ply = 0; lastMcts = null; act3Pick = null; act3Busy = false; awaitingPlayer = false;
+  act3Stats = { steps: 0, same: 0, exact: 0, mineBest: 0, ghostBest: 0 };
   clearCompare();
   pawnFrame = 0; clearPrediction();
+  fitShrink = 0; lastEngineSaid = '';
   document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A3');
   const scr = document.getElementById('screen-act');
@@ -606,7 +638,7 @@ function startAct3() {
   tryAsset(scr);
   showScreen('screen-act');
   setGoal('goal-line', 'goalAct3');
-  document.getElementById('action-bar').style.minHeight = '58px';   /* the bar keeps its place between turns, so the page does not jump */
+  document.getElementById('action-bar').style.minHeight = '52px';   /* the bar keeps its place between turns, so the page does not jump */
   updateDemoButton();
   renderBoard(); renderHud();
   narrate(t('act3Brief'));
@@ -614,11 +646,60 @@ function startAct3() {
 }
 
 /* ── board rendering ───────────────────────────────────────────────────── */
+let fitShrink = 0;   /* px taken off each tile so the act fits one screen; reset when an act starts */
 function tileSize() {
   const n = G.n;
   const w = Math.min(document.documentElement.clientWidth - 28, 560);
   const h = Math.floor(window.innerHeight * (window.innerHeight < 620 ? 0.5 : 0.44));
-  return Math.max(44, Math.floor(Math.min(w / n, h / n)));
+  return Math.max(44, Math.floor(Math.min(w / n, h / n)) - fitShrink);
+}
+/* One screen: status, turn line, board and buttons are all visible together, above the
+   bottom bar. If they are not, the board gives up a few pixels per tile (never below 44). */
+function fitBoard() {
+  if (typeof requestAnimationFrame !== 'function' || !G) return;
+  requestAnimationFrame(function () {
+    const nav = document.getElementById('bottom-nav');
+    const navOn = nav && nav.style.display !== 'none' && nav.getBoundingClientRect().height > 0;
+    const floor = (navOn ? nav.getBoundingClientRect().top : window.innerHeight) - 6;
+    const chips = document.getElementById('predict-chips').getBoundingClientRect();
+    const bar = document.getElementById('action-bar').getBoundingClientRect();
+    const over = Math.max(Math.max(bar.bottom, chips.bottom) + window.scrollY - floor,
+      document.documentElement.scrollHeight - window.innerHeight);   /* nothing left to scroll to */
+    if (over <= 0) return;
+    const before = tileSize();
+    fitShrink += Math.ceil(over / G.n);
+    if (tileSize() === before) {                 /* already at the 44 px floor */
+      fitShrink -= Math.ceil(over / G.n);
+      tuckGoal();                                /* last resort on the shortest phones: the goal folds into the ? button */
+      return;
+    }
+    const marks = boardMarks();
+    renderBoard();
+    restoreMarks(marks);
+    fitBoard();   /* check once more; ends when it fits, or at the floor with the goal folded */
+  });
+}
+/* the lit tiles are drawn onto the board after renderBoard; keep them across a refit */
+function boardMarks() {
+  return Array.prototype.map.call(document.querySelectorAll('.tile.tap-target'), function (el) {
+    return { id: el.id, dir: el.dataset.dir || '', serve: el.classList.contains('serve-target') };
+  });
+}
+function restoreMarks(marks) {
+  marks.forEach(function (m) {
+    const el = document.getElementById(m.id); if (!el) return;
+    el.classList.add('tap-target'); if (m.dir) el.dataset.dir = m.dir;
+    if (m.serve) markServe(el);
+  });
+}
+function markServe(el) {
+  el.classList.add('tap-target', 'serve-target');
+  const h = ENGINE.householdAt(G, G.pos[0], G.pos[1]);
+  const b = document.createElement('span');
+  b.className = 'serve-badge';
+  b.textContent = fmt('serveBadgeFmt', h ? ENGINE.serveCost(G, h) : 1);
+  el.appendChild(b);
+  el.setAttribute('aria-label', t('serveHere'));
 }
 function edgeParts(key) { const p = key.split('|'); return [p[0].split(',').map(Number), p[1].split(',').map(Number)]; }
 
@@ -712,21 +793,18 @@ function beginMaxTurn() {
   }
   const bar = document.getElementById('action-bar');
   bar.innerHTML = '';
-  if (canServe) {
-    const b = document.createElement('button');
-    b.className = 'btn-primary'; b.id = 'btn-serve';
-    b.textContent = t('serveHere');
-    b.onclick = () => playerAction({ type: 'SERVE' });
-    bar.appendChild(b);
-  }
+  /* serving is a tap on the household you stand on, like moving is a tap on a lit tile */
+  if (canServe) markServe(document.getElementById('tile-' + G.pos[0] + '-' + G.pos[1]));
   const w = document.createElement('button');
   w.className = 'btn-secondary'; w.id = 'btn-wait';
   w.textContent = t('wait');
   w.onclick = () => playerAction({ type: 'WAIT' });
   bar.appendChild(w);
-  narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? 'pickFirst' : 'yourTurn')));
+  const turnMsg = moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? (act3Stats.steps === 0 ? 'pickFirst' : 'pickNext') : 'yourTurn'));
+  /* what the Engine just did stays in the turn line, so the player can read it */
+  narrate(lastEngineSaid ? fmt('turnAfterFmt', lastEngineSaid, turnMsg) : turnMsg);
   awaitingPlayer = true;
-  if (phase === 'act3') settleAct3(); else keepAboveNav(bar);
+  fitBoard();
   /* Act 3: nothing is simulated until the player has chosen (see pickAct3) */
 }
 function onTileTap(r, c) {
@@ -735,6 +813,7 @@ function onTileTap(r, c) {
   const el = document.getElementById('tile-' + r + '-' + c);
   if (!el) return;
   if (!el.classList.contains('tap-target')) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); return; }
+  if (el.classList.contains('serve-target')) return playerAction({ type: 'SERVE' });
   playerAction({ type: 'MOVE', dir: el.dataset.dir });
 }
 function playerAction(action) {
@@ -745,6 +824,7 @@ function playerAction(action) {
 function commitAction(action) {
   if (pendingPredict || demoActive) return;
   awaitingPlayer = false;
+  tuckGoal();
   pawnFrame = action.type === 'MOVE' ? 1 + (ply % 4) : (action.type === 'SERVE' ? 5 : 0);
   if (phase === 'act3' && lastMcts) {
     const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
@@ -771,23 +851,6 @@ function beginMinTurn() {
   const nonPass = legal.filter(a => a.type !== 'PASS');
   if (phase === 'act1' && nonPass.length > 0) return askPrediction(legal);
   engineReply();
-}
-/* Act 3 on a phone: keep the choice line, the board and the buttons in one view.
-   One direct scroll per turn (no smooth scrolling, so calls cannot pile up). */
-function settleAct3() {
-  if (typeof requestAnimationFrame !== 'function') return;
-  requestAnimationFrame(function () {
-    const nav = document.getElementById('bottom-nav');
-    const navOn = nav && nav.style.display !== 'none' && nav.getBoundingClientRect().height > 0;
-    const floor = (navOn ? nav.getBoundingClientRect().top : window.innerHeight) - 8;
-    const bar = document.getElementById('action-bar').getBoundingClientRect();
-    const nar = document.getElementById('narrator').getBoundingClientRect();
-    const pickEl = document.getElementById('pick-line');
-    if (nar.top >= 0 && bar.bottom <= floor) return;                 /* already in one view */
-    let top = nar.top;
-    if (bar.bottom - nar.top > floor - 6 && pickEl && pickEl.style.display !== 'none') top = pickEl.getBoundingClientRect().top;
-    window.scrollTo({ top: Math.max(0, window.scrollY + top - 6), behavior: 'auto' });
-  });
 }
 function keepAboveNav(el) {
   /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
@@ -849,11 +912,22 @@ function engineReply(predicted) {
     } else {
       narrate(fmt('engineDidFmt', engineMoveName(action)));
     }
+    lastEngineSaid = fmt('engineDidFmt', engineMoveName(action));
+    const edgesBefore = Object.keys(G.closedTemp), delayedBefore = G.households.filter(h => h.delay > 0).map(h => h.id);
     G = ENGINE.apply(G, action);
     ply++;
     pawnFrame = 0;
     document.getElementById('totem').classList.remove('acting');
     renderBoard(); renderHud();
+    /* the change is marked where it happened: the new roadblock, or the delayed household */
+    Object.keys(G.closedTemp).filter(k => edgesBefore.indexOf(k) < 0).forEach(function (k) {
+      const bar = Array.prototype.filter.call(document.querySelectorAll('.edge-bar'), x => x.dataset.edge === k)[0];
+      if (bar) bar.classList.add('fresh');
+    });
+    G.households.filter(h => h.delay > 0 && delayedBefore.indexOf(h.id) < 0).forEach(function (h) {
+      const hs = document.querySelector('#tile-' + h.pos[0] + '-' + h.pos[1] + ' .house');
+      if (hs) hs.classList.add('fresh');
+    });
     setTimeout(() => { if (token === actToken) beginMaxTurn(); }, predicted !== undefined && !REDUCED ? 1200 : 120);
   }, REDUCED ? 20 : 600);
 }
@@ -885,7 +959,7 @@ function onTerminal() {
     track('level_complete', { utility: u, iters: mctsIters });
     saveProgress({ completed: true, utility: u, completedAt: Date.now() });
     openResult(u > 0 ? t('act3WinTitle') : t('act3EndTitle'),
-      fmt('act3WinBodyFmt', u),
+      act3Report(u),
       [[t('nextFinish'), function () { closeResult(); document.getElementById('bottom-nav').style.display = 'none'; document.getElementById('btn-pause').style.display = 'none'; showScreen('screen-finish'); tryAsset(document.getElementById('screen-finish')); }, 'btn-primary'],
        [t('playAgain'), function () { closeResult(); startAct3(); }, 'btn-secondary'],
        [t('levelMenu'), goMenu, 'btn-secondary']]);
@@ -1141,12 +1215,47 @@ function showOrderingToggle() {
 }
 
 /* ── Act 3 ghost rehearsals ────────────────────────────────────────────── */
-function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
+function clearGhosts() {
+  document.querySelectorAll('.ghost').forEach(g => g.remove());
+  document.querySelectorAll('.visit-badge').forEach(g => g.remove());
+  const w = document.getElementById('btn-wait'); if (w && w.dataset.base) w.textContent = w.dataset.base;
+}
+/* How often each move was tried, written on the board where the move goes (and on the
+   wait button), so the comparison is seen, not read. */
+function drawCounts(result, mine) {
+  const dirVec = { N: [-1, 0], E: [0, 1], S: [1, 0], W: [0, -1] };
+  const maxV = Math.max.apply(null, result.rootActions.map(a => a.visits).concat([1]));
+  result.rootActions.forEach(function (ra) {
+    const isMine = sameAction(ra.action, mine);
+    if (ra.action.type === 'WAIT') {
+      const w = document.getElementById('btn-wait');
+      if (w) { w.dataset.base = w.dataset.base || w.textContent; w.textContent = fmt('waitCountFmt', w.dataset.base, ra.visits); }
+      return;
+    }
+    let r = G.pos[0], c = G.pos[1];
+    if (ra.action.type === 'MOVE') { r += dirVec[ra.action.dir][0]; c += dirVec[ra.action.dir][1]; }
+    const el = document.getElementById('tile-' + r + '-' + c); if (!el) return;
+    const b = document.createElement('span');
+    b.className = 'visit-badge' + (ra.visits === maxV ? ' top' : '') + (isMine ? ' mine' : '');
+    b.textContent = ra.visits;
+    el.appendChild(b);
+  });
+}
+/* Result card of Act 3: the numbers of this run, then one closing line. */
+function act3Report(u) {
+  const k = act3Stats;
+  const served = G.households.filter(h => h.served).length;
+  const urgent = G.households.filter(h => h.need === 3);
+  const lines = [fmt('reportScoreFmt', u, served, G.households.length), fmt('reportUrgentFmt', urgent.filter(h => h.served).length, urgent.length), fmt('reportSameFmt', k.steps, k.same)];
+  if (k.exact > 0) lines.push(fmt('reportExactFmt', k.exact, k.mineBest, k.ghostBest));
+  lines.push(t('reportClose'));
+  return lines.join('\n');
+}
 function sameAction(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 /* Act 3 loop, one tap per step: the player chooses; only then do the ghost
    volunteers simulate; the choice is set beside the simulations in one line,
    and the chosen move is played. Nothing is shown before the choice. */
-const PICK_SHOW_MS = 650;
+const PICK_SHOW_MS = 900;
 function pickAct3(action) {
   if (act3Busy || ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
   act3Busy = true; awaitingPlayer = false;
@@ -1169,8 +1278,14 @@ function pickAct3(action) {
       act3Pick.exact = true;
       act3Pick.worst = SEARCH.minimax(ENGINE.apply(G, action)).value;   /* computed, never typed */
       act3Pick.mmAction = lastCompare.mmAction; act3Pick.mmValue = lastCompare.mmValue;
+      act3Stats.exact++;
+      if (act3Pick.worst === lastCompare.mmValue) act3Stats.mineBest++;
+      if (lastCompare.mctsValue === lastCompare.mmValue) act3Stats.ghostBest++;
     }
+    act3Stats.steps++;
+    if (act3Pick.same) act3Stats.same++;
     drawGhosts(lastMcts);
+    drawCounts(lastMcts, action);
     renderPick();
     setTimeout(function () {
       act3Busy = false;
