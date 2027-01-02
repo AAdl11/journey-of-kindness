@@ -2,6 +2,62 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（二十九）：交接板第八關第二批做完
+這一則接在回報（二十八）上面，最新的在最上面。候選分支的遊戲程式最新是 64235c3，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 19:17 的話：「交接板最上面有新的一則「1/2 18:50 第八關第二批」（必修）。照做，做完給我第八關新預覽連結，先不合併。」
+
+一、套用（64235c3）
+L8_batch2_0102.txt 從 Drive 下載，38214 bytes，SHA-256 4698abfe…461d，和交接板一樣。在 b4d3cc7 上 git apply，動 level8/index.html、level8/strings.js、tests/l8-demo.test.cjs、tests/l8-pick-first.test.cjs、tools/l8_playwright_check.js。補丁照原樣提交，沒有改遊戲的字或程式。
+
+二、測試和閘門（交接板 a）
+全部測試（含 l8-pick-first 37 項、l8-demo）、三個 gate、第四、五、六、八關檢查都過；第一關不變量全真；l1-dojo-browser 補 Tailwind、等待放寬到 60 秒 86 項全過（實測）。
+tools/l8_playwright_check.js（明覺改過第二幕那一段）用本機 Chromium 跑：直式 390×844 和橫式 844×390 共 70 項全過，不用改（實測）。
+
+三、第二幕新題目（實測，三語）
+出題：「你已經知道「往右」最壞也有 4 分。現在看「原地等待」：看了 16 個未來，就確定它比不上 4 分。還剩 27 個未來，還要看完嗎？」兩顆按鈕「不用看了」「還要看完」。
+答完：「「原地等待」這條路有 43 個未來，Alpha-Beta 只看了 16 個。答案一樣：「往右」，最壞 4 分。」加上「一旦手上已有夠好的計畫，更差的分枝就不必再看。」16 加 27 等於 43，數字前後一致。按鈕只剩「第三幕」一顆；排序比較在「看它怎麼算」面板裡。
+
+四、交接板 b：樹的可視高度和剪枝看不看得出來（實測；截圖在 screens/l8_batch2_0102/）
+樹的捲動窗高度（px），第一幕的樹／第二幕出題／第二幕答完：
+　360×640：中 200／148／110，英 206／131／110，西 155／110／110
+　360×676：中 237／184／130，英 243／167／125，西 192／122／110
+　360×728：中 289／236／182，英 295／219／177，西 244／174／147
+　390×844：中 388／352／319，英 388／335／314，西 388／335／329
+　412×915：三語 421／406 到 421／401 到 413
+　顏色說明在 360×640 西文出題時、360×640 三語答完、360×676 西文答完時讓位不顯示。所有大小三語：題目、兩顆按鈕、樹、縮放鈕、「第三幕」都在畫面內，頁面可捲 0，沒有 JS 錯誤。明覺量到 360×640 英西答完 9px，我量到 0。
+看不看得出變灰：
+　360×640 和 360×676（樹窗 110 到 130px）：看不出來。窗裡只看得到最上面的根節點和幾條線，下面被「＋／－／跳過動畫」三顆縮放鈕蓋住，剪掉的分枝和 ✂️ 都在窗外，要自己在窗裡捲動才看得到（截圖 b-anim-360x640-zh、b-anim-360x676-zh）。
+　360×728（約 180px）：看得到根節點下兩層，✂️ 要捲才看到。
+　390×844（約 320px）和 412×915（約 400px）：看得到三層、✂️ 和變灰的分枝（截圖 b-done-390x844-zh）。
+　所以 676 高以下的手機，第二幕最重要的「剪掉」畫面實際上看不到。另外縮放鈕是疊在樹窗下半部上面，再佔掉約 50px。
+
+五、交接板 c：示範播放時（實測）
+五種直式大小（360×640、360×676、360×728、390×844、412×915）三語，示範播放時時間、旁白、棋盤都在畫面內，頁面可捲 0（上一輪 360×640 英西超出 26px，這次修好）。之後的猜測鈕、服務那一格也都在畫面內；沒有 JS 錯誤。
+
+六、交接板 d：金幣和進階實驗（360×640；實測，截圖 dcoin-*）
+　0 枚：「看它怎麼算」人人打得開，按鈕上沒有鎖；面板最下面「🧪 進階實驗」四顆（100、500、1500、3000）都是 disabled，上面一行「🔒 Opens at 5 coins. You have 0.」（西文「Se abre con 5 monedas. Tienes 0.」）在面板裡看得到，不再被底部按鈕列擋住；按 3000 沒有作用，次數還是 500。
+　5 枚：四顆都按得動；按 3000 後關掉面板，第三幕點一步，藍色那一行變成「幽靈志工走最多次的也是這一步（3000 次裡 982 次）」，英文「(982 of 3000)」；棋盤上各格的次數加起來 2585，其餘在原地等待按鈕上（截圖 dcoin3000-en）。
+　面板打開時頁面可捲 0。
+
+七、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. prunePromptFmt｜你已經知道「{0}」最壞也有 {1} 分。現在看「{2}」：看了 {3} 個未來，就確定它比不上 {1} 分。還剩 {4} 個未來，還要看完嗎？｜You already know "{0}" guarantees {1}. Now look at "{2}": after {3} futures, it is certain to do worse than {1}. There are {4} futures left. Do they still need checking?｜Ya sabes que "{0}" garantiza {1}. Ahora mira "{2}": después de {3} futuros, es seguro que queda por debajo de {1}. Quedan {4} futuros. ¿Hace falta revisarlos?
+2. pruneStop｜不用看了｜No need｜No hace falta
+3. pruneKeep｜還要看完｜Check them all｜Revisarlos todos
+4. pruneResultFmt｜「{0}」這條路有 {1} 個未來，Alpha-Beta 只看了 {2} 個。答案一樣：「{3}」，最壞 {4} 分。｜"{0}" has {1} futures. Alpha-Beta checked {2}. The answer is the same: "{3}", worst case {4}.｜"{0}" tiene {1} futuros. Alfa-beta revisó {2}. La respuesta es la misma: "{3}", peor caso {4}.
+5. goalAct2｜🎯 目標：決定剩下的未來還要不要看完。選哪一個，都能進入第三幕。｜🎯 Goal: decide whether the rest still needs checking. Either choice opens Act 3.｜🎯 Meta: decide si hace falta revisar el resto. Cualquier elección abre el Acto 3.
+6. engineerIters｜🧪 進階實驗：每一步讓幽靈志工預演幾個未來｜🧪 Advanced experiment: how many futures the ghost volunteers try per move｜🧪 Experimento avanzado: cuántos futuros prueban los voluntarios fantasma por paso
+7. restartAct、replayDemo｜↻ 重來、🎬 示範｜↻ Restart、🎬 Demo｜↻ Reiniciar、🎬 Demo
+8. reportSameFmt（英西改寫，中文不變）｜—｜Your move matched the ghost volunteers' most-tried move in {1} of {0} steps.｜Tu paso coincidió con el más probado por los voluntarios fantasma en {1} de {0} pasos.
+9. reportExactFmt（英西改寫，中文不變）｜—｜The last {0} steps were checked in full. Best move found: you {1} of {0}, ghost volunteers {2} of {0}.｜Los últimos {0} pasos se revisaron por completo. Mejor paso encontrado: tú {1} de {0}, voluntarios fantasma {2} de {0}.
+刪掉的 prunePrompt、pruneBranchFmt、act2Brief 三語都不再出現（讀碼）。
+
+八、截圖（claude/jok-screens 分支 960fb7a，screens/l8_batch2_0102/，共 10 張）
+b-anim-360x640-zh、b-anim-360x676-zh（樹窗太小，只看到根節點）、b-done-360x640-en／es、b-done-360x728-zh、b-done-390x844-zh、b-done-412x915-zh（看得到 ✂️ 和變灰）、dcoin-en-0（鎖住和提示）、dcoin-en-5、dcoin3000-en。
+
+九、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/64235c3f0d7d063bb6ac98225e0d9c3414be8c7d/level8/index.html
+
 ## 1/2 空海回報（二十八）：交接板第八關「一個螢幕看全景」第一批做完
 這一則接在回報（二十七）上面，最新的在最上面。候選分支的遊戲程式最新是 a2d77e2，PR #31 跟上，沒有合併，main 還是 1af569a。
 
