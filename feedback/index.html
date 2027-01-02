@@ -31,6 +31,7 @@
                     <p class="eyebrow" data-i18n="eyebrow"></p>
                     <h1 id="page-title" data-i18n="title"></h1>
                     <p class="intro" data-i18n="intro"></p>
+                    <div class="jok-coin-slot" style="margin-top:8px;"></div>
                 </div>
             </div>
 
@@ -117,5 +118,15 @@
 
     <iframe name="feedbackTransport" id="feedback-transport" title="Feedback submission" hidden></iframe>
     <script src="app.js"></script>
+<script src="../assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: shared coin count on the passport page (outside the form)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, getLang: function () { return document.documentElement.lang || 'en'; } });
+    });
+});
+</script>
 </body>
 </html>

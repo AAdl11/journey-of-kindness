@@ -16,6 +16,26 @@ const homeConfigCount = count(homepage, new RegExp(`gtag\\('config','${measureme
 if (homeLoaderCount !== 1) failures.push(`index.html: expected one GA4 loader, found ${homeLoaderCount}`);
 if (homeConfigCount !== 1) failures.push(`index.html: expected one GA4 config, found ${homeConfigCount}`);
 
+// Gallery and outro are part of the journey too: same single tag, no foreign IDs.
+const extraPages = [
+  { rel: 'gallery.html', events: [] },
+  { rel: 'outro.html', events: ['journey_complete'] },
+];
+const extraRows = [];
+for (const page of extraPages) {
+  const html = fs.readFileSync(path.join(root, page.rel), 'utf8');
+  const loaderCount = count(html, new RegExp(`googletagmanager\\.com/gtag/js\\?id=${measurementId}`, 'g'));
+  const configCount = count(html, new RegExp(`gtag\\('config','${measurementId}'\\)`, 'g'));
+  const foreignIds = [...new Set([...html.matchAll(/G-[A-Z0-9]{6,}/g)].map(m => m[0]).filter(id => id !== measurementId))];
+  if (loaderCount !== 1) failures.push(`${page.rel}: expected one GA4 loader, found ${loaderCount}`);
+  if (configCount !== 1) failures.push(`${page.rel}: expected one GA4 config, found ${configCount}`);
+  if (foreignIds.length) failures.push(`${page.rel}: foreign or placeholder measurement ID(s): ${foreignIds.join(', ')}`);
+  for (const ev of page.events) {
+    if (!new RegExp(`['"]${ev}['"]`).test(html)) failures.push(`${page.rel}: missing ${ev} event`);
+  }
+  extraRows.push(`${page.rel}: tag=${loaderCount === 1 && configCount === 1 && !foreignIds.length ? 'YES' : 'NO'}`);
+}
+
 for (let level = 1; level <= 8; level++) {
   const rel = `level${level}/index.html`;
   const file = path.join(root, rel);
@@ -44,6 +64,7 @@ for (let level = 1; level <= 8; level++) {
 }
 
 console.log(`HOME: tag=${homeLoaderCount === 1 && homeConfigCount === 1 ? 'YES' : 'NO'}`);
+extraRows.forEach(r => console.log(r));
 for (const row of rows) {
   console.log(
     `L${row.level}: tag=${row.loaderCount === 1 && row.configCount === 1 ? 'YES' : 'NO'} ` +
@@ -58,4 +79,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('\nGA4 GATE PASSED - homepage + 8 levels use one measurement ID; every level has a complete play lifecycle');
+console.log('\nGA4 GATE PASSED - homepage + gallery + outro + 8 levels use one measurement ID; every level has a complete play lifecycle');

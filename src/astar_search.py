@@ -99,7 +99,7 @@ class CommunityMap:
             ('garcia', "Mrs. Garcia's Home", 'Garcia 太太家', 7, 3, True, True, 'Mrs. Garcia'),
             ('johnson', "Mr. Johnson's Home", 'Johnson 先生家', 2, 5, True, True, 'Mr. Johnson'),
             ('chen', "Mrs. Chen's Home", '陳奶奶家', 8, 7, True, True, 'Mrs. Chen'),
-            ('school', 'John Muir Elementary', 'John Muir 小學', 4, 1, False, False, None),
+            ('school', 'An elementary school', '一所小學', 4, 1, False, False, None),
             ('clinic', 'Community Clinic', '社區診所', 6, 6, False, False, None),
         ]
         

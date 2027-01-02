@@ -109,7 +109,8 @@ const server=http.createServer((req,res)=>{
  check('existing hint leaves position and score unchanged',await page.evaluate(n=>gameState.steps===n,stepsBefore));
  for(const p of racePath.slice(1))await cell(p.x,p.y,'#astar-grid').click({force:true});
  check('Race earns third coin',(await state()).coins===3);
- check('Race writes best stars in original format',await page.evaluate(()=>localStorage.getItem('jok_l1_beststars')==='3'));
+ // 1/1 辛段：上面按過 A* 提示（astar-think-btn），getStars 規定用過提示最多兩顆星，所以寫入的是 2
+ check('Race writes best stars in original format',await page.evaluate(()=>localStorage.getItem('jok_l1_beststars')==='2'));
  check('Race scorecard is fixed 300x190',await page.locator('#dojo-race-card').evaluate(e=>{const r=e.getBoundingClientRect();return r.width===300&&r.height===190}));
  check('repeat moves after finish cannot duplicate results',await page.evaluate(()=>{const before=gameState.steps;movePlayer(6,5);return gameState.steps===before}));
  await layout('390 Race result');

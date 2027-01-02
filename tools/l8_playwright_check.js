@@ -6,7 +6,7 @@
      · zero page JS errors (third-party resource fetch failures excluded)
      · no horizontal clipping on any screen
      · complete scripted playthrough: Act 1 predict → tree, Act 2 prune +
-       ordering toggle, Act 3 ghost rehearsals → finish
+       ordering toggle, Act 3 pick first, then ghost rehearsals → finish
      · all ten approved art assets are rendered by their intended scene hooks
      · touch targets ≥ 44 px, Spanish selection never blank
 
@@ -57,6 +57,9 @@ async function playthrough(browser, viewport, label) {
 
     /* ── Act 1: optimal line with prediction ── */
     await page.click('#btn-start');
+    await page.waitForSelector('#btn-guide-go', { state: 'visible', timeout: 5000 });
+    await noOverflow(page, label + ' guide');
+    await page.click('#btn-guide-go');
     await page.waitForSelector('#tile-1-2.tap-target', { timeout: 5000 });
     await noOverflow(page, label + ' act1 board');
     const act1Art = await page.evaluate(() => ({
@@ -83,14 +86,14 @@ async function playthrough(browser, viewport, label) {
     });
     ok(roadArt.includes('l8_roadblock.png'), label + ': rendered art l8_roadblock.png');
     await page.click('#tile-0-2');                       /* MOVE N onto H_A */
-    await page.waitForSelector('#btn-serve', { timeout: 8000 });
+    await page.waitForSelector('.tile.serve-target', { timeout: 8000 });   /* serving = tapping the household tile */
     const wrongTapShrugged = await page.evaluate(() => {
         const before = document.getElementById('pawn').style.left;
         document.getElementById('tile-1-1').click();     /* MOVE illegal under urgency */
         return document.getElementById('pawn').style.left === before;
     });
     ok(wrongTapShrugged, label + ': urgency rule blocks moving off the need-3 tile');
-    await page.click('#btn-serve');
+    await page.click('.tile.serve-target');
     await page.waitForSelector('#result-overlay.open', { timeout: 8000 });
     const resultTitle = await page.textContent('#result-title');
     ok(resultTitle.length > 0, label + ': Act 1 result shown (' + resultTitle.trim() + ')');
@@ -105,50 +108,75 @@ async function playthrough(browser, viewport, label) {
 
     /* ── Act 2: prune prediction + reveal + ordering toggle ── */
     await page.click('#btn-to-act2');
-    await page.waitForSelector('#branch-0', { timeout: 5000 });
-    await page.click('#branch-0');                       /* predict a branch */
-    await page.waitForSelector('#btn-order-toggle', { timeout: 10000 });
+    await page.waitForSelector('#branch-stop', { timeout: 5000 });
+    await page.click('#branch-stop');                    /* answer: the rest need not be checked */
+    await page.waitForSelector('#btn-to-act3', { timeout: 10000 });
     const counter = await page.textContent('#tree-counter');
     ok(/68/.test(counter), label + ': explored-node counter shows 68 (' + counter.trim() + ')');
     const pruned = await page.$$eval('#tree-svg circle[opacity]', els => els.length);
     ok(pruned > 0, label + ': pruned branches visibly grayed (' + pruned + ' nodes)');
     const scissors = await page.evaluate(() => document.getElementById('tree-svg').textContent.includes('✂️'));
     ok(scissors, label + ': ✂️ marks the cutoffs');
+    await page.click('#btn-engineer');                   /* the ordering comparison now lives in "Show the math" */
+    await page.waitForSelector('#btn-order-toggle', { state: 'visible', timeout: 5000 });
     const t1 = await page.textContent('#btn-order-toggle');
     await page.click('#btn-order-toggle');
     const t2 = await page.textContent('#btn-order-toggle');
+    await page.click('#btn-engineer');                   /* close the panel again */
     ok(t1 !== t2 && /62/.test(t2), label + ': ordering toggle shows the second count (' + t2.trim() + ')');
 
-    /* ── Act 3: ghost rehearsals to terminal ── */
+    /* ── Act 3: one tap per step. The player picks, the ghost volunteers rehearse, the move is played (board 1/2 08:10) ── */
     await page.click('#btn-to-act3');
     await page.waitForSelector('#tile-2-2', { timeout: 5000 });
     await noOverflow(page, label + ' act3 board');
-    let sawGhost = false;
-    let sawGhostArt = false;
+    /* ?uitest=1 is REDUCED: the ghosts stay on screen only ~10 ms before the move is
+       played, too short to poll. Record every ghost the page draws instead. */
+    await page.evaluate(() => {
+        window.__l8Ghosts = { seen: 0, art: '' };
+        new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+            if (n.nodeType === 1 && n.classList.contains('ghost')) {
+                window.__l8Ghosts.seen++;
+                if (!window.__l8Ghosts.art) window.__l8Ghosts.art = getComputedStyle(n).backgroundImage;
+            }
+        }))).observe(document.getElementById('board'), { childList: true, subtree: true });
+    });
+    let ghostBeforePick = false;
+    let taps = 0, oneTapMoves = 0, pickLineShown = 0, ghostTurns = 0;
     for (let turn = 0; turn < 30; turn++) {
         const done = await page.$('#result-overlay.open');
         if (done) break;
         try {
-            await page.waitForSelector('#btn-follow', { timeout: 20000 });
+            await page.waitForSelector('#btn-wait:not([disabled])', { timeout: 20000 });
         } catch (e) {
             const finished = await page.$('#result-overlay.open');
             if (finished) break;
             throw e;
         }
-        /* Sample the rehearsal ghosts while they are still on screen: the very
-           next click runs playerAction(), which calls clearGhosts(). */
-        const ghostNow = await page.evaluate(() => {
-            const ghosts = document.querySelectorAll('.ghost');
-            return {
-                present: ghosts.length > 0,
-                backgroundImage: ghosts.length ? getComputedStyle(ghosts[0]).backgroundImage : '',
-            };
-        });
-        if (ghostNow.present) sawGhost = true;
-        if (ghostNow.backgroundImage.includes('l8_ghost_volunteer_sheet.png')) sawGhostArt = true;
-        await page.click('#btn-follow');
-        await page.waitForTimeout(250);
+        /* Before the player has chosen, nothing is simulated and no ghost is drawn. */
+        if (await page.$('.ghost')) ghostBeforePick = true;
+        const seenBefore = await page.evaluate(() => window.__l8Ghosts.seen);
+        const plyBefore = await page.evaluate(() => ply);
+        /* One tap per step: the first lit tile, otherwise wait. No second button. */
+        const tile = await page.$('.tile.tap-target');
+        if (tile) await tile.click(); else await page.click('#btn-wait');
+        taps++;
+        await page.waitForFunction(b => ply > b || !!document.querySelector('#result-overlay.open'), plyBefore, { timeout: 20000 });
+        oneTapMoves++;
+        const after = await page.evaluate(() => ({
+            seen: window.__l8Ghosts.seen,
+            line: (document.getElementById('pick-line') || {}).textContent || '',
+        }));
+        if (after.seen > seenBefore) ghostTurns++;
+        if (after.line.trim()) pickLineShown++;
+        await page.waitForTimeout(150);
     }
+    const ghosts = await page.evaluate(() => window.__l8Ghosts);
+    const sawGhost = ghosts.seen > 0;
+    const sawGhostArt = ghosts.art.includes('l8_ghost_volunteer_sheet.png');
+    ok(taps > 0 && oneTapMoves === taps, label + ': every Act 3 step is played with one tap (' + oneTapMoves + '/' + taps + ')');
+    ok(ghostTurns === taps, label + ': the ghost volunteers rehearse after every pick (' + ghostTurns + '/' + taps + ')');
+    ok(pickLineShown === taps, label + ': the pick line is shown after every step (' + pickLineShown + '/' + taps + ')');
+    ok(!ghostBeforePick, label + ': no ghost on the board before the player picks');
     ok(sawGhost, label + ': ghost volunteers rehearsed routes');
     ok(sawGhostArt, label + ': rendered art l8_ghost_volunteer_sheet.png');
     await page.waitForSelector('#result-overlay.open', { timeout: 30000 });

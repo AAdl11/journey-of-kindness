@@ -4,7 +4,7 @@
 
 - Entry point: `index.html`
 - Algorithm: First-Order Logic and the Closed-World Assumption (AIMA Chapters 8–9)
-- Story opening and Level 5-to-6 transition: the 2006 raw-rice incident at John Muir Elementary
+- Story opening and Level 5-to-6 transition: the 2006 raw-rice incident at an elementary school
 - Canonical transition: **Ataraxy Portico（靜心之門）**
 - Owner assets: 8 approved story images and 4 audio tracks
 - Mobile behavior: follows the protected `level1_STABLE_手機OK.html` contract
@@ -15,7 +15,7 @@
 ## Music acts
 
 1. Raw-rice narrative only: `rice_incident.mp3`. It starts from the explicit
-   **Start Story** tap, does not loop, and stops/reset at **25 Years Later**.
+   **Start Story** tap, does not loop, and stops/reset at **Years Later**.
 2. FOL Court / 「一念之間」: `funny-suspenseful-cartoon-style-music-336058.mp3`
 3. System misjudgment and bad ending: `bad-day-137530.mp3`
 4. Ataraxy Portico: `ataraxy-music.mp3`

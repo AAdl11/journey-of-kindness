@@ -72,7 +72,7 @@ assert.deepStrictEqual(unmarkedVisibleText, [], `player-visible text bypasses lo
 for (const spanish of [
   'Lógica de primer orden', 'JUICIO DEL SISTEMA', 'Verificación final de elegibilidad',
   'INVESTIGACIÓN FOL', 'Paso 1: Consultar Registered(Marcus)',
-  'HOJA DE ASISTENCIA A LA ORIENTACIÓN', 'Aprovecha el tiempo y valora el espacio.',
+  'HOJA DE ASISTENCIA A LA ORIENTACIÓN', 'Con el tiempo, podemos forjar un gran carácter',
   'Apreciar a los demás es dignificarnos a nosotros mismos.',
   'Maestra Cheng Yen, Aforismos Jing Si'
 ]) assert(html.includes(spanish), `Spanish player-facing text missing: ${spanish}`);
@@ -84,7 +84,7 @@ for (const key of ['query', 'result', 'analysis', 'hypothesis']) {
 assert(/function musicForScreen\(id\)[\s\S]*screen-opening'[\s\S]*music-opening/.test(html), 'raw-rice opening must map to the transition track');
 assert(/<audio id="music-opening"(?![^>]*\sloop\b)[^>]*rice_incident\.mp3/.test(html), 'raw-rice narrative track must not loop');
 assert(/onclick="startOpeningStory\(\)"/.test(html), 'opening must provide a direct mobile-safe gesture to start the raw-rice story music');
-assert(/id="openingContinueBtn"[^>]*display:\s*none/.test(html), '25 Years Later must remain hidden until the raw-rice story music starts');
+assert(/id="openingContinueBtn"[^>]*display:\s*none/.test(html), 'Years Later must remain hidden until the raw-rice story music starts');
 assert(/function startOpeningStory\(\)[\s\S]*playMusic\('music-opening'\)[\s\S]*openingContinueBtn/.test(html), 'opening story action must play rice_incident before revealing the transition');
 assert(/\['screen-judgment', 'screen-bad-ending'\]\.includes\(id\)\) return 'music-bad'/.test(html), 'system misjudgment and bad ending must map to bad-day music');
 assert(!/\[[^\]]*screen-objection[^\]]*\]\.includes\(id\)\) return 'music-bad'/.test(html), 'objection must return to FOL game music');
@@ -124,7 +124,8 @@ assert(openingSource, 'startOpeningStory implementation must be extractable for 
 const openingElements = {
   musicBtn: { textContent: '🔇', style: {} },
   openingStartBtn: { style: {} },
-  openingContinueBtn: { style: {} }
+  openingContinueBtn: { style: {} },
+  riceStory: { style: {} }
 };
 let playedMusic = null;
 const openingContext = {
@@ -136,7 +137,23 @@ vm.runInNewContext(`${openingSource[0]}; startOpeningStory();`, openingContext);
 assert.strictEqual(openingContext.musicPlaying, true, 'Start Story must enable music');
 assert.strictEqual(playedMusic, 'music-opening', 'Start Story must select rice_incident music');
 assert.strictEqual(openingElements.openingStartBtn.style.display, 'none', 'Start Story button must hide after activation');
-assert.strictEqual(openingElements.openingContinueBtn.style.display, 'inline-flex', '25 Years Later must appear after activation');
+assert.strictEqual(openingElements.openingContinueBtn.style.display, 'inline-flex', 'Years Later must appear after activation');
+assert.strictEqual(openingElements.riceStory.style.display, 'block', 'raw-rice story lines must appear after Start Story');
+assert(/id="riceStory"[^>]*display:\s*none/.test(html), 'raw-rice story lines stay hidden until Start Story');
+for (const line of ['有一天，在發放現場的角落，一個孩子拿起生米就吃。', '孩子說一兩天。', '黃淑雲師姊']) {
+  assert(html.includes(line), `raw-rice story must include ${line}`);
+}
+assert(!/走廊|hallway|pasillo|等不及|兩三天|黃淑玲/.test(html), 'opening must not say hallway, could not wait, two or three days, or a misspelled name');
+
+// 丁一 3：第六關沒有分數變數，所以畫面上不能出現寫死的分數（例如「分數 +50」）
+assert(!/data-(?:zh|en|es)="[^"]*(?:分數|Score|Puntos)[^"]*"/.test(html), 'Level 6 has no score variable, so no score line may be shown');
+assert(!/[>"](?:分數|Score|Puntos)\s*[:：]?\s*\+\d/.test(html), 'no hardcoded score bonus text in Level 6');
+
+// 丁二 2：FOL 只回答推得出／推不出，不產生百分比；申請者卡片和詳情頁只留系統判定的字
+assert(!/score-bar|score-fill|\b(?:95|45|12)%/.test(html), 'applicant cards and detail pages must not show percentages or score bars');
+for (const person of ['Lily', 'DeShawn', 'Marcus']) {
+  assert.strictEqual((html.match(new RegExp(`data-l6-card="${person}"`, 'g')) || []).length, 2, `${person}: card and detail page both show the FOL verdict`);
+}
 
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])

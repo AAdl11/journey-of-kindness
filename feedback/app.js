@@ -75,56 +75,56 @@
                 ['L1_COST','只看目前已花的成本','Only the cost so far','Solo el costo recorrido'],
                 ['L1_ESTIMATE','只看剩餘距離的估計','Only the estimated distance remaining','Solo la distancia restante estimada'],
                 ['L1_BOTH','同時考慮目前成本與未來估計','Both cost so far and the future estimate','El costo recorrido y la estimación futura'],
-                ['L1_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+                ['L1_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         2: {
             value:'Level 2｜Propositional Logic（命題邏輯）', symbol:'P→Q', color:'#7257b5', soft:'#eee8fb',
             title:{zh:'命題邏輯｜讓結論有根據',en:'Propositional Logic | Give Conclusions a Foundation',es:'Lógica proposicional | Fundamenta las conclusiones'},
             story:{zh:'一個結論不是猜出來的，而是讓事實依規則連起來。',en:'A conclusion was not guessed; facts and rules made it follow.',es:'La conclusión no fue una adivinanza: surgió de hechos y reglas.'},
             question:{zh:'最後的結論為什麼成立？',en:'What made the final conclusion valid?',es:'¿Qué hizo válida la conclusión final?'},
-            options:[['L2_FACTS','只有事實','Facts alone','Solo los hechos'],['L2_RULES','只有規則','Rules alone','Solo las reglas'],['L2_COMBINED','事實與邏輯規則結合','Facts combined with logical rules','Hechos combinados con reglas lógicas'],['L2_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L2_FACTS','只有事實','Facts alone','Solo los hechos'],['L2_RULES','只有規則','Rules alone','Solo las reglas'],['L2_COMBINED','事實與邏輯規則結合','Facts combined with logical rules','Hechos combinados con reglas lógicas'],['L2_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         3: {
             value:'Level 3｜Markov Decision Process（馬可夫決策過程）', symbol:'MDP', color:'#db6a4f', soft:'#fde8e2',
             title:{zh:'馬可夫決策過程｜想得更遠',en:'Markov Decision Process | Think Beyond Now',es:'Proceso de decisión de Markov | Mira más allá'},
             story:{zh:'每一次選擇都不只影響現在，也會改變接下來可能發生的事。',en:'Each choice affected not only now, but also what could happen next.',es:'Cada decisión afectó el presente y también lo que podía ocurrir después.'},
             question:{zh:'MDP 要你同時考慮什麼？',en:'What did the MDP ask you to consider?',es:'¿Qué te pidió considerar el MDP?'},
-            options:[['L3_NOW','只有眼前的回饋','Only the immediate reward','Solo la recompensa inmediata'],['L3_FINAL','只有最後結果','Only the final outcome','Solo el resultado final'],['L3_FUTURE','現在的回饋與未來後果','Current reward and future consequences','La recompensa actual y las consecuencias futuras'],['L3_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L3_NOW','只有眼前的回饋','Only the immediate reward','Solo la recompensa inmediata'],['L3_FINAL','只有最後結果','Only the final outcome','Solo el resultado final'],['L3_FUTURE','現在的回饋與未來後果','Current reward and future consequences','La recompensa actual y las consecuencias futuras'],['L3_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         4: {
             value:'Level 4｜Knowledge-Based Agent / Wumpus World（知識型代理）', symbol:'KB', color:'#2f7f62', soft:'#e0f1e8',
             title:{zh:'知識型代理｜從線索推理安全',en:'Knowledge-Based Agent | Infer Safety from Clues',es:'Agente basado en conocimiento | Infiere seguridad'},
             story:{zh:'代理看不到整個世界，卻能用感知與知識庫做出推論。',en:'The agent could not see the whole world, but inferred from percepts and knowledge.',es:'El agente no veía todo el mundo, pero infería usando percepciones y conocimiento.'},
             question:{zh:'代理如何判斷一個位置安全？',en:'How did the agent decide a place was safe?',es:'¿Cómo decidió el agente que un lugar era seguro?'},
-            options:[['L4_HIDDEN','偷看隱藏地圖','By looking at a hidden map','Mirando un mapa oculto'],['L4_INFER','從感知與知識庫推論','By inferring from percepts and the knowledge base','Infiriendo de las percepciones y la base de conocimiento'],['L4_RANDOM','隨機猜測','By guessing randomly','Adivinando al azar'],['L4_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L4_HIDDEN','偷看隱藏地圖','By looking at a hidden map','Mirando un mapa oculto'],['L4_INFER','從感知與知識庫推論','By inferring from percepts and the knowledge base','Infiriendo de las percepciones y la base de conocimiento'],['L4_RANDOM','隨機猜測','By guessing randomly','Adivinando al azar'],['L4_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         5: {
             value:'Level 5｜Bayesian Networks（貝氏網路）', symbol:'P(H|E)', color:'#ba6d22', soft:'#faecd9',
             title:{zh:'貝氏網路｜讓信念隨證據更新',en:'Bayesian Networks | Update Belief with Evidence',es:'Redes bayesianas | Actualiza creencias con evidencia'},
             story:{zh:'新的證據出現時，原本的相信程度也應該跟著改變。',en:'When new evidence appeared, the strength of a belief changed with it.',es:'Cuando apareció nueva evidencia, también cambió la fuerza de la creencia.'},
             question:{zh:'什麼讓貝氏信念改變？',en:'What changed the Bayesian belief?',es:'¿Qué cambió la creencia bayesiana?'},
-            options:[['L5_EVIDENCE','新的證據','New evidence','Nueva evidencia'],['L5_FIXED','永遠不變的固定規則','A fixed rule that never changes','Una regla fija que nunca cambia'],['L5_FINAL','只有最後答案','Only the final answer','Solo la respuesta final'],['L5_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L5_EVIDENCE','新的證據','New evidence','Nueva evidencia'],['L5_FIXED','永遠不變的固定規則','A fixed rule that never changes','Una regla fija que nunca cambia'],['L5_FINAL','只有最後答案','Only the final answer','Solo la respuesta final'],['L5_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         6: {
             value:'Level 6｜First-Order Logic（一階邏輯）', symbol:'∀x', color:'#8d4d91', soft:'#f2e3f3',
             title:{zh:'一階邏輯｜看見事實之間的關係',en:'First-Order Logic | See Relationships among Facts',es:'Lógica de primer orden | Ve relaciones entre hechos'},
             story:{zh:'不只看一筆紀錄，也要看人物、關係與規則，才能修正誤判。',en:'Correcting a misjudgment required facts, relationships, and rules—not one record.',es:'Corregir el error requirió hechos, relaciones y reglas, no un solo registro.'},
             question:{zh:'什麼修正了系統的誤判？',en:'What corrected the system misjudgment?',es:'¿Qué corrigió el error de juicio del sistema?'},
-            options:[['L6_RECORD','只看一筆孤立紀錄','One isolated record','Un registro aislado'],['L6_RELATIONS','事實、關係與邏輯推論','Facts, relationships, and logical inference','Hechos, relaciones e inferencia lógica'],['L6_RANDOM','隨機覆蓋原判斷','A random override','Una anulación al azar'],['L6_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L6_RECORD','只看一筆孤立紀錄','One isolated record','Un registro aislado'],['L6_RELATIONS','事實、關係與邏輯推論','Facts, relationships, and logical inference','Hechos, relaciones e inferencia lógica'],['L6_RANDOM','隨機覆蓋原判斷','A random override','Una anulación al azar'],['L6_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         7: {
             value:'Level 7｜AI Alignment（人工智慧對齊）', symbol:'AI↔人', color:'#bc5368', soft:'#f8e3e8',
             title:{zh:'AI 對齊｜讓目標不離開人的價值',en:'AI Alignment | Keep Goals Connected to Human Values',es:'Alineación de IA | Conecta metas con valores humanos'},
             story:{zh:'做得快不等於做得對；不同的人與後果都需要被看見。',en:'Doing something quickly is not the same as doing it rightly; people and consequences matter.',es:'Hacer algo rápido no equivale a hacerlo bien; importan las personas y las consecuencias.'},
             question:{zh:'對齊的 AI 應該考慮什麼？',en:'What should aligned AI consider?',es:'¿Qué debería considerar una IA alineada?'},
-            options:[['L7_FAST','只有最快的結果','Only the fastest result','Solo el resultado más rápido'],['L7_VALUES','人的價值、利害關係人與後果','Human values, stakeholders, and consequences','Valores humanos, partes interesadas y consecuencias'],['L7_FIRST','只有程式設計者的第一句指令','Only the programmer’s first instruction','Solo la primera instrucción del programador'],['L7_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L7_FAST','只有最快的結果','Only the fastest result','Solo el resultado más rápido'],['L7_VALUES','人的價值、利害關係人與後果','Human values, stakeholders, and consequences','Valores humanos, partes interesadas y consecuencias'],['L7_FIRST','只有程式設計者的第一句指令','Only the programmer’s first instruction','Solo la primera instrucción del programador'],['L7_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         },
         8: {
             value:'Level 8｜Minimax · Alpha-Beta Pruning · MCTS', symbol:'🌳', color:'#365c9e', soft:'#e2eafb',
             title:{zh:'萬千未來之樹｜三種看見未來的方法',en:'The Tree of Many Futures | Three Ways to Look Ahead',es:'El árbol de muchos futuros | Tres formas de anticipar'},
             story:{zh:'從最壞情況、剪去不必要分支，到用模擬排練許多可能的未來。',en:'You moved from worst-case planning, to pruning, to rehearsing many futures through simulation.',es:'Pasaste de planear el peor caso, a podar ramas y ensayar muchos futuros mediante simulaciones.'},
             question:{zh:'三幕演算法最主要的差別是什麼？',en:'What changed across the three algorithm acts?',es:'¿Qué cambió entre los tres actos algorítmicos?'},
-            options:[['L8_THREE','Minimax 看最壞情況；Alpha-Beta 略過無關分支；MCTS 模擬許多未來','Minimax plans for the worst case; Alpha-Beta skips irrelevant branches; MCTS rehearses many futures','Minimax planea el peor caso; Alpha-Beta omite ramas irrelevantes; MCTS ensaya muchos futuros'],['L8_SAME','三種方法完全一樣','All three methods are the same','Los tres métodos son iguales'],['L8_RANDOM','三種方法都只是隨機選擇','All three only make random choices','Los tres solo eligen al azar'],['L8_UNSURE','我還不確定','I am still not sure','Aún no estoy seguro/a']]
+            options:[['L8_THREE','Minimax 看最壞情況；Alpha-Beta 略過無關分支；MCTS 模擬許多未來','Minimax plans for the worst case; Alpha-Beta skips irrelevant branches; MCTS rehearses many futures','Minimax planea el peor caso; Alpha-Beta omite ramas irrelevantes; MCTS ensaya muchos futuros'],['L8_SAME','三種方法完全一樣','All three methods are the same','Los tres métodos son iguales'],['L8_RANDOM','三種方法都只是隨機選擇','All three only make random choices','Los tres solo eligen al azar'],['L8_UNSURE','我還不確定','I am still not sure','Todavía tengo dudas']]
         }
     };
 

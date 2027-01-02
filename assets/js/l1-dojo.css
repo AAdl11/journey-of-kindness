@@ -45,7 +45,7 @@ body[data-dojo-view="race"] .elo-badge{display:none}
 #dojo-race-card{width:300px;height:190px;max-width:100%;margin:14px auto;padding:18px;border:2px solid #f5d16e;border-radius:16px;background:#183d30;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:10px;box-sizing:border-box;text-align:center}
 #dojo-race-card strong{font-size:22px;line-height:1.4}
 #dojo-race-card small{font-size:13px}
-.dojo-race-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.dojo-race-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0;scroll-margin-bottom:96px}
 @media(max-width:600px){
  .dojo-shell{padding:60px 10px 20px}.dojo-panel{padding:13px}.dojo-title{font-size:24px}
  .dojo-cards{gap:8px}.dojo-card{padding:12px 10px}.dojo-card strong{font-size:18px}
@@ -78,5 +78,16 @@ body[data-dojo-view="race"]:has(#dojo-sticky:not([hidden])) #game-screen{padding
 body:has(#dojo-sticky:not([hidden])) .jok-astar-cell{scroll-margin-bottom:90px}
 
 .jok-astar-cell.dojo-slow{background:#f3e3c3;color:#7a4e12}
-.dojo-hint-box{border:1px solid #e5c07b;background:#fff8e6;border-radius:12px;padding:12px;margin:10px 0}
+.dojo-hint-box{border:1px solid #e5c07b;background:#fff8e6;color:#24352a;border-radius:12px;padding:12px;margin:10px 0}
 .dojo-hint-box p{margin:0 0 10px}
+
+/* 12/28 Tune: three steps in the order the player acts. */
+.dojo-step{margin:12px 0;padding:10px 12px;border:1px solid #5f7a69;border-radius:12px;background:#1c3a31}
+.dojo-step-title{font-size:18px;font-weight:800;line-height:1.35;margin:0 0 8px;color:#ffe6a8}
+.dojo-step .dojo-actions{justify-content:flex-start}
+.dojo-step .dojo-turn{margin:0 0 8px}
+.dojo-legend{font-size:13px;line-height:1.55;color:#c6d7be;margin:4px 0 10px}
+/* Result cards stop above the fixed bottom bar when scrolled into view. */
+#dojo-result,#dojo-skip{scroll-margin-bottom:96px}
+/* 12/28: keep the coin pill clear of the fixed 🏠 button in the top-right corner. */
+@media(max-width:800px){.dojo-top{padding-right:48px}}

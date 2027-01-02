@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BKBPRQQQ1Y"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-BKBPRQQQ1Y');</script>
     <title>Journey Complete - Unity Wishing Tree | 善的旅程</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -333,15 +335,15 @@
     <section class="content-section">
         <div class="container">
             <div class="message-card">
-                <p class="message-text" data-zh="感謝您完成「善的旅程」！透過這七個關卡，您學習了 AI 的基礎知識，更體驗了如何用智慧與善心幫助他人。" data-en="Thank you for completing 'Journey of Kindness'! Through these seven levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.">
-                    Thank you for completing 'Journey of Kindness'! Through these seven levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.
+                <p class="message-text" data-zh="感謝您完成「善的旅程」！透過這八個關卡，您學習了 AI 的基礎知識，更體驗了如何用智慧與善心幫助他人。" data-en="Thank you for completing 'Journey of Kindness'! Through these eight levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness." data-es="¡Gracias por completar 'Journey of Kindness'! A lo largo de estos ocho niveles aprendiste los fundamentos de la IA y viviste cómo ayudar a otros con sabiduría y bondad.">
+                    Thank you for completing 'Journey of Kindness'! Through these eight levels, you learned AI fundamentals and experienced how to help others with wisdom and kindness.
                 </p>
                 <p class="message-quote" data-zh="「最幸福的人生，就是能寬容與悲憫一切眾生的人生」— 證嚴法師" data-en="'A person with a generous heart and compassion for all beings leads the most blessed life' — Master Cheng Yen">'A person with a generous heart and compassion for all beings leads the most blessed life' — Master Cheng Yen</p>
             </div>
             
             <div class="survey-cta">
                 <h3 data-zh="📝 幫我改進善的旅程" data-en="📝 Help improve Journey of Kindness" data-es="📝 Ayúdame a mejorar Journey of Kindness">📝 Help improve Journey of Kindness</h3>
-                <p data-zh="約 30 秒，可略過；用你熟悉的語言留下演算法足跡。" data-en="About 30 seconds and optional. Leave an algorithm footprint in your language." data-es="Toma unos 30 segundos y es opcional. Deja una huella algorítmica en tu idioma.">About 30 seconds and optional. Leave an algorithm footprint in your language.</p>
+                <p data-zh="約 30 秒，可略過；用你熟悉的語言留下演算法足跡。" data-en="About 30 seconds, optional. Record what you learned from the algorithms, in the language you know best." data-es="Toma unos 30 segundos y es opcional. Cuenta lo que aprendiste de los algoritmos, en el idioma que prefieras.">About 30 seconds, optional. Record what you learned from the algorithms, in the language you know best.</p>
             </div>
             
             <h2 class="qr-title" data-zh="📱 掃描 QR Code" data-en="📱 Scan QR Code">📱 Scan QR Code</h2>
@@ -351,6 +353,7 @@
                     <div class="qr-card-icon">📝</div>
                     <img src="assets/images/qr_survey.png" alt="Kindness Algorithm Passport QR Code">
                     <div class="qr-card-title" data-zh="善的演算法護照" data-en="Kindness Algorithm Passport" data-es="Pasaporte de Algoritmos de Bondad">Kindness Algorithm Passport</div>
+                    <div class="jok-coin-slot" style="margin:6px 0;text-align:center;"></div>
                     <div class="qr-card-subtitle" data-zh="掃描 QR Code，或直接點擊下方按鈕" data-en="Scan the QR code or use the button below" data-es="Escanea el código QR o usa el botón de abajo">Scan the QR code or use the button below</div>
                     <a id="passport-feedback-link" class="passport-link" href="feedback/?source=outro&amp;lang=en" target="_blank" rel="noopener noreferrer" data-zh="直接開啟問卷" data-en="Open survey directly" data-es="Abrir encuesta directamente">Open survey directly</a>
                 </div>
@@ -363,8 +366,8 @@
                 <a href="index.html" class="action-btn btn-home">
                     🏠 <span data-zh="回到主頁" data-en="Back to Home" data-es="Volver al Inicio">Back to Home</span>
                 </a>
-                <a href="level7/index.html" class="action-btn btn-prev">
-                    ⬅️ <span data-zh="上一關" data-en="Prev Level" data-es="Nivel Anterior">Prev Level</span>
+                <a href="level8/index.html" class="action-btn btn-prev">
+                    ⬅️ <span data-zh="上一關" data-en="Previous Level" data-es="Nivel Anterior">Previous Level</span>
                 </a>
                 <a href="index.html" class="action-btn btn-replay">
                     🔄 <span data-zh="再玩一次" data-en="Play Again" data-es="Jugar de Nuevo">Play Again</span>
@@ -414,6 +417,7 @@
         }, { once: true });
         
         function setLang(lang) {
+            setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
             currentLang = lang;
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 const label = btn.textContent.trim();
@@ -424,11 +428,29 @@
             });
             const feedbackLink = document.getElementById('passport-feedback-link');
             if (feedbackLink) feedbackLink.href = `feedback/?source=outro&lang=${lang}`;
-            localStorage.setItem('jok-lang', lang);
+            try { localStorage.setItem('jok-lang', lang); } catch (e) {}
         }
         
-        const savedLang = localStorage.getItem('jok-lang');
+        let savedLang = null;
+        try { savedLang = localStorage.getItem('jok-lang'); } catch (e) {}
         if (savedLang) setLang(savedLang);
+
+        // GA4: one journey_complete per visit to the outro page
+        try {
+            if (typeof gtag === 'function') {
+                gtag('event', 'journey_complete', { page: 'outro', lang: savedLang || 'en' });
+            }
+        } catch (e) {}
     </script>
+<script src="assets/js/jok-coins.js"></script>
+<script>
+// 12/28 B3: the ending shows coins out of 10, on the passport card
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, outOf: true, getLang: function () { return currentLang; } });
+    });
+});
+</script>
 </body>
 </html>

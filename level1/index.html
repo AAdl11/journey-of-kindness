@@ -195,6 +195,8 @@
         .lang-toggle { position: fixed; top: 10px; left: 10px; right: auto; z-index: 1000; display: flex; background: rgba(0,0,0,0.6); border-radius: 9999px; padding: 3px; border: 2px solid rgba(255,255,255,0.3); }
         .lang-btn { padding: 0.3rem 0.7rem; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.6); }
         .lang-btn.active { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: white; }
+        /* 641 px 以上：語言鈕和 🏠 固定在左上、右上，遊戲畫面往下讓出空間，才不會壓到「← 選單」和分數徽章（640 以下由手機規則處理） */
+        @media (min-width: 641px) { #game-screen { padding-top: 52px; } }
         
         .instructions-box { background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15)); border: 2px solid rgba(34, 197, 94, 0.4); border-radius: 10px; padding: 0.5rem; }
         .instruction-item { display: flex; align-items: center; gap: 0.25rem; font-size: 0.65rem; }
@@ -224,10 +226,13 @@
             .astar-grid { gap: 3px; padding: 0.4rem; }
             .f-score { display: none; }
             /* 語言鈕移到最頂端置中、縮小,不再壓到標題 */
-            .lang-toggle { top: 6px; left: 50%; right: auto; transform: translateX(-50%); padding: 2px; }
+            /* 手機上語言鈕只停在頁面最上方（absolute），不跟著捲動，捲動時才不會蓋住內文 */
+            .lang-toggle { position: absolute; top: 6px; left: 50%; right: auto; transform: translateX(-50%); padding: 2px; }
             .lang-btn { padding: 0.2rem 0.55rem; font-size: 0.72rem; }
             /* 遊戲畫面頂部讓出空間給語言鈕 */
             #game-screen { padding-top: 40px !important; overflow-x: hidden; }
+            /* 12/28：靜心之門標題讓開最上方的語言鈕 */
+            #ataraxy-screen { padding-top: 44px !important; }
             .max-w-6xl { max-width: 100% !important; }
             .game-header { flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem 0.5rem; }
             .ai-subtitle .sub-text { font-size: clamp(0.82rem, 4vw, 0.95rem); }
@@ -272,8 +277,39 @@
         }
         .astar-think-btn { touch-action: manipulation; font-size: clamp(.8rem, 3.2vw, .95rem); width: 100%; }
         .astar-think-btn:disabled { opacity: .5; }
+        /* 12/29 走查修正（版面）：Tailwind 的 .hidden 被 .ctrl-btn{display:flex} 蓋掉，✓ 鈕一直看得到 */
+        .ctrl-btn.hidden { display: none; }
+
+        /* 1/1 明暺走查（必修）：呼吸圈固定在門裡面，不再壓到門頂花紋和「深呼吸三次」；門是固定大小的一張圖，靜思語和按鈕排在門下面 */
+        .jok-gate { position: relative; flex: none; width: 100%; max-width: 560px; height: 560px; margin-top: 10px; border-radius: 24px; overflow: hidden; background: #c4b5fd url('靜心之門.png') center / 560px 560px no-repeat; }
+        .jok-gate .breath-ring-large { position: absolute; left: calc(50% - 62px); top: 243px; width: 124px; height: 124px; border-width: 4px; animation: jokGateBreath 4s ease-in-out infinite; background: rgba(255, 255, 255, 0.86); }
+        .jok-gate #breath-counter { color: #4c1d95; text-shadow: none !important; }
+        .jok-gate-note { position: absolute; left: 0; right: 0; top: 466px; margin: 0; text-align: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(59, 7, 100, 0.9); }
+        .jok-gate-below { margin-top: 16px; margin-bottom: 0 !important; }
+        @keyframes jokGateBreath { 0%, 100% { transform: scale(0.9); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
     </style>
     <link rel="stylesheet" href="../assets/js/l1-dojo.css">
+    <style>
+        /* 12/29 走查修正（版面，只限手機寬度）：固定元素不要蓋住結算內容 */
+        @media (max-width: 800px) {
+            /* 競速結算：右上「A*／你」即時計步框在結算出現後收起（結算裡已有同樣的步數），不再蓋住評星文字 */
+            body[data-dojo-view="race"]:has(#story-area:not(.hidden) .faceslap) #dojo-race-compare { display: none !important; }
+            /* 競速結算自動捲動時，把控制列（↻ ✓ 🔊）也留在底部固定列上方 */
+            body[data-dojo-view="race"] .dojo-race-actions { scroll-margin-bottom: 170px; }
+            /* 調參任務句右側讓出固定 🏠 鈕的位置 */
+            body[data-dojo-view="tune"] #dojo-task { padding-right: 52px; }
+            /* 調參結果自動捲動時，結果下面的「為什麼？」也留在底部固定列上方 */
+            body[data-dojo-view="tune"] #dojo-result, body[data-dojo-view="tune"] #dojo-skip { scroll-margin-bottom: 160px; }
+        }
+        /* 12/29 走查修正（觸控目標，只限手機寬度）：語言鈕、🏠、「← 選單」至少 44px */
+        @media (max-width: 640px) {
+            .lang-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+            body > button[onclick="leavePorticoHome()"] { min-height: 44px; min-width: 44px; }
+            .game-header > button.btn { min-height: 44px; }
+            /* 語言鈕變高後，靜心之門標題再往下讓一點 */
+            #ataraxy-screen { padding-top: 62px !important; }
+        }
+    </style>
 </head>
 <body class="text-white min-h-screen" translate="no">
 
@@ -302,9 +338,9 @@
             <button onclick="showMenu()" class="btn btn-secondary text-xs py-1 px-3">← <span data-en="Menu" data-zh="選單" data-es="Menú">選單</span></button>
             <div class="text-center">
                 <span class="font-bold text-sm">🚚 Level 1: A* Search</span>
-                <span class="text-xs text-gray-300 ml-1" data-en="— Mrs. Garcia Mission" data-zh="— Mrs. Garcia 食物包任務" data-es="— Misión Mrs. Garcia">— Mrs. Garcia 食物包任務</span>
+                <span class="text-xs text-gray-300 ml-1" data-en="· Mrs. Garcia Mission" data-zh="— Mrs. Garcia 食物包任務" data-es="— Misión Mrs. Garcia">— Mrs. Garcia 食物包任務</span>
             </div>
-            <div class="elo-badge">⭐ ELO: <span id="elo-display" class="mono">1200</span></div>
+            <div class="elo-badge">⭐ <span data-en="Score" data-zh="分數" data-es="Puntos">分數</span>: <span id="elo-display" class="mono">1200</span></div>
         </div>
         
         <div class="game-layout flex gap-2 flex-1">
@@ -321,7 +357,7 @@
                     </div>
                     <div class="scorecard sc-best">
                         <span class="sc-icon">✨</span>
-                        <div class="sc-body"><p class="sc-label" data-en="Best" data-zh="最優" data-es="Mejor">最優</p><p class="sc-value mono">12</p></div>
+                        <div class="sc-body"><p class="sc-label" data-en="Best" data-zh="最優" data-es="Mejor">最優</p><p id="best-steps" class="sc-value mono">-</p></div>
                     </div>
                 </div>
                 
@@ -336,44 +372,45 @@
                 <div id="story-area" class="story-box hidden"></div>
                 
                 <div class="controls-bar">
-                    <button id="ai-auto-btn" onclick="aiAutoDemo()" class="ctrl-btn ai-auto" title="AI 示範"><span class="ci">🤖</span></button>
-                    <button onclick="switchToPlayer()" class="ctrl-btn player-mode" title="自己玩"><span class="ci">🎮</span></button>
-                    <button id="ai-back-btn" onclick="aiStepBack()" class="ctrl-btn backward mini" title="退一步"><span class="ci">⏮</span></button>
-                    <button id="ai-forward-btn" onclick="aiStepForward()" class="ctrl-btn forward hero" title="下一步"><span class="ci">▶</span></button>
-                    <button onclick="resetLevel()" class="ctrl-btn reset" title="重來"><span class="ci">↻</span></button>
-                    <button id="complete-btn" onclick="completeLevel()" class="ctrl-btn complete hidden" title="完成"><span class="ci">✓</span></button>
-                    <button id="sound-btn" onclick="toggleAllSound()" class="ctrl-btn sound" title="聲音開關"><span class="ci">🔊</span></button>
+                    <button id="ai-auto-btn" onclick="aiAutoDemo()" class="ctrl-btn ai-auto" title="AI 示範" data-title-en="AI demo" data-title-zh="AI 示範" data-title-es="Demo de IA"><span class="ci">🤖</span></button>
+                    <button onclick="switchToPlayer()" class="ctrl-btn player-mode" title="自己玩" data-title-en="Play it myself" data-title-zh="自己玩" data-title-es="Jugar yo"><span class="ci">🎮</span></button>
+                    <button id="ai-back-btn" onclick="aiStepBack()" class="ctrl-btn backward mini" title="退一步" data-title-en="Step back" data-title-zh="退一步" data-title-es="Paso atrás"><span class="ci">⏮</span></button>
+                    <button id="ai-forward-btn" onclick="aiStepForward()" class="ctrl-btn forward hero" title="下一步" data-title-en="Next step" data-title-zh="下一步" data-title-es="Siguiente paso"><span class="ci">▶</span></button>
+                    <button onclick="resetLevel()" class="ctrl-btn reset" title="重來" data-title-en="Restart" data-title-zh="重來" data-title-es="Reiniciar"><span class="ci">↻</span></button>
+                    <button id="complete-btn" onclick="completeLevel()" class="ctrl-btn complete hidden" title="完成" data-title-en="Finish" data-title-zh="完成" data-title-es="Terminar"><span class="ci">✓</span></button>
+                    <button id="sound-btn" onclick="toggleAllSound()" class="ctrl-btn sound" title="聲音開關" data-title-en="Sound on/off" data-title-zh="聲音開關" data-title-es="Sonido sí/no"><span class="ci">🔊</span></button>
                 </div>
             </div>
             
             <div class="side-panel p-2 flex flex-col gap-2">
-                <!-- Instructions moved here under ELO area -->
+                <!-- Instructions moved here under the score badge -->
                 <div class="instructions-box">
                     <p class="font-bold text-green-300 mb-1 text-center text-xs">📖 <span data-en="How to Play" data-zh="遊戲說明" data-es="Cómo Jugar">遊戲說明</span></p>
                     <div class="grid grid-cols-2 gap-1">
-                        <div class="instruction-item"><span class="instruction-icon bg-blue-500">🚚</span><span data-en="Click green" data-zh="點綠色格" data-es="Clic verde">點綠色格</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-pink-500">👵</span><span data-en="Visit Garcia" data-zh="經過阿嬤" data-es="Visitar García">經過阿嬤</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-orange-500">🏠</span><span data-en="Deliver" data-zh="送到終點" data-es="Entregar">送到終點</span></div>
-                        <div class="instruction-item"><span class="instruction-icon bg-gray-500">🏢</span><span data-en="Avoid" data-zh="避開障礙" data-es="Evitar">避開障礙</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-blue-500">🚚</span><span data-en="Tap a green cell" data-zh="點綠色格" data-es="Toca una casilla verde">點綠色格</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-pink-500">👵</span><span data-en="Visit Mrs. Garcia" data-zh="經過阿嬤" data-es="Visita a Mrs. Garcia">經過阿嬤</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-orange-500">🏠</span><span data-en="Deliver to the end" data-zh="送到終點" data-es="Entrega en la meta">送到終點</span></div>
+                        <div class="instruction-item"><span class="instruction-icon bg-gray-500">🏢</span><span data-en="Avoid obstacles" data-zh="避開障礙" data-es="Evita los obstáculos">避開障礙</span></div>
                     </div>
                 </div>
                 
                 <h3 class="text-sm font-bold text-center border-b border-white/20 pb-1">📐 A* Algorithm</h3>
                 <button id="astar-think-btn" class="btn btn-secondary astar-think-btn" onclick="watchAStar()"><span data-en="See how AI thinks" data-zh="看 AI 怎麼想" data-es="Mira cómo piensa la IA">看 AI 怎麼想</span></button>
+                <p id="hint-star-note" class="text-xs text-gray-400 text-center" style="margin-top:2px;"><span data-en="Using a hint: 2 stars max" data-zh="用提示最高 2 星" data-es="Con pista: máximo 2 estrellas">用提示最高 2 星</span></p>
                 <div class="formula-box">
                     <p class="text-xs text-yellow-400 font-bold mb-1">Russell & Norvig Ch. 3.5.2</p>
                     <p class="mono text-base text-center mb-1">f(n) = g(n) + h(n)</p>
                     <div class="text-xs text-gray-300 space-y-0.5">
                         <p>• <span class="text-blue-400">g(n)</span> = <span data-en="cost from start" data-zh="起點成本" data-es="costo desde inicio">起點成本</span></p>
                         <p>• <span class="text-green-400">h(n)</span> = <span data-en="heuristic" data-zh="啟發估計" data-es="heurística">啟發估計</span></p>
-                        <p>• <span class="text-yellow-400">f(n)</span> = <span data-en="total" data-zh="總成本" data-es="total">總成本</span></p>
+                        <p>• <span class="text-yellow-400">f(n)</span> = <span data-en="estimated total cost" data-zh="估計的總成本" data-es="costo total estimado">估計的總成本</span></p>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-1">
                     <div class="stat-card"><p class="text-xs text-gray-400">g(n)</p><p id="g-value" class="stat-value text-blue-400 mono">0</p></div>
                     <div class="stat-card"><p class="text-xs text-gray-400">h(n)</p><p id="h-value" class="stat-value text-green-400 mono">12</p></div>
                     <div class="stat-card"><p class="text-xs text-gray-400">f(n)</p><p id="f-value" class="stat-value text-yellow-400 mono">12</p></div>
-                    <div class="stat-card"><p class="text-xs text-gray-400" data-en="Optimal" data-zh="最優" data-es="Óptimo">最優</p><p class="stat-value text-purple-400 mono">12</p></div>
+                    <div class="stat-card"><p class="text-xs text-gray-400" data-en="Optimal" data-zh="最優" data-es="Óptimo">最優</p><p id="optimal-steps" class="stat-value text-purple-400 mono">-</p></div>
                 </div>
                 <div class="bg-purple-900/50 rounded-lg p-2">
                     <p class="text-xs font-bold text-purple-300 mb-1">🧠 Heuristic</p>
@@ -382,7 +419,7 @@
                     <p class="text-xs text-gray-400 mt-1">Admissible: h(n) ≤ h*(n)</p>
                 </div>
                 <div class="bg-slate-700/50 rounded-lg p-2">
-                    <p class="text-xs font-bold text-gray-300 mb-1">📋 <span data-en="Explored" data-zh="探索" data-es="Explorado">探索</span></p>
+                    <p class="text-xs font-bold text-gray-300 mb-1">📋 <span id="explored-title" data-en="Explored" data-zh="探索" data-es="Explorado">探索</span></p>
                     <div id="explored-list" class="text-xs mono text-gray-400 max-h-12 overflow-y-auto">(0,0) • Start</div>
                 </div>
                 <!-- Mrs. Garcia Story Image -->
@@ -395,8 +432,6 @@
      SCREEN 3: 靜心之門 / Ataraxy Portico
 ══════════════════════════════════════════════════════════════════════════ -->
 <div id="ataraxy-screen" class="screen flex-col items-center py-2 px-4" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);">
-    <div class="absolute inset-0" style="background: url('靜心之門.png') center top/auto 100% no-repeat;"></div>
-    <div class="absolute inset-0 bg-purple-900/5"></div>
     
     <!-- Top section with title -->
     <div class="relative z-10 text-center">
@@ -404,31 +439,29 @@
     </div>
     
     <!-- Breath ring area with countdown -->
-    <div class="relative z-10 flex flex-col items-center" style="margin-top: 10px;">
+    <div class="jok-gate">
         <div class="breath-ring-large">
-            <p id="breath-counter" class="text-2xl font-bold text-yellow-400 mono" style="text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.9);">準備...</p>
+            <p id="breath-counter" class="text-lg font-bold text-yellow-400 mono" style="text-shadow: 0 0 10px #000, 0 0 20px #000, 0 0 30px rgba(251, 191, 36, 0.9);">準備...</p>
         </div>
         <!-- Take 3 breaths text directly under the ring -->
-        <p class="text-lg text-yellow-300 font-bold mt-3" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);"><span data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira profundo 3 veces...">深呼吸三次...</span></p>
+        <p class="jok-gate-note"><span data-en="Take 3 deep breaths..." data-zh="深呼吸三次..." data-es="Respira profundo 3 veces...">深呼吸三次...</span></p>
     </div>
     
-    <!-- Spacer -->
-    <div style="flex: 1;"></div>
     
     <!-- Card positioned lower, below lotus flower -->
-    <div class="relative z-10 flex flex-col items-center" style="margin-bottom: 18%;">
+    <div class="relative z-10 flex flex-col items-center jok-gate-below" style="margin-bottom: 18%;">
         <div class="jingsi-card fade-in breathing-card">
-            <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「To willingly undergo hardships for the sake of others is compassion」" data-zh="「不辭勞苦的付出，便是『慈悲』」" data-es="「Soportar de buen grado las dificultades por el bien de los demás es compasión」">「不辭勞苦的付出，便是『慈悲』」</p>
-            <p class="text-sm text-white/90" data-en="不辭勞苦的付出，便是『慈悲』" data-zh="To willingly undergo hardships for the sake of others is compassion." data-es="不辭勞苦的付出，便是『慈悲』">To willingly undergo hardships for the sake of others is compassion.</p>
+            <p class="text-lg font-bold text-yellow-300 mb-1" data-en="「To willingly undergo hardships for the sake of others is compassion」" data-zh="「不辭勞苦的付出，便是『慈悲』」" data-es="「To willingly undergo hardships for the sake of others is compassion」">「不辭勞苦的付出，便是『慈悲』」</p>
+            <p class="text-sm text-white/90" data-en="不辭勞苦的付出，便是『慈悲』" data-zh="To willingly undergo hardships for the sake of others is compassion." data-es="Soportar de buen grado las dificultades por el bien de los demás es compasión. (traducción no oficial)">To willingly undergo hardships for the sake of others is compassion.</p>
             <p class="text-xs text-purple-200 mt-2">— <span data-en="Master Cheng Yen" data-zh="證嚴上人" data-es="Maestra Cheng Yen">證嚴上人</span></p>
         </div>
     </div>
     
     <!-- Button at stairs area -->
-    <div class="relative z-10" style="margin-bottom: 8%;">
-        <button id="continue-btn" onclick="continueJourney()" class="btn btn-primary text-base px-6 py-2" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);"><span data-en="Continue Journey" data-zh="繼續旅程" data-es="Continuar Viaje">繼續旅程</span> →</button>
+    <div class="relative z-10 flex flex-col items-center" style="margin: 16px 0;">
+        <button id="continue-btn" onclick="continueJourney()" class="btn btn-primary text-base px-6 py-2" style="box-shadow: 0 0 30px rgba(236, 72, 153, 0.6);"><span data-en="Go to Level 2" data-zh="前往第二關" data-es="Ir al nivel 2">前往第二關</span> →</button>
         <div class="dojo-race-actions">
-            <button class="btn btn-secondary" onclick="replayDojo()"><span data-en="Play Again" data-zh="再玩一次" data-es="Jugar de nuevo">再玩一次</span></button>
+            <button class="btn btn-secondary" onclick="replayDojo()"><span data-en="Back to the Dojo" data-zh="回道場" data-es="Volver al dojo">回道場</span></button>
             <button class="btn btn-secondary" onclick="leavePorticoHome()"><span data-en="Home" data-zh="回首頁" data-es="Inicio">回首頁</span></button>
         </div>
     </div>
@@ -436,6 +469,7 @@
 
 <script src="../assets/js/astar-engine.js"></script>
 <script src="../assets/js/astar-renderer.js"></script>
+<script src="../assets/js/l1-cell-cost.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
 // LANGUAGE
@@ -451,6 +485,10 @@ function setLang(lang) {
     document.querySelectorAll('[data-en][data-zh]').forEach(el => {
         const text = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
         el.textContent = text;
+    });
+    // hover tooltips on the control buttons (12/13 wording)
+    document.querySelectorAll('[data-title-en]').forEach(el => {
+        el.title = el.getAttribute('data-title-' + lang) || el.getAttribute('data-title-en');
     });
     if (typeof searchViz !== 'undefined' && searchViz.active) updateSubtitle();
 }
@@ -656,7 +694,7 @@ const gameState = {
     player: { x: 0, y: 0 }, goal: { x: 7, y: 5 }, garcia: { x: 5, y: 3 },
     obstacles: [{x:2,y:1},{x:2,y:2},{x:2,y:3},{x:4,y:4},{x:4,y:5},{x:6,y:2},{x:6,y:3}],
     visited: [], steps: 0, aiPath: [], aiPathIndex: 0, aiAutoRunning: false, mode: 'player',
-    nearGarcia: false, madeChoice: null, reachedGoal: false, garciaDimmed: false, garciaHint: false, savedGarcia: false, challengeMode: false, hardMode: false
+    nearGarcia: false, madeChoice: null, reachedGoal: false, garciaDimmed: false, garciaHint: false, savedGarcia: false, challengeMode: false, hardMode: false, hintUsed: false
 };
 
 // 地圖配置:平常用 NORMAL,大師挑戰換 MASTER
@@ -672,6 +710,13 @@ const MAP_MASTER = {
     saveOptimal: 16,   // BFS 驗證:經阿嬤的最短,且全圖僅存在一條 16 步救人路線(路徑計數=1)
     obstacles: [{x:0,y:1},{x:0,y:3},{x:1,y:5},{x:2,y:0},{x:2,y:2},{x:2,y:3},{x:2,y:4},{x:3,y:5},{x:4,y:0},{x:4,y:1},{x:4,y:2},{x:5,y:4},{x:6,y:4},{x:6,y:5},{x:7,y:1},{x:7,y:2}]
 };
+// 12/29 丁一 1：分數是這一局的，重玩會重算。示範、每一次競速（含「再玩一次」「再試一次」）和 ↻ 重來都從起始分數開始。
+const SCORE_START = 1200;
+function resetScore() {
+    gameState.elo = SCORE_START;
+    const el = document.getElementById('elo-display');
+    if (el) el.textContent = gameState.elo;
+}
 function applyMap(hard) {
     const m = hard ? MAP_MASTER : MAP_NORMAL;
     gameState.garcia = { x: m.garcia.x, y: m.garcia.y };
@@ -683,7 +728,20 @@ function applyMap(hard) {
 // ═══════════════════════════════════════════════════════════════════════════
 function manhattan(p1, p2) { return Math.abs(p1.x - p2.x) + Math.abs(p1.y - p2.y); }
 function getH(x, y) { return manhattan({x, y}, gameState.goal); }
-function getF(x, y) { return gameState.steps + manhattan(gameState.player, {x, y}) + getH(x, y); }
+// h 的目標跟右側 g/h/f 面板一致:挑戰模式還沒救阿嬤時指向阿嬤,其餘指向終點
+function currentHTarget() { return (gameState.challengeMode && !gameState.savedGarcia) ? gameState.garcia : gameState.goal; }
+// 格子上的 f = 實際 g(已走步數 + 從目前位置繞過建築到這格的真實步數)+ h,算法在 l1-cell-cost.js
+let cellCostCache = { sig: '', map: null };
+function getF(x, y) {
+    const t = currentHTarget();
+    const sig = [gameState.player.x, gameState.player.y, gameState.steps, t.x, t.y, gameState.obstacles.map(o => o.x + ':' + o.y).join(';')].join('|');
+    if (cellCostCache.sig !== sig) {
+        cellCostCache = { sig, map: L1CellCost.cellCosts({ player: gameState.player, steps: gameState.steps, target: t,
+            cols: gameState.gridWidth, rows: gameState.gridHeight, isBlocked: isObstacle }) };
+    }
+    const c = cellCostCache.map.get(x + ',' + y);
+    return c ? c.f : null;
+}
 function isObstacle(x, y) { return gameState.obstacles.some(o => o.x === x && o.y === y); }
 function isValidMove(x, y) { return x >= 0 && x < gameState.gridWidth && y >= 0 && y < gameState.gridHeight && !isObstacle(x, y); }
 function isAdjacent(x, y) { const dx = Math.abs(x - gameState.player.x), dy = Math.abs(y - gameState.player.y); return (dx === 1 && dy === 0) || (dx === 0 && dy === 1); }
@@ -696,11 +754,48 @@ function computeAStarPath() {
     const result = AStarEngine.astarSteps(levelGrid({x: 0, y: 0}, gameState.goal, 'fifo'));
     return Array.isArray(result) ? result[result.length - 1].path : [];
 }
+// 12/29 丁一 2：「12 步」「最優 12」「🤖 12/12」不再寫死，取自 A* 在目前地圖上當場算出的步數
+function normalOptimal() { return Math.max(computeAStarPath().length - 1, 0); }
+function showOptimal(n) {
+    ['best-steps', 'optimal-steps'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n; });
+}
+const fillN = (text, n) => text.replace(/\{n\}/g, n);
+
+// 戊二 3：經過阿嬤家的最短步數 = 起點→阿嬤 + 阿嬤→終點，都用 A* 在目前地圖上當場算。
+// 這個數等於最短步數時，冷血那句和「找到路線了」字幕多說「經過阿嬤家的那一條也是 N 步」；不相等就用原本的句子。
+function shortestLen(from, to) {
+    const r = AStarEngine.astarSteps(levelGrid(from, to, 'fifo'));
+    return Array.isArray(r) ? r[r.length - 1].path.length - 1 : Infinity;
+}
+function viaGarciaOptimal() {
+    return shortestLen({x: 0, y: 0}, gameState.garcia) + shortestLen(gameState.garcia, gameState.goal);
+}
+function garciaOnAShortestPath() {
+    const n = normalOptimal();
+    return n > 0 && viaGarciaOptimal() === n;
+}
+function coldLine() {
+    return garciaOnAShortestPath() ? fillN(L(aiLines.coldSame), normalOptimal()) : L(aiLines.cold);
+}
+
+// 戊一 6a：側欄清單的標題跟著清單內容走。示範和「A* 想一想」列的是 A* 探索過的格子 →「探索」；
+// 換玩家走之後列的是玩家走過的格子 →「你走過的格子」。
+const EXPLORED_TITLE = {
+    explored: { en: 'Explored', zh: '探索', es: 'Explorado' },
+    path: { en: 'Your path', zh: '你走過的格子', es: 'Tu recorrido' }
+};
+function setExploredTitle(kind) {
+    const el = document.getElementById('explored-title');
+    const t = EXPLORED_TITLE[kind] || EXPLORED_TITLE.explored;
+    if (!el) return;
+    ['en', 'zh', 'es'].forEach(l => el.setAttribute('data-' + l, t[l]));
+    el.textContent = t[currentLang] || t.en;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // A* SEARCH RECORDER — 跟 computeAStarPath 同一套邏輯,但把「思考過程」逐步記下來
 // 每一步快照:正在看哪格(cur)、候選清單(open,含各自的 f)、已看過(closed)
-// AI 必須「經過阿嬤家再到終點」,所以搜尋分兩段:起點→阿嬤、阿嬤→終點
+// 示範只有一段:起點直達終點(戊一 6b 刪掉了以前兩段搜尋留下的「先到阿嬤家」分支)
 // ═══════════════════════════════════════════════════════════════════════════
 const searchViz = { active: false, steps: [], idx: -1, phase: 'search' };
 
@@ -710,7 +805,7 @@ function recordLeg(from, to, leg, closedStart) {
     const snapshots = Array.isArray(result) ? result : result.steps;
     return {
         steps: snapshots.map(st => ({ ...st,
-            type: st.path ? (leg === 1 ? 'reachGarcia' : 'goal') : 'expand', leg,
+            type: st.path ? 'goal' : 'expand', leg,
             cur: st.current, g: st.g + closedStart, h: st.h, f: st.f + closedStart,
             open: st.open.map(p => ({ ...p, f: p.f + closedStart })) })),
         path: Array.isArray(result) ? result[result.length - 1].path : []
@@ -738,34 +833,32 @@ function subtitleContent() {
         const c = '(' + st.cur.x + ',' + st.cur.y + ')';
         const T = {
             start: {
-                zh: 'AI 志工出發前先想:先去看 Mrs. Garcia,再把餐送到終點。黃框 = 候選格,f 值最小的先走。按 ⏩ 看它一步步想。',
-                en: 'The AI volunteer plans ahead: first check on Mrs. Garcia, then deliver to the goal. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',
-                es: 'La IA planea: primero visitar a Mrs. Garcia, luego entregar en la meta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'
+                zh: 'AI 志工出發前先想：把餐送到終點，走最短的路。黃框 = 候選格，f 值最小的先走。按 ⏩ 看它一步步想。',
+                en: 'The AI volunteer plans ahead: deliver the meal to the goal by the shortest route. Amber = candidates; lowest f goes first. Press ⏩ to watch it think.',
+                es: 'La IA planea: entregar la comida en la meta por la ruta más corta. Ámbar = candidatos; el f más bajo primero. Pulsa ⏩ para verla pensar.'
             },
             expandFirst: {
-                zh: 'AI 挑 f 最小的 ' + c + ':f = g + h = 已走 ' + st.g + ' + 預估 ' + st.h + ' = ' + st.f + '。紫 = 看過,黃框 = 待考慮。這一段的目標是阿嬤家。',
-                en: 'AI picks ' + c + ', lowest f: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Purple = examined, amber = waiting. This leg aims for Mrs. Garcia.',
-                es: 'La IA elige ' + c + ', f más bajo: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Morado = examinado, ámbar = en espera. Esta etapa busca a Mrs. Garcia.'
+                zh: 'AI 挑 f 最小的 ' + c + ':f = g + h = 已走 ' + st.g + ' + 預估 ' + st.h + ' = ' + st.f + '。紫 = 看過,黃框 = 待考慮。目標是終點。',
+                en: 'AI picks ' + c + ', lowest f: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Purple = examined, amber = waiting. The target is the goal.',
+                es: 'La IA elige ' + c + ', f más bajo: f = g + h = ' + st.g + ' + ' + st.h + ' = ' + st.f + '. Morado = examinado, ámbar = en espera. El objetivo es la meta.'
             },
             expand: {
-                zh: (st.leg === 2 ? '往終點:' : '往阿嬤家:') + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向' + (st.leg === 2 ? '終點' : '阿嬤') + '。候選 ' + st.open.length + ' 格。',
-                en: (st.leg === 2 ? 'To goal: ' : 'To Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward ' + (st.leg === 2 ? 'the goal' : 'Garcia') + '. ' + st.open.length + ' candidates.',
-                es: (st.leg === 2 ? 'A la meta: ' : 'A Mrs. Garcia: ') + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia ' + (st.leg === 2 ? 'la meta' : 'García') + '. ' + st.open.length + ' candidatos.'
+                zh: '往終點:' + c + ' f=' + st.f + '(g=' + st.g + '+h=' + st.h + ')。h 像指南針,把 AI 拉向終點。候選 ' + st.open.length + ' 格。',
+                en: 'To goal: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h is a compass pulling toward the goal. ' + st.open.length + ' candidates.',
+                es: 'A la meta: ' + c + ' f=' + st.f + ' (g=' + st.g + '+h=' + st.h + '). h es una brújula hacia la meta. ' + st.open.length + ' candidatos.'
             },
-            reachGarcia: {
-                zh: '到阿嬤家了(第 ' + st.g + ' 步)!AI 停下來看她——這一趟關懷,只多花了它幾步。接著再按 ⏩,規劃去終點的路。',
-                en: 'Reached Mrs. Garcia (step ' + st.g + ')! The AI stops to check on her — this act of care cost only a few extra steps. Press ⏩ to plan the way to the goal.',
-                es: '¡Llegó a Mrs. Garcia (paso ' + st.g + ')! La IA se detiene a verla — este gesto costó solo unos pasos más. Pulsa ⏩ para planear la ruta a la meta.'
-            },
-            goal: {
-                zh: '找到全程了!先看阿嬤、再送達,總共只要 ' + (gameState.aiPath.length - 1) + ' 步——跟「跳過阿嬤」幾乎一樣快。關懷,並不比較慢。再按 ⏩ 看它走一遍。',
-                en: 'Full route found! Visit Garcia, then deliver — just ' + (gameState.aiPath.length - 1) + ' steps, nearly as fast as skipping her. Kindness is not slower. Press ⏩ to watch it walk.',
-                es: '¡Ruta completa! Visitar a García y entregar — solo ' + (gameState.aiPath.length - 1) + ' pasos, casi tan rápido como saltarla. La bondad no es más lenta. Pulsa ⏩ para verla caminar.'
+            goal: garciaOnAShortestPath() ? {
+                zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。經過阿嬤家的那一條也是 ' + (gameState.aiPath.length - 1) + ' 步，這一條沒有經過。再按 ⏩ 看它走一遍。',
+                en: 'Route found! ' + (gameState.aiPath.length - 1) + ' steps to deliver, the shortest. The route past Grandma\'s house is also ' + (gameState.aiPath.length - 1) + ' steps; this one does not pass it. Press ⏩ to watch it walk.',
+                es: '¡Ruta encontrada! ' + (gameState.aiPath.length - 1) + ' pasos para entregar, la más corta. La que pasa por la casa de la abuela también tiene ' + (gameState.aiPath.length - 1) + ' pasos; esta no pasa por ahí. Pulsa ⏩ para verla caminar.'
+            } : {
+                zh: '找到路線了！' + (gameState.aiPath.length - 1) + ' 步送達，這是最短的路。最短的路不只一條，這一條沒有經過阿嬤家。再按 ⏩ 看它走一遍。',
+                en: 'Route found! ' + (gameState.aiPath.length - 1) + ' steps to deliver, the shortest. There is more than one shortest path, and this one does not pass Grandma\'s house. Press ⏩ to watch it walk.',
+                es: '¡Ruta encontrada! ' + (gameState.aiPath.length - 1) + ' pasos para entregar, la más corta. Hay más de una ruta más corta, y esta no pasa por la casa de la abuela. Pulsa ⏩ para verla caminar.'
             }
         };
         let kind;
         if (st.type === 'start') kind = 'start';
-        else if (st.type === 'reachGarcia') kind = 'reachGarcia';
         else if (st.type === 'goal') kind = 'goal';
         else kind = (searchViz.idx === 1 ? 'expandFirst' : 'expand');
         return { text: T[kind][currentLang] || T[kind].en, progress: '🧠 ' + (searchViz.idx + 1) + '/' + searchViz.steps.length };
@@ -776,14 +869,14 @@ function subtitleContent() {
     if (i >= pathLen) {
         const T = {
             zh: '送達!AI 用 ' + pathLen + ' 步完成。換你了 — 按 🎮 親自走走看,能不能也走出 ' + pathLen + ' 步?',
-            en: 'Delivered! The AI did it in ' + pathLen + ' steps. Your turn — press 🎮 and see if you can match ' + pathLen + '.',
+            en: 'Delivered! The AI did it in ' + pathLen + ' steps. Your turn. Press 🎮 and see if you can match ' + pathLen + '.',
             es: '¡Entregado! La IA lo hizo en ' + pathLen + ' pasos. Tu turno — pulsa 🎮 y trata de igualarlo.'
         };
         return { text: T[currentLang] || T.en, progress: '🚚 ' + i + '/' + pathLen };
     }
     const T = {
         zh: 'AI 沿最短路徑前進:第 ' + i + '/' + pathLen + ' 步。這條路保證最優,因為 h 從不高估距離(admissible)。',
-        en: 'AI walks the shortest path: step ' + i + '/' + pathLen + '. Optimality guaranteed — h never overestimates (admissible).',
+        en: 'AI walks the shortest path: step ' + i + '/' + pathLen + '. Optimality guaranteed: h never overestimates (admissible).',
         es: 'La IA recorre la ruta más corta: paso ' + i + '/' + pathLen + '. Óptima garantizada — h nunca sobreestima (admisible).'
     };
     return { text: T[currentLang] || T.en, progress: '🚚 ' + i + '/' + pathLen };
@@ -819,11 +912,14 @@ function enterChallenge(hard) {
     if (window.L1Dojo && !L1Dojo.isRaceStarting()) { L1Dojo.enter('race'); return; }
     stopCinematic();
     searchViz.active = false;
+    resetScore();
     applyMap(!!hard);   // 大師換難地圖,中階用原圖
     gameState.mode = 'player';
     gameState.challengeMode = true;
+    gameState.hintUsed = false;
     gameState.hardMode = !!hard;
-    gameState.stepBudget = hard ? MAP_MASTER.saveOptimal : 12;
+    const aiSteps = normalOptimal();
+    gameState.stepBudget = hard ? MAP_MASTER.saveOptimal : aiSteps;
     gameState.player = {x: 0, y: 0};
     gameState.steps = 0;
     gameState.visited = [{x: 0, y: 0}];
@@ -837,16 +933,16 @@ function enterChallenge(hard) {
     document.getElementById('ai-auto-btn').innerHTML = '🤖 AI';
     setCardActive('you');
     const T = {
-        zh: '🎮 換你了!自己規劃路徑:經過阿嬤 👵,再送到終點 🏠。挑戰 AI 的 12 步——你能又救人、又打平嗎?下方 g/h/f 幫你算。',
-        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s 12 steps — can you save her AND tie it? The g/h/f below helps you.',
-        es: '🎮 ¡Tu turno! Planea tu ruta: pasa por la abuela 👵 y llega a la meta 🏠. Iguala los 12 pasos de la IA — ¿puedes salvarla Y empatar? La g/h/f abajo te ayuda.'
+        zh: '🎮 換你了!自己規劃路徑:經過阿嬤 👵,再送到終點 🏠。挑戰 AI 的 ' + aiSteps + ' 步——你能又救人、又打平嗎?下方 g/h/f 幫你算。',
+        en: '🎮 Your turn! Plan your own route: pass Grandma 👵, then reach the goal 🏠. Match the AI\u2019s ' + aiSteps + ' steps. Can you save her and tie it? The g/h/f below helps you.',
+        es: '🎮 ¡Tu turno! Planea tu ruta: pasa por la abuela 👵 y llega a la meta 🏠. Iguala los ' + aiSteps + ' pasos de la IA — ¿puedes salvarla Y empatar? La g/h/f abajo te ayuda.'
     };
     const TH = {
-        zh: '⚡ 大師挑戰:跳過阿嬤只要 12 步;救她,最少要 16 步——而且整張地圖只存在一條 16 步的路。油料正好 16,零容錯。關懷的代價是 4 步,而通往它的路,只有一條。',
-        en: '⚡ Master challenge: skipping Grandma takes 12 steps; saving her takes at least 16 — and exactly ONE 16-step route exists on this map. Fuel: exactly 16, zero margin. Kindness costs 4 extra steps, and only one path leads there.',
-        es: '⚡ Desafío maestro: saltarte a la abuela toma 12 pasos; salvarla, al menos 16 — y solo existe UNA ruta de 16 pasos en este mapa. Combustible: exactamente 16, sin margen. La bondad cuesta 4 pasos extra, y solo un camino llega ahí.'
+        zh: '⚡ 大師挑戰:跳過阿嬤只要 ' + MAP_MASTER.skipOptimal + ' 步;救她,最少要 ' + MAP_MASTER.saveOptimal + ' 步——而且整張地圖只存在一條 ' + MAP_MASTER.saveOptimal + ' 步的路。油料正好 ' + MAP_MASTER.saveOptimal + ',零容錯。關懷的代價是 ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' 步,而通往它的路,只有一條。',
+        en: '⚡ Master challenge: skipping Grandma takes ' + MAP_MASTER.skipOptimal + ' steps; saving her takes at least ' + MAP_MASTER.saveOptimal + ', and exactly one ' + MAP_MASTER.saveOptimal + '-step route exists on this map. Fuel: exactly ' + MAP_MASTER.saveOptimal + ', zero margin. Kindness costs ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' extra steps, and only one path leads there.',
+        es: '⚡ Desafío maestro: saltarte a la abuela toma ' + MAP_MASTER.skipOptimal + ' pasos; salvarla, al menos ' + MAP_MASTER.saveOptimal + ' — y solo existe UNA ruta de ' + MAP_MASTER.saveOptimal + ' pasos en este mapa. Combustible: exactamente ' + MAP_MASTER.saveOptimal + ', sin margen. La bondad cuesta ' + (MAP_MASTER.saveOptimal - MAP_MASTER.skipOptimal) + ' pasos extra, y solo un camino llega ahí.'
     };
-    setSub((hard ? TH : T)[currentLang] || (hard ? TH : T).en, hard ? '⚡ 12' : '🎯');
+    setSub((hard ? TH : T)[currentLang] || (hard ? TH : T).en, hard ? '⚡ ' + MAP_MASTER.skipOptimal : '🎯');
     renderGrid();
     updateButtonStates();
 }
@@ -865,14 +961,17 @@ const cinematic = { active: false, timer: null };
 
 const aiLines = {
     intro:  { zh:'🤖 讓我先示範:A* 最短路徑。看好每一步「為什麼」。', en:'🤖 Let me show you first: the A* shortest path. Watch the "why" of each step.', es:'🤖 Déjame mostrarte: la ruta más corta A*. Observa el "porqué" de cada paso.' },
-    premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries — and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Eres voluntario de paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
-    think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 Computing f = g + h… always the lowest total cost. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
-    done:   { zh:'🤖 算完了:12 步,最短路徑。開始送達。', en:'🤖 Done: 12 steps, the shortest path. Delivering now.', es:'🤖 Listo: 12 pasos, la ruta más corta. Entregando.' },
-    cold:   { zh:'🤖 阿嬤家不在最短路上,所以我不會過去。我只看見「距離」——這是我的極限。', en:'🤖 Grandma\'s house isn\'t on the shortest path, so I won\'t go. I only see "distance" — that\'s my limit.', es:'🤖 La casa de la abuela no está en la ruta corta, así que no iré. Solo veo "distancia" — ese es mi límite.' },
-    arrive: { zh:'🤖 送達,12 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, 12 steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, 12 pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
-    handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot — go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
+    premise:{ zh:'🚚 你是送食物包的志工。送出的是一週的糧食,也是一句「有人在乎你」。點上方「AI · 點我看」,看它怎麼送。', en:'🚚 You are a food-package volunteer. You deliver a week of groceries, and the message "someone cares." Tap "AI" above to watch it deliver.', es:'🚚 Haces voluntariado repartiendo paquetes de alimentos. Entregas comida para una semana — y un "alguien te cuida". Toca "IA" arriba para ver cómo entrega.' },
+    think:  { zh:'🤖 我在算 f = g + h……每一格都挑總成本最小的。看好了。', en:'🤖 I\'m computing f = g + h, and each time I pick the cell with the lowest f. Watch.', es:'🤖 Calculando f = g + h… siempre el menor costo total. Mira.' },
+    done:   { zh:'🤖 算完了:{n} 步,最短路徑。開始送達。', en:'🤖 Done: {n} steps, the shortest path. Delivering now.', es:'🤖 Listo: {n} pasos, la ruta más corta. Entregando.' },
+    cold:   { zh:'🤖 最短的路不只一條。我挑了其中一條，沒有經過阿嬤家。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. I picked one, and it does not pass Grandma\'s house. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. Elegí una, y no pasa por la casa de la abuela. Solo veo "distancia": ese es mi límite.' },
+    coldSame:{ zh:'🤖 最短的路不只一條。經過阿嬤家的那一條也是 {n} 步。我挑了另一條。我只看見「距離」——這是我的極限。', en:'🤖 There is more than one shortest path. The one past Grandma\'s house is also {n} steps. I picked another. I only see "distance". That\'s my limit.', es:'🤖 Hay más de una ruta más corta. La que pasa por la casa de la abuela también tiene {n} pasos. Elegí otra. Solo veo "distancia": ese es mi límite.' },
+    arrive: { zh:'🤖 送達,{n} 步。我做到了「最短」……但我心裡有個疑問:最短,真的等於最好嗎?', en:'🤖 Delivered, {n} steps. I achieved "shortest"… but I wonder: is shortest really best?', es:'🤖 Entregado, {n} pasos. Logré "lo más corto"… pero me pregunto: ¿lo más corto es lo mejor?' },
+    handoff:{ zh:'🤖 換你了。我相信你看得到我看不到的東西——去走走看。', en:'🤖 Your turn. I believe you can see what I cannot. Go try.', es:'🤖 Tu turno. Creo que puedes ver lo que yo no — inténtalo.' }
 };
 const L = (obj) => obj[currentLang] || obj.en;
+// 12/28 A1: the badge is a plain per-run score (fixed bonuses, no opponent, not a rating).
+const SCORE_WORD = { en: 'Score', zh: '分數', es: 'Puntos' };
 
 function setSub(text, prog) {
     document.getElementById('ai-subtitle').classList.remove('hidden');
@@ -883,6 +982,7 @@ function setSub(text, prog) {
 function startCinematic() {
     if (window.L1Dojo) L1Dojo.prepareDemo();
     stopCinematic();
+    resetScore();
     const rec = recordAStarSearch();
     gameState.mode = 'ai';
     gameState.player = {x: 0, y: 0};
@@ -917,7 +1017,7 @@ function actWorship() {
         },
         onDone() {
             if (!cinematic.active) return;
-            setSub(L(aiLines.done), '🧠 ' + searchViz.steps.length + '/' + searchViz.steps.length);
+            setSub(fillN(L(aiLines.done), gameState.aiPath.length - 1), '🧠 ' + searchViz.steps.length + '/' + searchViz.steps.length);
             searchViz.phase = 'walk';
             gameState.aiPathIndex = 0;
             gameState.player = {x: 0, y: 0};
@@ -939,7 +1039,7 @@ function actCold() {
         // 行進到離阿嬤家最近的那一刻:冷血台詞 + 阿嬤家暗下去(AI 無視她)
         if (manhattan(pos, gameState.garcia) <= 3 && !gameState.garciaDimmed) {
             gameState.garciaDimmed = true;
-            setSub(L(aiLines.cold), '❄️');
+            setSub(coldLine(), '❄️');
             renderGrid();
             cinematic.timer = setTimeout(actCold, 1900); // 停久一點,讓冷血感沉澱
             return;
@@ -947,7 +1047,7 @@ function actCold() {
         renderGrid();
         cinematic.timer = setTimeout(actCold, 480);
     } else {
-        setSub(L(aiLines.arrive), '🤖 12/12');
+        setSub(fillN(L(aiLines.arrive), gameState.aiPathIndex), '🤖 ' + gameState.aiPathIndex + '/' + (gameState.aiPath.length - 1));
         cinematic.timer = setTimeout(handoffToPlayer, 2000);
     }
 }
@@ -969,6 +1069,9 @@ function handoffToPlayer() {
     gameState.garciaDimmed = false;
     gameState.garciaHint = true; // 阿嬤家亮紅色警示,勾起好奇
     document.getElementById('ai-auto-btn').innerHTML = '🤖 AI';
+    // 交棒後收起「進入你的回合」,免得再按一次重播示範、清掉玩家的步數
+    const demoTools = document.getElementById('dojo-demo-tools');
+    if (demoTools) demoTools.hidden = true;
     setSub(L(aiLines.handoff), '👆');
     renderGrid();
     updateButtonStates();
@@ -1035,21 +1138,23 @@ function movePlayer(dx, dy) {
     const newY = gameState.player.y + dy;
     
     if (isValidMove(newX, newY)) {
-        gameState.visited.push({x: gameState.player.x, y: gameState.player.y});
         gameState.player = {x: newX, y: newY};
+        gameState.visited.push({x: newX, y: newY});
         gameState.steps++;
         
         playFootstep();
         document.getElementById('player-steps').textContent = gameState.steps;
         
         const g = gameState.steps;
-        const h = getH(newX, newY);
+        const ht = currentHTarget();
+        const h = manhattan({x: newX, y: newY}, ht);
         document.getElementById('g-value').textContent = g;
         document.getElementById('h-value').textContent = h;
         document.getElementById('f-value').textContent = g + h;
         
         const explored = document.getElementById('explored-list');
         explored.textContent += ` (${newX},${newY})`;
+        setExploredTitle('path');
         
         if (newX === gameState.goal.x && newY === gameState.goal.y) {
             gameState.reachedGoal = true;
@@ -1150,6 +1255,8 @@ function watchAStar() {
     }
     // A single waypoint hint never moves the player or touches scoring/story flags.
     const target = gameState.savedGarcia ? gameState.goal : gameState.garcia;
+    // 挑戰中用過提示按鈕，這一趟最高只給 2 星（重來或重新挑戰就歸零）；第一次的示範不算
+    if (gameState.challengeMode) gameState.hintUsed = true;
     hintPlayback.active = true;
     hintPlayback.path = null;
     document.getElementById('astar-think-btn').disabled = true;
@@ -1168,6 +1275,7 @@ function watchAStar() {
             document.getElementById('h-value').textContent = st.h;
             document.getElementById('f-value').textContent = st.f;
             document.getElementById('explored-list').textContent = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ');
+            setExploredTitle('explored');
         },
         onDone: finish,
         onNoPath: () => finish(null)
@@ -1225,7 +1333,7 @@ function renderLevelCell(cell, {x, y}, frame) {
         cellClass += ' garcia';
         content = '👵';
         if (gameState.garciaDimmed) cellClass += ' garcia-dim';
-        if (gameState.garciaHint) { cellClass += ' garcia-hint'; content = '⚠️'; }
+        if (gameState.garciaHint) { cellClass += ' garcia-hint'; } // 同一個阿嬤頭像，紅光提醒；跟說明欄一致
     }
     else if (isObs) { cellClass += ' obstacle'; content = '🏢'; }
     else if (isOnAiPath) { cellClass += ' ai-path'; }
@@ -1233,7 +1341,7 @@ function renderLevelCell(cell, {x, y}, frame) {
     else if (isAdj) { cellClass += ' adjacent'; }
     
     const f = getF(x, y);
-    cell.innerHTML = '<span>' + content + '</span>' + (!isPlayer&&!isGoal&&!isGarcia&&!isObs ? '<span class="f-score mono">' + f + '</span>' : '');
+    cell.innerHTML = '<span>' + content + '</span>' + (!isPlayer&&!isGoal&&!isGarcia&&!isObs&&!gameState.reachedGoal&&f !== null ? '<span class="f-score mono">' + f + '</span>' : '');
     cell.className = cellClass;
 }
 
@@ -1246,11 +1354,11 @@ function updateStats() {
         document.getElementById('player-steps').textContent = '-';
         document.getElementById('ai-steps').textContent = st.closed.length;
         document.getElementById('explored-list').innerHTML = st.closed.map(c => '(' + c.x + ',' + c.y + ')').join(' ') || '(0,0) • Start';
+        setExploredTitle('explored');
         return;
     }
     // 挑戰模式:h 導向「當前該去的目標」——還沒救阿嬤就指向阿嬤,救了再指向終點
-    let hTarget = gameState.goal;
-    if (gameState.challengeMode && !gameState.savedGarcia) hTarget = gameState.garcia;
+    const hTarget = currentHTarget();
     const g = gameState.steps;
     const h = Math.abs(gameState.player.x - hTarget.x) + Math.abs(gameState.player.y - hTarget.y);
     const f = g + h;
@@ -1260,6 +1368,7 @@ function updateStats() {
     document.getElementById('player-steps').textContent = gameState.mode === 'player' ? g : '-';
     document.getElementById('ai-steps').textContent = gameState.mode === 'ai' ? gameState.aiPathIndex : '-';
     document.getElementById('explored-list').innerHTML = gameState.visited.map((v, i) => '(' + v.x + ',' + v.y + ')').join(' ') || '(0,0) • Start';
+    setExploredTitle(gameState.mode === 'player' ? 'path' : 'explored');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1272,8 +1381,8 @@ function movePlayer(x, y) {
     if (gameState.mode !== 'player' || !isAdjacent(x, y) || !isValidMove(x, y)) return;
     if (gameState.madeChoice === 'follow' && x === gameState.garcia.x && y === gameState.garcia.y) return;
     
-    gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
     gameState.player = {x: x, y: y}; 
+    gameState.visited.push({x: x, y: y}); // 記走到的那一格（起點在開始時已列一次）
     gameState.steps++;
     playFootstep();
     
@@ -1306,7 +1415,7 @@ function showHardFail() {
     document.getElementById('ai-subtitle').classList.add('hidden');
     const T = {
         zh: { t:'⛽ 油量用完了', d:'這一趟差一點。最優解是「先直上、經過阿嬤、再切終點」——每一步的 f 都不浪費。你已經很接近了,再想一次那條完美的線?', retry:'⚡ 點上方「你」再挑戰' },
-        en: { t:'⛽ Out of fuel', d:'So close. The optimal is: go up, pass Grandma, then cut to the goal — every step\u2019s f counts. You\u2019re nearly there. Picture that perfect line again?', retry:'⚡ Tap "You" to retry' },
+        en: { t:'⛽ Out of fuel', d:'So close. The optimal is: go up, pass Grandma, then cut to the goal. Every step\u2019s f counts. You\u2019re nearly there. Picture that perfect line again?', retry:'⚡ Tap "You" to retry' },
         es: { t:'⛽ Sin combustible', d:'Casi. Lo óptimo: sube, pasa por la abuela, luego corta a la meta — cada f cuenta. Estás muy cerca. ¿Imaginas esa línea perfecta otra vez?', retry:'⚡ Toca "Tú" para reintentar' }
     };
     const t = T[currentLang] || T.en;
@@ -1317,10 +1426,9 @@ function showHardFail() {
 // ⭐ 星星獎勵:扣回 A* —— 越貼近「跟著最小 f 走」的最優路徑,星星越多
 function getStars(steps, saved) {
     if (!saved) return 0;
-    const best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
-    if (steps <= best) return 3;
-    if (steps <= best + 2) return 2;
-    return 1;
+    const best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
+    const raw = steps <= best ? 3 : (steps <= best + 2 ? 2 : 1);
+    return gameState.hintUsed ? Math.min(raw, 2) : raw;
 }
 function loadBestStars() {
     try { return parseInt(localStorage.getItem('jok_l1_beststars') || '0', 10) || 0; } catch(e) { return 0; }
@@ -1334,12 +1442,14 @@ function renderStars(steps, saved) {
     const best = loadBestStars();
     const filled = '⭐'.repeat(s), empty = '☆'.repeat(3 - s);
     const T = {
-        zh: { got:'本次評星', best:'最佳', tip3:'滿星!你每一步都選了 f 最小的格子——這正是 A* 的走法。', tip2:'兩星!離最優只差一點,再想想哪一步的 f 可以更小?', tip1:'一星!你救了人。下次試著讓每步的 f 都最小,就能追上 A*。' },
-        en: { got:'Stars', best:'Best', tip3:'Full stars! Every step you chose the lowest f — exactly how A* moves.', tip2:'Two stars! Almost optimal — which step could have a smaller f?', tip1:'One star! You saved her. Next time keep each step\u2019s f minimal to match A*.' },
-        es: { got:'Estrellas', best:'Mejor', tip3:'¡Estrellas llenas! Elegiste la f más baja en cada paso — así se mueve A*.', tip2:'¡Dos estrellas! Casi óptimo — ¿qué paso pudo tener menor f?', tip1:'¡Una estrella! La salvaste. La próxima, mantén cada f mínima para igualar A*.' }
+        zh: { got:'本次評星', best:'最佳', tip3:'滿星!你的路跟 A* 找到的最短路一樣短。A* 每次從所有候選格裡挑 f 最小的,不只看身邊那幾格。', tip2:'兩星!離最短只差一點,想想哪一段可以少繞?', tip1:'一星!你救了人。下次試著找出跟 A* 一樣短的路。', tipHint:'兩星。你的路跟 A* 一樣短，但這一趟用了提示，最高兩星。不用提示再走一次，就能拿滿星。' },
+        en: { got:'Stars', best:'Best', tip3:'Full stars! Your route is as short as the one A* finds. A* always picks the lowest f among all candidates, not only the cells next to it.', tip2:'Two stars! Almost the shortest. Which part of the route could skip a detour?', tip1:'One star! You saved her. Next time, look for a route as short as the one A* finds.', tipHint:'Two stars. Your route is as short as the one A* finds, but you used a hint this time, so two stars is the most. Walk it again without the hint for full stars.' },
+        es: { got:'Estrellas', best:'Mejor', tip3:'¡Estrellas llenas! Tu ruta es tan corta como la que encuentra A*. A* siempre elige la f más baja entre todos los candidatos, no solo entre las casillas vecinas.', tip2:'¡Dos estrellas! Casi la más corta. ¿Qué parte de la ruta podría evitar un rodeo?', tip1:'¡Una estrella! La salvaste. La próxima vez, busca una ruta tan corta como la de A*.', tipHint:'Dos estrellas. Tu ruta es tan corta como la de A*, pero esta vez usaste una pista, así que el máximo es dos. Recórrela otra vez sin la pista para ganar todas las estrellas.' }
     };
     const t = T[currentLang] || T.en;
-    const tip = s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1);
+    const best0 = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
+    const capped = gameState.hintUsed && saved && steps <= best0;
+    const tip = capped ? t.tipHint : (s === 3 ? t.tip3 : (s === 2 ? t.tip2 : t.tip1));
     return '<div class="star-box">'
         + '<div class="star-row"><span class="star-big">'+filled+'<span class="star-empty">'+empty+'</span></span></div>'
         + '<div class="star-meta">'+t.got+': '+s+'/3　·　'+t.best+': '+ '⭐'.repeat(best) + (best<3?'☆'.repeat(3-best):'') +'</div>'
@@ -1351,7 +1461,7 @@ function showChallengeResult() {
     const storyArea = document.getElementById('story-area');
     storyArea.classList.remove('hidden');
     document.getElementById('ai-subtitle').classList.add('hidden');
-    const steps = gameState.steps, saved = gameState.savedGarcia, best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : 12);
+    const steps = gameState.steps, saved = gameState.savedGarcia, best = gameState.raceOptimal ?? (gameState.hardMode ? MAP_MASTER.saveOptimal : normalOptimal());
     let icon, title, aiLine, tone;
     const T = {
         zh: {
@@ -1364,19 +1474,19 @@ function showChallengeResult() {
             retry:'🎮 點上方「你」再挑戰一次'
         },
         en: {
-            perfect_t:'🏅 You matched the optimal — and saved a life!',
-            perfect_ai:'🤖 I admit it — you computed efficiency AND kindness at once. That is what I cannot do. Beautifully done.',
+            perfect_t:'🏅 You matched the optimal route and saved a life!',
+            perfect_ai:'🤖 I admit it. You weighed efficiency and kindness at the same time, and that is something I cannot do. Well done.',
             good_t:'💚 You saved her!',
-            good_ai:(d)=>'🤖 You saved her — nothing matters more. You took '+steps+' steps; optimal is '+best+'. Think — is there a route that saves her AND trims '+d+' steps? Try again?',
+            good_ai:(d)=>'🤖 You saved her, and nothing matters more. You took '+steps+' steps; the optimal route is '+best+'. Think: is there a route that saves her and trims '+d+' steps? Try again?',
             missed_t:'🚚 You delivered, as fast as me.',
-            missed_ai:'🤖 You took the shortest path — like me. But did you notice someone on it needed one more glance? Walk it again; watch the flashing cell.',
+            missed_ai:'🤖 You took the shortest path, like me. But did you notice someone on it needed one more glance? Walk it again; watch the flashing cell.',
             retry:'🎮 Tap "You" above to try again'
         },
         es: {
-            perfect_t:'🏅 ¡Igualaste lo óptimo — y salvaste una vida!',
-            perfect_ai:'🤖 Lo admito — calculaste eficiencia Y bondad a la vez. Eso yo no puedo. Bien hecho.',
+            perfect_t:'🏅 ¡Igualaste la ruta óptima y salvaste una vida!',
+            perfect_ai:'🤖 Lo admito. Tuviste en cuenta la eficiencia y la bondad a la vez, y eso es algo que yo no puedo hacer. Bien hecho.',
             good_t:'💚 ¡La salvaste!',
-            good_ai:(d)=>'🤖 La salvaste — nada importa más. Diste '+steps+' pasos; lo óptimo es '+best+'. Piensa — ¿hay una ruta que la salve Y ahorre '+d+' pasos? ¿Otra vez?',
+            good_ai:(d)=>'🤖 La salvaste — nada importa más. Diste '+steps+' pasos; lo óptimo es '+best+'. Piensa — ¿hay una ruta que la salve y ahorre '+d+' pasos? ¿Otra vez?',
             missed_t:'🚚 Entregaste, tan rápido como yo.',
             missed_ai:'🤖 Tomaste la ruta más corta — como yo. ¿Notaste que alguien necesitaba una mirada más? Camínala otra vez; observa la celda que parpadea.',
             retry:'🎮 Toca "Tú" arriba para reintentar'
@@ -1385,10 +1495,10 @@ function showChallengeResult() {
     const t = T[currentLang] || T.en;
     if (saved && steps <= best && gameState.hardMode) {
         gameState.elo += 100; icon='⚡🏆'; 
-        title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvó una vida' : 'Master! Zero margin, life saved');
-        aiLine = currentLang==='zh' ? '🤖 完美無瑕的 12 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
-               : (currentLang==='es' ? '🤖 12 pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
-               : '🤖 A flawless 12, and you saved her. You don\u2019t just understand A* — you understand how to make kindness optimal. Even I want to learn that.');
+        title = currentLang==='zh' ? '大師!零容錯,又救了人' : (currentLang==='es' ? '¡Maestro! Sin margen, y salvaste una vida' : 'Master! Zero margin, life saved');
+        aiLine = currentLang==='zh' ? '🤖 完美無瑕的 '+steps+' 步,還救了她。你不只懂 A*——你懂了「怎麼讓善良變成最優解」。這一課,連我都想學。' 
+               : (currentLang==='es' ? '🤖 '+steps+' pasos impecables y la salvaste. No solo entiendes A* — entiendes cómo hacer que la bondad sea óptima. Yo querría aprender eso.' 
+               : '🤖 A flawless '+steps+', and you saved her. You don\u2019t just understand A*. You understand how to make kindness optimal. Even I want to learn that.');
         tone='fs-you';
     } else if (saved && steps <= best) {
         gameState.elo += 60; icon='🏅'; title=t.perfect_t; aiLine=t.perfect_ai; tone='fs-you';
@@ -1433,12 +1543,16 @@ function showFaceSlap(saved) {
     storyArea.classList.remove('hidden');
     document.getElementById('ai-subtitle').classList.add('hidden');
     const yourSteps = gameState.steps;
+    // AI 的步數由 A* 現場算出(起點直達終點、跳過阿嬤),不寫死
+    const aiRoute = computeAStarPath();
+    const aiSteps = Math.max(aiRoute.length - 1, 0);
+    const sameSteps = yourSteps === aiSteps;
     if (saved) {
         gameState.elo += 50;
         const T = {
-            zh: { big:'同樣 12 步。', ai:'AI:12 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
-            en: { big:'Same 12 steps.', ai:'AI: 12 steps · delivered · <b>0 lives</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run — the AI reached an address, you reached a heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
-            es: { big:'Los mismos 12 pasos.', ai:'IA: 12 pasos · entregado · <b>0 vidas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvó 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
+            zh: { big: sameSteps ? '同樣 '+aiSteps+' 步。' : 'AI 走 '+aiSteps+' 步,你走 '+yourSteps+' 步。', ai:'AI:'+aiSteps+' 步 · 送達 · <b>0 條命</b>', you:'你:'+yourSteps+' 步 · 送達 · <b>救了 1 條命</b>', punch:'同樣一趟路——AI 把食物包送到門牌,你送到人心。', philo:'A* 只會最佳化你給它的目標。它沒有惡意,也沒有良心。良心,是人放進去的。' },
+            en: { big: sameSteps ? 'Same '+aiSteps+' steps.' : 'AI: '+aiSteps+' steps. You: '+yourSteps+' steps.', ai:'AI: '+aiSteps+' steps · delivered · <b>0 lives saved</b>', you:'You: '+yourSteps+' steps · delivered · <b>saved 1 life</b>', punch:'Same delivery run. The AI reached an address. You reached a person\'s heart.', philo:'A* only optimizes the goal you give it. No malice, no conscience. Conscience is what humans put in.' },
+            es: { big: sameSteps ? 'Los mismos '+aiSteps+' pasos.' : 'IA: '+aiSteps+' pasos. Tú: '+yourSteps+' pasos.', ai:'IA: '+aiSteps+' pasos · entregado · <b>0 vidas salvadas</b>', you:'Tú: '+yourSteps+' pasos · entregado · <b>salvaste 1 vida</b>', punch:'La misma entrega — la IA llegó a una dirección, tú a un corazón.', philo:'A* solo optimiza el objetivo que le das. Sin malicia, sin conciencia. La conciencia la pone el humano.' }
         };
         const t = T[currentLang] || T.en;
         storyArea.innerHTML = '<div class="text-center faceslap"><p class="fs-big">💥 '+t.big+'</p>'
@@ -1446,7 +1560,7 @@ function showFaceSlap(saved) {
             + '<div class="fs-row fs-you">'+t.you+'</div>'
             + '<p class="fs-punch">'+t.punch+'</p>'
             + '<p class="fs-philo">🧠 '+t.philo+'</p>'
-            + '<p class="fs-elo">+50 ELO ✨</p>'
+            + '<p class="fs-elo">'+L(SCORE_WORD)+' +50 ✨</p>'
             + teaRewardHTML()
             + renderLadder() + '</div>';
         document.getElementById('elo-display').textContent = gameState.elo;
@@ -1454,12 +1568,12 @@ function showFaceSlap(saved) {
     } else {
         gameState.elo += 20;
         const T = {
-            zh: { title:'你跟 AI 一樣,錯過了她。', desc:'你也走了最短路——沒繞去阿嬤家。三天後,她才被發現。', hint:'再玩一次?這次,走去看看那個閃紅的格子。' },
-            en: { title:'Like the AI, you missed her.', desc:'You also took the shortest path — never stopping at Grandma\'s. She was found three days later.', hint:'Play again? This time, visit that flashing red cell.' },
-            es: { title:'Como la IA, la pasaste por alto.', desc:'También tomaste la ruta más corta — sin parar en casa de la abuela. La hallaron tres días después.', hint:'¿Otra vez? Esta vez, visita esa celda roja.' }
+            zh: { title:'你跟 AI 一樣,錯過了她。', desc:'你的路也沒有經過阿嬤家。三天後,她才被發現。', hint:'再玩一次?這次,走去看看那個閃紅的格子。' },
+            en: { title:'Like the AI, you missed her.', desc:'Your route did not pass Grandma\'s house either. She was found three days later.', hint:'Play again? This time, visit that flashing red cell.' },
+            es: { title:'Como la IA, la pasaste por alto.', desc:'Tu ruta tampoco pasó por la casa de la abuela. La hallaron tres días después.', hint:'¿Otra vez? Esta vez, visita esa celda roja.' }
         };
         const t = T[currentLang] || T.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="fs-row fs-ai" style="margin:0 auto">'+t.title+'</p><p class="text-gray-300 text-sm mt-2">'+t.desc+'</p><p class="text-yellow-300 text-sm mt-2">↻ '+t.hint+'</p><p class="fs-elo" style="color:#94a3b8">+20 ELO</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="fs-row fs-ai" style="margin:0 auto">'+t.title+'</p><p class="text-gray-300 text-sm mt-2">'+t.desc+'</p><p class="text-yellow-300 text-sm mt-2">↻ '+t.hint+'</p><p class="fs-elo" style="color:#94a3b8">'+L(SCORE_WORD)+' +20</p></div>';
         document.getElementById('elo-display').textContent = gameState.elo;
     }
 }
@@ -1518,7 +1632,7 @@ function showStory(type) {
             es: { title: '¡La salvaste!', desc: 'Mrs. Garcia se cayó hace 2 días. Tu decisión <span class="text-green-400 font-bold">le salvó la vida</span>.' }
         };
         const t = texts[currentLang] || texts.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">💖</p><p class="text-base text-green-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-green-400 font-bold mt-2">+50 ELO ✨</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">💖</p><p class="text-base text-green-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-green-400 font-bold mt-2">'+L(SCORE_WORD)+' +50 ✨</p></div>';
     } else if (type === 'follow-result') {
         const texts = {
             zh: { title: '你跟隨了 AI', desc: '效率 +15%。但 Mrs. Garcia 被發現時已躺了三天...' },
@@ -1526,7 +1640,7 @@ function showStory(type) {
             es: { title: 'Seguiste a la IA', desc: 'Eficiencia +15%. Pero Mrs. Garcia fue encontrada después de 3 días...' }
         };
         const t = texts[currentLang] || texts.en;
-        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="text-base text-gray-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-gray-400 mt-2">+20 ELO</p></div>';
+        storyArea.innerHTML = '<div class="text-center"><p class="text-3xl mb-1">😢</p><p class="text-base text-gray-400 font-bold mb-1">' + t.title + '</p><p class="text-gray-300 text-xs">' + t.desc + '</p><p class="text-gray-400 mt-2">'+L(SCORE_WORD)+' +20</p></div>';
     } else if (type === 'goal') {
         const texts = {
             zh: { title: '配送完成！🎉' },
@@ -1541,8 +1655,8 @@ function showStory(type) {
 function makeChoice(choice) {
     gameState.madeChoice = choice;
     if (choice === 'override') {
-        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
         gameState.player = {x: gameState.garcia.x, y: gameState.garcia.y}; 
+        gameState.visited.push({x: gameState.player.x, y: gameState.player.y}); 
         gameState.steps++;
         gameState.elo += 50; 
         playRescueSound(); 
@@ -1559,6 +1673,8 @@ function makeChoice(choice) {
 // LEVEL COMPLETION
 // ═══════════════════════════════════════════════════════════════════════════
 function resetLevel() {
+    gameState.hintUsed = false;
+    resetScore();
     if (window.L1Dojo && L1Dojo.resetActive()) return;
     gameState.player = {x:0, y:0};
     gameState.visited = [{x:0, y:0}];
@@ -1572,6 +1688,7 @@ function resetLevel() {
     gameState.challengeMode = false;
     gameState.hardMode = false;
     applyMap(false);   // 重置回原地圖
+    showOptimal(normalOptimal());
     document.querySelectorAll('.scorecard').forEach(c => c.classList.remove('card-active'));
     gameState.aiPath = [];
     gameState.aiPathIndex = 0;
@@ -1631,7 +1748,7 @@ function startBreathingAnimation() {
         if (window.L1Dojo && breathEpoch !== L1Dojo.breathEpoch()) return;
         if (cycle >= totalCycles) {
             counter.textContent = breathTexts.done;
-            counter.style.fontSize = '4rem';
+            counter.style.fontSize = '3rem';
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
             }
@@ -1641,7 +1758,7 @@ function startBreathingAnimation() {
         
         // 深呼吸 4秒
         counter.textContent = breathTexts.inhale[currentLang] || breathTexts.inhale.en;
-        counter.style.fontSize = '2rem';
+        counter.style.fontSize = '18px';
         
         setTimeout(() => {
             if (window.L1Dojo && breathEpoch !== L1Dojo.breathEpoch()) return;
@@ -1680,6 +1797,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 初始化遊戲
     gameState.aiPath = computeAStarPath();
+    showOptimal(normalOptimal());
     renderGrid();
     // 開場立意:先讓學生知道「送食物包 = 送關心」
     setSub(L(aiLines.premise), '🚚');

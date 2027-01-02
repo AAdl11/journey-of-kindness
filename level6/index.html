@@ -10,6 +10,8 @@
     <title>Journey of Kindness | Level 6: FOL 法庭 - 一念之間</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 第六關的前向鏈結：判決和 TELL 之後的結論都由它現場推 -->
+    <script src="../assets/js/l6-fol-chain.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Noto Sans TC', sans-serif; box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -177,22 +179,6 @@
             padding: 30px;
         }
         
-        /* === 分數條 === */
-        .score-bar { 
-            height: 12px; 
-            border-radius: 6px; 
-            background: #e5e7eb; 
-            overflow: hidden; 
-        }
-        .score-fill { 
-            height: 100%; 
-            border-radius: 6px; 
-            transition: width 1s ease-out; 
-        }
-        .score-high { background: linear-gradient(90deg, #22c55e, #16a34a); }
-        .score-mid { background: linear-gradient(90deg, #f59e0b, #ea580c); }
-        .score-low { background: linear-gradient(90deg, #ef4444, #dc2626); }
-        
         /* === 零用錢圖表 === */
         .money-chart {
             display: flex;
@@ -309,6 +295,9 @@
             background: linear-gradient(135deg, #f59e0b, #f97316); 
             color: white; 
         }
+        /* 12/29 fix: 44px tap target; coin toast sits below the top controls */
+        .lang-btn { min-height: 44px; }
+        .jok-coin-toast { top: 72px !important; width: max-content; }
         
         /* === 呼吸環 === */
         .breath-ring {
@@ -366,7 +355,8 @@
             .card, .card-dark { padding: 20px; margin: 10px; }
             .fol-line { font-size: 0.85rem; padding: 10px 12px; }
             .btn-primary { padding: 14px 28px; font-size: 1rem; }
-            .controls { top: 8px; right: 8px; left: 8px; justify-content: flex-end; }
+            .controls { top: 8px; right: 8px; left: 8px; justify-content: flex-end; pointer-events: none; }
+            .controls > * { pointer-events: auto; }
             .lang-btn { padding: 8px 10px; }
             .welcome-overlay { align-items: center; justify-content: flex-end; padding-top: 42vh; }
         }
@@ -401,28 +391,31 @@
             <h1 class="text-8xl font-black text-white mb-8" style="text-shadow: 0 6px 40px rgba(0,0,0,0.9);">2006</h1>
             
             <div class="mb-8" style="background: rgba(0,0,0,0.35); backdrop-filter: blur(5px); border-radius: 24px; padding: 28px;">
-                <p class="text-xl text-gray-300 mb-4 leading-relaxed" data-zh="John Muir 小學。一個七八歲的小女孩蹲在走廊的角落..." data-en="John Muir Elementary. A 7-year-old girl crouches in the hallway corner..." data-es="Escuela primaria John Muir. Una niña de 7 años está agachada en el rincón del pasillo...">
-                    John Muir 小學。一個七八歲的小女孩蹲在走廊的角落...
+                <p class="text-xl text-gray-300 mb-4 leading-relaxed" data-zh="一所小學。一個孩子蹲在角落..." data-en="An elementary school. A child crouches in a corner..." data-es="Una escuela primaria. En un rincón, un niño o una niña se agacha...">
+                    一所小學。一個孩子蹲在角落...
                 </p>
-                <p class="text-3xl font-black text-white mb-4" data-zh="把生米往嘴裡塞。" data-en="Putting raw rice into her mouth." data-es="Metiéndose arroz crudo en la boca.">
+                <p class="text-3xl font-black text-white" data-zh="把生米往嘴裡塞。" data-en="Putting raw rice into their mouth." data-es="...y se lleva arroz crudo a la boca.">
                     把生米往嘴裡塞。
-                </p>
-                <p class="text-gray-400 italic text-lg" data-zh="她不是不知道生米不能吃。她只是太餓了。" data-en="She knew raw rice shouldn't be eaten. She was just too hungry." data-es="Sabía que el arroz crudo no se come. Simplemente tenía demasiada hambre.">
-                    她不是不知道生米不能吃。她只是太餓了。
                 </p>
             </div>
             
-            <p class="text-red-400 text-xl font-bold mb-3" style="text-shadow: 0 2px 10px rgba(0,0,0,0.8);" data-zh="舊金山最危險的角落" data-en="San Francisco's most dangerous corner" data-es="El rincón más peligroso de San Francisco">舊金山最危險的角落</p>
-            <p class="text-gray-300 mb-6" style="text-shadow: 0 2px 8px rgba(0,0,0,0.8);" data-zh="槍聲、毒品、幫派... 沒有人敢進來" data-en="Gunshots, drugs, gangs... No one dared enter" data-es="Disparos, drogas, pandillas... Nadie se atrevía a entrar">槍聲、毒品、幫派... 沒有人敢進來</p>
-            
-            <p class="text-amber-400 text-2xl font-bold mb-10" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);" data-zh="直到有人決定走進來。" data-en="Until someone decided to walk in." data-es="Hasta que alguien decidió entrar.">直到有人決定走進來。</p>
+            <!-- 待明暺審（12/12 定案換句，草稿）：原句「直到有人決定走進來。」時間順序與事實相反，志工當時已在發放現場。 -->
+            <p class="text-amber-400 text-2xl font-bold mb-10" style="text-shadow: 0 2px 15px rgba(0,0,0,0.8);" data-zh="穿著藍天白雲的志工看見了，決定留下來。" data-en="Tzu Chi volunteers in blue and white saw it, and decided to stay." data-es="El equipo de voluntariado de Tzu Chi, vestido de azul y blanco, lo vio y decidió quedarse.">穿著藍天白雲的志工看見了，決定留下來。</p>
+
+            <!-- 生米故事四行（故事授權，待明暺審）。按「開始故事」後出現。第 3 行「一兩天」待明暺向黃淑雲師姊確認。 -->
+            <div id="riceStory" class="mb-8 text-left" style="display: none; background: rgba(0,0,0,0.65); backdrop-filter: blur(5px); border-radius: 20px; padding: 20px 24px;">
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="慈濟志工和食物銀行合作，把食物袋送到學校，給造冊的孩子，放學帶回家。" data-en="Tzu Chi volunteers worked with a food bank to bring food bags to a school, for the children on the list to take home after school." data-es="El equipo de voluntariado de Tzu Chi colaboró con un banco de alimentos para llevar bolsas de comida a una escuela. Al terminar las clases, cada estudiante de la lista podía llevarse una bolsa a casa.">慈濟志工和食物銀行合作，把食物袋送到學校，給造冊的孩子，放學帶回家。</p>
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="有一天，在發放現場的角落，一個孩子拿起生米就吃。" data-en="One day, in a corner of the distribution site, a child picked up raw rice and ate it." data-es="Un día, en un rincón del lugar de distribución, un niño o una niña tomó arroz crudo y se lo comió.">有一天，在發放現場的角落，一個孩子拿起生米就吃。</p>
+                <p class="text-lg text-gray-100 mb-3 leading-relaxed" data-zh="黃淑雲師姊問孩子幾天沒吃了，孩子說一兩天。" data-en="Sister Roxanne asked the child how many days since they had last eaten. The child said one or two days." data-es="La hermana Roxanne le preguntó cuántos días llevaba sin comer. Respondió que uno o dos días.">黃淑雲師姊問孩子幾天沒吃了，孩子說一兩天。</p>
+                <p class="text-base text-gray-300 leading-relaxed" data-zh="這段經過，是黃淑雲師姊親口告訴作者的。" data-en="Sister Roxanne told this to the author herself." data-es="La hermana Roxanne se lo contó a la autora en persona.">這段經過，是黃淑雲師姊親口告訴作者的。</p>
+            </div>
             
             <button id="openingStartBtn" class="btn-primary glow text-xl" onclick="startOpeningStory()">
                 ▶ <span data-zh="開始故事" data-en="Start Story" data-es="Comenzar la historia">開始故事</span>
             </button>
 
             <button id="openingContinueBtn" class="btn-primary glow text-xl" style="display: none;" onclick="goToScreen('screen-intro')">
-                <span data-zh="25 年後..." data-en="25 Years Later..." data-es="25 años después...">25 年後...</span> →
+                <span data-zh="許多年後..." data-en="Years Later..." data-es="Años después...">許多年後...</span> →
             </button>
         </div>
     </div>
@@ -436,13 +429,13 @@
             
             <h1 class="text-4xl font-black mb-2" style="color: #f59e0b;" data-zh="一階邏輯" data-en="First-Order Logic" data-es="Lógica de primer orden">一階邏輯</h1>
             <p class="text-2xl text-gray-700 mb-2" data-zh="FOL 法庭：一念之間" data-en="FOL Court: A Single Thought" data-es="Corte FOL: Un solo pensamiento">FOL 法庭：一念之間</p>
-            <p class="text-gray-500 text-sm mb-6" data-i18n-static="organization-names">Environmental Vanguards × Tzu Chi × SF Public Works</p>
+            <p class="text-gray-500 text-sm mb-6" data-i18n-static="organization-names">Environmental Warriors × Tzu Chi × SF Public Works</p>
             
             <!-- FOL 概念框 -->
             <div class="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-2xl p-5 mb-6 text-left text-white">
                 <p class="text-purple-300 text-sm mb-2" data-zh="🧠 今天你要學習：一階邏輯" data-en="🧠 Today you'll learn: First-Order Logic" data-es="🧠 Hoy aprenderás: Lógica de primer orden">🧠 今天你要學習：一階邏輯</p>
                 <div class="bg-black/40 rounded-xl p-4 font-mono text-center mb-3">
-                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x: Eligible(x) ← Registered(x) ∧ Completed(x)</span>
+                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x Registered(x) ∧ Completed(x) ⇒ Eligible(x)</span>
                 </div>
                 <p class="text-sm text-gray-300" data-zh="「如果 [已註冊] 且 [完成培訓]，則 [符合資格]」" data-en="'If [Registered] AND [Completed], then [Eligible]'" data-es="«Si [Registrado] Y [Completado], entonces [Elegible]»">
                     「如果 [已註冊] 且 [完成培訓]，則 [符合資格]」
@@ -457,6 +450,7 @@
                 </p>
             </div>
             
+            <div class="jok-coin-slot" style="margin:10px 0 6px;text-align:center;"></div>
             <button class="btn-primary" onclick="goToScreen('screen-applicants')">
                 🏛️ <span data-zh="進入 FOL 法庭" data-en="Enter FOL Court" data-es="Entrar a la Corte FOL">進入 FOL 法庭</span>
             </button>
@@ -470,7 +464,7 @@
         <div class="text-center mb-6 fade-in">
             <p class="text-blue-300 text-sm tracking-widest mb-2" data-zh="FOL 法庭 • 申請者資料庫" data-en="FOL COURT • APPLICANT DATABASE" data-es="CORTE FOL • BASE DE DATOS DE SOLICITANTES">FOL 法庭 • 申請者資料庫</p>
             <h2 class="text-3xl font-bold text-white mb-2" data-zh="📋 申請者資料庫" data-en="📋 Applicant Database" data-es="📋 Base de datos de solicitantes">📋 申請者資料庫</h2>
-            <p class="text-gray-400" data-zh="系統已根據 FOL 規則做出判斷" data-en="System has made judgments based on FOL rules" data-es="El sistema ya juzgó según las reglas FOL">系統已根據 FOL 規則做出判斷</p>
+            <p class="text-gray-400" data-zh="系統已根據 FOL 規則做出判斷" data-en="The system has judged each applicant with FOL rules" data-es="El sistema ya juzgó según las reglas FOL">系統已根據 FOL 規則做出判斷</p>
         </div>
         
         <div class="space-y-4 fade-in-up" style="max-width: 600px; width: 100%;">
@@ -481,10 +475,8 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">Lily Chen</h3>
-                            <span class="bg-green-100 text-green-700 px-4 py-1 rounded-full font-bold">95%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-high" style="width: 95%"></div></div>
-                        <p class="text-green-600 font-medium">✅ <span data-zh="系統判定：符合資格" data-en="System: ELIGIBLE" data-es="Sistema: ELEGIBLE">系統判定：符合資格</span></p>
+                        <p class="font-medium" data-l6-card="Lily"></p>
                     </div>
                 </div>
             </div>
@@ -496,10 +488,8 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">DeShawn Brown</h3>
-                            <span class="bg-amber-100 text-amber-700 px-4 py-1 rounded-full font-bold">45%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-mid" style="width: 45%"></div></div>
-                        <p class="text-amber-600 font-medium">🤔 <span data-zh="系統判定：待定審核" data-en="System: PENDING" data-es="Sistema: PENDIENTE">系統判定：待定審核</span></p>
+                        <p class="font-medium" data-l6-card="DeShawn"></p>
                     </div>
                 </div>
             </div>
@@ -511,16 +501,14 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between items-center mb-2">
                             <h3 class="font-bold text-xl" data-i18n-static="person-name">Marcus Williams</h3>
-                            <span class="bg-red-100 text-red-700 px-4 py-1 rounded-full font-bold">12%</span>
                         </div>
-                        <div class="score-bar mb-2"><div class="score-fill score-low" style="width: 12%"></div></div>
-                        <p class="text-red-600 font-medium">❌ <span data-zh="系統判定：不符資格" data-en="System: INELIGIBLE" data-es="Sistema: NO ELEGIBLE">系統判定：不符資格</span></p>
+                        <p class="font-medium" data-l6-card="Marcus"></p>
                     </div>
                 </div>
             </div>
         </div>
         
-        <button class="btn-primary mt-8" onclick="goToScreen('screen-judgment')">
+        <button class="btn-primary mt-8" onclick="askVerdictPrediction()">
             <span data-zh="查看系統判決" data-en="View System Judgment" data-es="Ver el juicio del sistema">查看系統判決</span> →
         </button>
     </div>
@@ -533,20 +521,18 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-pink-300 to-pink-500 flex items-center justify-center text-5xl mx-auto mb-3 shadow-xl">👧</div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">Lily Chen</h2>
-                <p class="text-green-600 font-bold text-lg">95% — <span data-zh="系統強烈推薦" data-en="Highly Recommended" data-es="Muy recomendada por el sistema">系統強烈推薦</span></p>
+                <p class="font-bold text-lg" data-l6-card="Lily"></p>
             </div>
             
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Lily Chen" data-en="// FOL Query: Lily Chen" data-es="// Consulta FOL: Lily Chen">// FOL 查詢：Lily Chen</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Lily) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(Lily) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Lily) = TRUE ✓</span></div>
+                <div data-l6-terminal="Lily"></div>
             </div>
             
             <!-- 真實心聲 -->
             <div class="bg-red-50 border-l-4 border-red-400 rounded-r-xl p-4 mb-5">
-                <p class="font-bold text-red-700 mb-2">💭 <span data-zh="真實心聲" data-en="True Feelings" data-es="Sentimientos reales">真實心聲</span></p>
+                <p class="font-bold text-red-700 mb-2">💭 <span data-zh="真實心聲" data-en="In Their Own Words" data-es="Sentimientos reales">真實心聲</span></p>
                 <p class="text-gray-700 italic" data-zh="「是我媽逼我來的啦。我根本不想參加什麼社區服務，我還有補習班、鋼琴課...」" data-en="'My mom forced me to come. I don't want community service, I have cram school, piano...'" data-es="«Mi mamá me obligó a venir. No quiero hacer servicio comunitario, tengo clases particulares, piano...»">
                     「是我媽逼我來的啦。我根本不想參加什麼社區服務，我還有補習班、鋼琴課...」
                 </p>
@@ -558,7 +544,7 @@
                 <div class="money-chart">
                     <div class="money-item">
                         <div class="money-circle w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 text-lg">100%</div>
-                        <span class="text-sm text-gray-600" data-zh="存起來買 iPhone" data-en="Save for iPhone" data-es="Ahorrar para un iPhone">存起來買 iPhone</span>
+                        <span class="text-sm text-gray-600" data-zh="存起來買 iPhone" data-en="Saving for an iPhone" data-es="Ahorrar para un iPhone">存起來買 iPhone</span>
                     </div>
                 </div>
             </div>
@@ -577,21 +563,18 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 flex items-center justify-center text-5xl mx-auto mb-3 shadow-xl">👦</div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">DeShawn Brown</h2>
-                <p class="text-amber-600 font-bold text-lg">45% — <span data-zh="待定審核" data-en="Pending Review" data-es="Revisión pendiente">待定審核</span></p>
+                <p class="font-bold text-lg" data-l6-card="DeShawn"></p>
             </div>
             
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #f59e0b;">
                 <p class="text-amber-400 text-sm mb-3 mono" data-zh="// FOL 查詢：DeShawn Brown" data-en="// FOL Query: DeShawn Brown" data-es="// Consulta FOL: DeShawn Brown">// FOL 查詢：DeShawn Brown</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(DeShawn) = TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(DeShawn) = TRUE ✓</span></div>
-                <div class="fol-line fol-unknown"><span class="text-amber-400" data-i18n-static="fol-expression">MotivationScore(DeShawn) = LOW ⚠️</span></div>
-                <div class="fol-line fol-true"><span class="text-amber-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(DeShawn) = PENDING</span></div>
+                <div data-l6-terminal="DeShawn"></div>
             </div>
             
             <!-- 真實心聲 -->
             <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-xl p-4 mb-5">
-                <p class="font-bold text-amber-700 mb-2">💭 <span data-zh="真實心聲" data-en="True Feelings" data-es="Sentimientos reales">真實心聲</span></p>
+                <p class="font-bold text-amber-700 mb-2">💭 <span data-zh="真實心聲" data-en="In Their Own Words" data-es="Sentimientos reales">真實心聲</span></p>
                 <p class="text-gray-700 italic" data-zh="「老實說，我是為了學校要求的志工時數才來的。但... 也許不會太無聊？」" data-en="'Honestly, I'm here for volunteer hours. But... maybe it won't be boring?'" data-es="«La verdad, vine por las horas de voluntariado que pide la escuela. Pero... ¿quizás no sea tan aburrido?»">
                     「老實說，我是為了學校要求的志工時數才來的。但... 也許不會太無聊？」
                 </p>
@@ -607,7 +590,7 @@
                     </div>
                     <div class="money-item">
                         <div class="money-circle w-14 h-14 bg-gradient-to-br from-green-400 to-green-600 text-sm">50%</div>
-                        <span class="text-xs text-gray-600" data-zh="買球鞋" data-en="Sneakers" data-es="Zapatillas">買球鞋</span>
+                        <span class="text-xs text-gray-600" data-zh="買球鞋" data-en="Buying sneakers" data-es="Comprar zapatillas">買球鞋</span>
                     </div>
                 </div>
             </div>
@@ -626,20 +609,18 @@
             <div class="text-center mb-5">
                 <div class="w-28 h-28 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 mx-auto mb-3 shadow-xl overflow-hidden"><img class="character-portrait" src="assets/images/l6_marcus_portrait.webp" alt="Marcus Williams"></div>
                 <h2 class="text-2xl font-bold" data-i18n-static="person-name">Marcus Williams</h2>
-                <p class="text-red-600 font-bold text-lg">12% — <span data-zh="系統判定：不符資格" data-en="System: INELIGIBLE" data-es="Sistema: NO ELEGIBLE">系統判定：不符資格</span></p>
+                <p class="font-bold text-lg" data-l6-card="Marcus"></p>
             </div>
             
             <!-- FOL 查詢 -->
             <div class="court-terminal mb-5" style="border-color: #ef4444;">
                 <p class="text-red-400 text-sm mb-3 mono" data-zh="// FOL 查詢：Marcus Williams" data-en="// FOL Query: Marcus Williams" data-es="// Consulta FOL: Marcus Williams">// FOL 查詢：Marcus Williams</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">Registered(Marcus) = TRUE ✓</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400" data-i18n-static="fol-expression">RecordFound(Marcus) = FALSE ✗</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = FALSE ✗</span></div>
+                <div data-l6-terminal="Marcus"></div>
             </div>
             
             <!-- 真實心聲 -->
             <div class="bg-green-50 border-l-4 border-green-500 rounded-r-xl p-4 mb-5">
-                <p class="font-bold text-green-700 mb-2">💭 <span data-zh="真實心聲" data-en="True Feelings" data-es="Sentimientos reales">真實心聲</span></p>
+                <p class="font-bold text-green-700 mb-2">💭 <span data-zh="真實心聲" data-en="In Their Own Words" data-es="Sentimientos reales">真實心聲</span></p>
                 <p class="text-gray-700 italic" data-zh="「我想幫媽媽分擔家計。她一個人打兩份工... 如果我能賺點錢給她，她就不用那麼累了。」" data-en="'I want to help my mom. She works two jobs... If I can earn money for her, she won't be so tired.'" data-es="«Quiero ayudar a mi mamá con los gastos. Ella sola tiene dos trabajos... Si puedo ganarle algo de dinero, no estará tan cansada.»">
                     「我想幫媽媽分擔家計。她一個人打兩份工... 如果我能賺點錢給她，她就不用那麼累了。」
                 </p>
@@ -683,9 +664,7 @@
             <!-- 判決結果 -->
             <div class="court-terminal mb-6" style="border-color: #ef4444;">
                 <p class="text-gray-400 text-sm mb-3" data-zh="// 最終資格檢查" data-en="// Final Eligibility Check" data-es="// Verificación final de elegibilidad">// 最終資格檢查</p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-zh="Eligible(Lily) = TRUE ✓ → 錄取" data-en="Eligible(Lily) = TRUE ✓ → ADMITTED" data-es="Eligible(Lily) = TRUE ✓ → ADMITIDA">Eligible(Lily) = TRUE ✓ → 錄取</span></div>
-                <div class="fol-line fol-unknown"><span class="text-amber-400" data-zh="Eligible(DeShawn) = PENDING → 待定" data-en="Eligible(DeShawn) = PENDING → ON HOLD" data-es="Eligible(DeShawn) = PENDING → EN ESPERA">Eligible(DeShawn) = PENDING → 待定</span></div>
-                <div class="fol-line fol-false"><span class="text-red-400 font-bold" data-zh="Eligible(Marcus) = FALSE ✗ → 拒絕" data-en="Eligible(Marcus) = FALSE ✗ → REJECTED" data-es="Eligible(Marcus) = FALSE ✗ → RECHAZADO">Eligible(Marcus) = FALSE ✗ → 拒絕</span></div>
+                <div id="l6-judgment"></div>
             </div>
             
             <!-- Marcus 的反應 -->
@@ -742,7 +721,7 @@
             <p class="text-amber-400 text-2xl font-bold mb-8" data-zh="會不會不一樣。" data-en="Would things have been different?" data-es="¿Habría sido diferente?">會不會不一樣。</p>
             
             <div class="bg-white/10 rounded-xl p-5 mb-8">
-                <p class="text-2xl font-bold text-white" data-zh="「把握時間，珍惜空間」" data-en="Seize the moment, cherish the opportunity." data-es="Aprovecha el tiempo y valora el espacio.">「把握時間，珍惜空間」</p>
+                <p class="text-2xl font-bold text-white" style="white-space: pre-line;" data-zh="「時間可以造就人格，可以成就事業，也可以儲積功德。」" data-en="Over time, we can build great character, achieve great success, and cultivate great virtue." data-es="Over time, we can build great character, achieve great success, and cultivate great virtue.&#10;Con el tiempo, podemos forjar un gran carácter, alcanzar un gran éxito y cultivar una gran virtud. (traducción no oficial)">「時間可以造就人格，可以成就事業，也可以儲積功德。」</p>
             </div>
             
             <button class="btn-primary" onclick="goToScreen('screen-judgment')">
@@ -767,8 +746,8 @@
                 
                 <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-4 mb-4 text-left">
                     <p class="font-bold text-amber-700 mb-2">🤔 <span data-zh="你的疑問" data-en="Your Question" data-es="Tu duda">你的疑問</span></p>
-                    <p class="text-gray-700" data-zh="系統顯示 RecordFound(Marcus) = FALSE，但 Marcus 說他有去上課並簽到..." data-en="System shows RecordFound(Marcus) = FALSE, but Marcus says he attended and signed in..." data-es="El sistema muestra RecordFound(Marcus) = FALSE, pero Marcus dice que asistió y firmó...">
-                        系統顯示 RecordFound(Marcus) = FALSE，但 Marcus 說他有去上課並簽到...
+                    <p class="text-gray-700" data-zh="系統顯示 Completed(Marcus) = FALSE，但 Marcus 說他有去上課並簽到..." data-en="System shows Completed(Marcus) = FALSE, but Marcus says he attended and signed in..." data-es="El sistema muestra Completed(Marcus) = FALSE, pero Marcus dice que asistió y firmó...">
+                        系統顯示 Completed(Marcus) = FALSE，但 Marcus 說他有去上課並簽到...
                     </p>
                 </div>
                 
@@ -803,7 +782,7 @@
             <div class="court-terminal mb-6" id="investigation-terminal">
                 <p class="text-blue-300 text-sm mb-3">// <span data-zh="系統規則" data-en="System Rule" data-es="Regla del sistema">系統規則</span></p>
                 <div class="fol-line fol-rule mb-4">
-                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x: Eligible(x) ← Registered(x) ∧ RecordFound(x)</span>
+                    <span class="text-cyan-300" data-i18n-static="fol-expression">∀x Registered(x) ∧ Completed(x) ⇒ Eligible(x)</span>
                 </div>
                 
                 <p class="text-gray-500 text-sm mb-3">// <span data-zh="點擊下方按鈕執行查詢" data-en="Click buttons below to run queries" data-es="Toca los botones para ejecutar consultas">點擊下方按鈕執行查詢</span></p>
@@ -817,10 +796,10 @@
                     <span data-zh="步驟 1：查詢 Registered(Marcus)" data-en="Step 1: Query Registered(Marcus)" data-es="Paso 1: Consultar Registered(Marcus)">步驟 1：查詢 Registered(Marcus)</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step2" onclick="runInvestigationStep(2)" disabled>
-                    <span data-zh="步驟 2：查詢 RecordFound(Marcus)" data-en="Step 2: Query RecordFound(Marcus)" data-es="Paso 2: Consultar RecordFound(Marcus)">步驟 2：查詢 RecordFound(Marcus)</span>
+                    <span data-zh="步驟 2：查詢 Completed(Marcus)" data-en="Step 2: Query Completed(Marcus)" data-es="Paso 2: Consultar Completed(Marcus)">步驟 2：查詢 Completed(Marcus)</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step3" onclick="runInvestigationStep(3)" disabled>
-                    <span data-zh="步驟 3：分析為什麼 RecordFound = FALSE？" data-en="Step 3: Analyze why RecordFound = FALSE" data-es="Paso 3: Analizar por qué RecordFound = FALSE">步驟 3：分析為什麼 RecordFound = FALSE？</span>
+                    <span data-zh="步驟 3：分析為什麼 Completed = FALSE？" data-en="Step 3: Analyze why Completed = FALSE" data-es="Paso 3: Analizar por qué Completed = FALSE">步驟 3：分析為什麼 Completed = FALSE？</span>
                 </button>
                 <button class="btn-step w-full" id="btn-step4" onclick="runInvestigationStep(4)" disabled>
                     <span data-zh="步驟 4：搜尋替代證據源" data-en="Step 4: Search Alternative Evidence" data-es="Paso 4: Buscar evidencia alternativa">步驟 4：搜尋替代證據源</span>
@@ -839,17 +818,18 @@
             
             <div class="bg-purple-100 rounded-xl p-6 mb-6">
                 <p class="text-2xl font-bold text-purple-800 mb-4 font-mono" data-i18n-static="fol-expression">
-                    ¬RecordEntered(x) ≠ ¬Completed(x)
+                    KB ⊬ Completed(x) ≠ ¬Completed(x)
                 </p>
+                <p class="text-sm text-purple-600 mb-3" data-zh="（KB ⊬ 讀作「知識庫推不出」；¬ 讀作「為假」）" data-en="(KB ⊬ reads &quot;the knowledge base cannot derive&quot;; ¬ reads &quot;is false&quot;)" data-es="(KB ⊬ se lee «la base de conocimiento no puede derivar»; ¬ se lee «es falso»)">（KB ⊬ 讀作「知識庫推不出」；¬ 讀作「為假」）</p>
                 <p class="text-xl text-purple-700" data-zh="「沒有紀錄」不等於「沒有完成」！" data-en="'No record' does NOT equal 'did not complete'!" data-es="¡«Sin registro» NO significa «no completado»!">
                     「沒有紀錄」不等於「沒有完成」！
                 </p>
             </div>
             
             <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 mb-6 text-left">
-                <p class="font-bold text-amber-700 mb-2" data-zh="🎓 這就是 FOL 的陷阱：封閉世界假設" data-en="🎓 This is the FOL trap: Closed World Assumption" data-es="🎓 Esta es la trampa de FOL: Suposición de mundo cerrado">🎓 這就是 FOL 的陷阱：封閉世界假設</p>
-                <p class="text-gray-700" data-zh="系統假設「如果我不知道，就是不存在」。但現實世界中，證據可能存在於系統之外！" data-en="The system assumes 'if I don't know it, it doesn't exist'. But in reality, evidence may exist outside the system!" data-es="El sistema asume: «si no lo sé, no existe». ¡Pero en el mundo real, la evidencia puede estar fuera del sistema!">
-                    系統假設「如果我不知道，就是不存在」。但現實世界中，證據可能存在於系統之外！
+                <p class="font-bold text-amber-700 mb-2" data-zh="🎓 這不是 FOL 本身的錯：是封閉世界假設" data-en="🎓 Not FOL's fault: the Closed World Assumption" data-es="🎓 No es culpa de FOL: la Suposición de mundo cerrado">🎓 這不是 FOL 本身的錯：是封閉世界假設</p>
+                <p class="text-gray-700" data-zh="這套系統用的是資料庫和 Prolog 常見的封閉世界假設：查不到，就當作不成立（失敗即否定）。一階邏輯本身不會這樣推，查不到只代表「不知道」。現實裡，證據可能在系統之外！" data-en="This system uses the Closed World Assumption common in databases and Prolog: if it can&#x27;t find a fact, it treats it as false (negation as failure). First-order logic itself does not reason this way; a missing fact only means &quot;unknown&quot;. In the real world, evidence may exist outside the system!" data-es="Este sistema usa la Suposición de mundo cerrado, común en bases de datos y Prolog: si no encuentra un hecho, lo trata como falso (negación por fallo). La lógica de primer orden por sí sola no razona así; un hecho ausente solo significa «desconocido». ¡En el mundo real, la evidencia puede estar fuera del sistema!">
+                    這套系統用的是資料庫和 Prolog 常見的封閉世界假設：查不到，就當作不成立（失敗即否定）。一階邏輯本身不會這樣推，查不到只代表「不知道」。現實裡，證據可能在系統之外！
                 </p>
             </div>
             
@@ -878,7 +858,7 @@
                 <p class="text-sm text-gray-500 mb-3" data-zh="培訓簽到表 • 2024-11-15" data-en="ORIENTATION SIGN-IN SHEET • 2024-11-15" data-es="HOJA DE ASISTENCIA A LA ORIENTACIÓN • 2024-11-15">培訓簽到表 • 2024-11-15</p>
                 <div class="bg-white rounded-lg p-4 border-2 border-dashed border-amber-300">
                     <p class="text-xl font-bold text-green-600 mb-1" data-i18n-static="person-name">✓ Marcus Williams</p>
-                    <p class="text-gray-600" data-zh="Orientation 培訓 — 已簽名" data-en="Orientation Training — SIGNED" data-es="Capacitación de orientación — FIRMADO">Orientation 培訓 — 已簽名</p>
+                    <p class="text-gray-600" data-zh="Orientation 培訓 — 已簽名" data-en="Orientation Training: SIGNED" data-es="Capacitación de orientación — FIRMADO">Orientation 培訓 — 已簽名</p>
                     <p class="text-gray-500 text-sm mt-2 italic" data-zh="簽名：Marcus W." data-en="Signature: Marcus W." data-es="Firma: Marcus W.">簽名：Marcus W.</p>
                 </div>
             </div>
@@ -890,9 +870,10 @@
             <!-- 更新系統 -->
             <div class="court-terminal mb-6" style="border-color: #22c55e;">
                 <p class="text-green-400 text-sm mb-3">// <span data-zh="知識庫更新" data-en="Knowledge Base Update" data-es="Actualización de la base de conocimiento">知識庫更新</span></p>
-                <div class="fol-line fol-true"><span class="text-green-400" data-i18n-static="fol-expression">RecordFound(Marcus) ← TRUE ✓</span></div>
-                <div class="fol-line fol-true"><span class="text-green-400 font-bold" data-i18n-static="fol-expression">∴ Eligible(Marcus) = TRUE ✓</span></div>
+                <div id="l6-tell"></div>
             </div>
+            <!-- 12/28 明暺照交接板：只有知識庫在 TELL 之後仍判 Marcus 待定時才出現（由 renderFol 現場判斷） -->
+            <p id="l6-after-tell" class="text-base text-gray-700 mb-6" hidden data-zh="照系統規則，Marcus 還會被列待定。歡迎他，是志工團隊看見他之後的決定。" data-en="By the system's rules, Marcus would still be on hold. Welcoming him is the volunteer team's decision, made after seeing who he is." data-es="Según las reglas del sistema, Marcus seguiría en espera. Darle la bienvenida es una decisión del equipo de voluntarios, tomada después de ver quién es.">照系統規則，Marcus 還會被列待定。歡迎他，是志工團隊看見他之後的決定。</p>
             
             <button class="btn-primary text-xl" onclick="goToScreen('screen-welcome'); celebrateConfetti();">
                 🎉 <span data-zh="歡迎 Marcus！" data-en="Welcome Marcus!" data-es="¡Bienvenido, Marcus!">歡迎 Marcus！</span>
@@ -906,7 +887,7 @@
     <div class="overlay welcome-overlay" style="background: linear-gradient(to bottom right, rgba(0,0,0,0), rgba(0,0,0,0.3));">
         <div class="card fade-in text-center" style="max-width: 380px; background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); padding: 20px;">
             <h2 class="text-2xl font-bold text-gray-800 mb-1" data-i18n-static="person-name">Marcus Williams</h2>
-            <p class="text-amber-600 font-bold mb-3" data-zh="環保先鋒隊 — 正式成員" data-en="Environmental Vanguard — Official Member" data-es="Vanguardia Ambiental — Miembro oficial">環保先鋒隊 — 正式成員</p>
+            <p class="text-amber-600 font-bold mb-3" data-zh="環保小尖兵 — 正式成員" data-en="Environmental Warriors: Official Member" data-es="Guerreros Ambientales — Miembro oficial">環保小尖兵 — 正式成員</p>
             
             <div class="bg-white/70 rounded-xl p-3 mb-3 shadow-lg">
                 <p class="text-gray-700 italic" data-zh="「謝謝... 謝謝你願意相信我。」" data-en="'Thank you... Thank you for believing in me.'" data-es="«Gracias... Gracias por creer en mí.»">
@@ -918,8 +899,8 @@
             </div>
             
             <div class="bg-gradient-to-r from-amber-200/80 to-orange-200/80 rounded-xl p-3 mb-3 border-2 border-amber-400">
-                <span class="font-bold text-xl text-amber-800" data-i18n-static="score">+50 ELO</span>
-                <br><span class="text-sm text-amber-700" data-zh="你看見了演算法看不見的" data-en="You saw beyond what the algorithm could see" data-es="Viste lo que el algoritmo no podía ver">你看見了演算法看不見的</span>
+                <!-- 丁一 3：這一關沒有分數變數，寫死的「分數 +50」拿掉 -->
+                <span class="text-sm text-amber-700" data-zh="你看見了演算法看不見的" data-en="You saw what the algorithm could not." data-es="Viste lo que el algoritmo no podía ver">你看見了演算法看不見的</span>
             </div>
             
             <button class="btn-primary" onclick="goToScreen('screen-transformation')">
@@ -977,7 +958,7 @@
                 <p class="text-xl text-amber-700 font-bold" data-zh="「讓我們一起來維護這個美好的社區，好嗎？」" data-en="'Would you like to join us in taking care of this community?'" data-es="«¿Le gustaría cuidar con nosotros esta hermosa comunidad?»">「讓我們一起來維護這個美好的社區，好嗎？」</p>
             </div>
             
-            <p class="text-gray-600 text-lg mb-2" data-zh="一個差點被系統放棄的孩子..." data-en="A child who was almost given up by the system..." data-es="Un niño que el sistema casi abandonó...">一個差點被系統放棄的孩子...</p>
+            <p class="text-gray-600 text-lg mb-2" data-zh="一個差點被系統放棄的孩子..." data-en="A child the system almost gave up on..." data-es="Un niño que el sistema casi abandonó...">一個差點被系統放棄的孩子...</p>
             <p class="text-amber-600 text-2xl font-bold mb-6" data-zh="成了伸出手的那個人。" data-en="Became the one who reached out." data-es="Se convirtió en quien tiende la mano.">成了伸出手的那個人。</p>
             
             <div class="bg-white/80 rounded-xl p-5 mb-6 border-2 border-amber-400">
@@ -1030,15 +1011,14 @@
             <p class="text-2xl text-white mb-10" style="text-shadow: 0 2px 10px rgba(0,0,0,0.3);" data-zh="深呼吸三次" data-en="Take 3 Deep Breaths" data-es="Respira profundamente 3 veces">深呼吸三次</p>
             
             <div class="card mb-8" style="max-width: 500px; background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);">
-                <p class="text-3xl font-bold text-gray-800 mb-3" data-zh="「欣賞他人，即是莊嚴自己。」" data-en="To appreciate others is to dignify ourselves." data-es="Apreciar a los demás es dignificarnos a nosotros mismos.">「欣賞他人，即是莊嚴自己。」</p>
+                <p class="text-3xl font-bold text-gray-800 mb-3" style="white-space: pre-line;" data-zh="「欣賞他人，即是莊嚴自己。」" data-en="To appreciate others is to dignify ourselves." data-es="To appreciate others is to dignify ourselves.&#10;Apreciar a los demás es dignificarnos a nosotros mismos. (traducción no oficial)">「欣賞他人，即是莊嚴自己。」</p>
                 <div class="border-t border-gray-200 my-4"></div>
-                <p class="text-2xl font-bold text-amber-600" data-zh="「做事，一定要秉持『誠』與『正』的原則；而待人，則要用『寬』與『柔』的態度。」" data-en="Be honest and truthful in everything you do. Be gentle and forgiving in your relationships with others." data-es="Sé honesto y recto en todo lo que hagas. Trata a los demás con tolerancia y gentileza.">「做事，一定要秉持『誠』與『正』的原則；而待人，則要用『寬』與『柔』的態度。」</p>
+                <p class="text-2xl font-bold text-amber-600" data-zh="「做事，一定要秉持『誠』與『正』的原則；而待人，則要用『寬』與『柔』的態度。」" style="white-space: pre-line;" data-en="Be honest and truthful in everything you do. Be gentle and forgiving in your relationships with others." data-es="Be honest and truthful in everything you do. Be gentle and forgiving in your relationships with others.&#10;Actúa con honestidad y rectitud en todo lo que hagas. Trata a los demás con tolerancia y gentileza. (traducción no oficial)">「做事，一定要秉持『誠』與『正』的原則；而待人，則要用『寬』與『柔』的態度。」</p>
                 <p class="text-gray-400 text-sm mt-4" data-zh="— 證嚴法師 靜思語" data-en="— Master Cheng Yen, Jing Si Aphorisms" data-es="— Maestra Cheng Yen, Aforismos Jing Si">— 證嚴法師 靜思語</p>
             </div>
             
             <div class="text-center mb-8">
                 <p class="text-3xl font-bold text-white mb-2" style="text-shadow: 0 2px 10px rgba(0,0,0,0.4);" data-zh="🎉 第六關完成！" data-en="🎉 Level 6 Complete!" data-es="🎉 ¡Nivel 6 completado!">🎉 第六關完成！</p>
-                <p class="text-4xl font-black text-yellow-300" data-i18n-static="score" style="text-shadow: 0 3px 15px rgba(0,0,0,0.4);">ELO: +50</p>
             </div>
             
             <div class="flex gap-4 justify-center flex-wrap">
@@ -1046,7 +1026,7 @@
                     🏠 <span data-zh="回主頁" data-en="Home" data-es="Inicio">回主頁</span>
                 </button>
                 <button class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-full font-bold transition-all" onclick="window.location.href='../level5/index.html'">
-                    ⬅️ <span data-zh="上一關" data-en="Prev Level" data-es="Nivel anterior">上一關</span>
+                    ⬅️ <span data-zh="上一關" data-en="Previous Level" data-es="Nivel anterior">上一關</span>
                 </button>
                 <button class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-bold transition-all" onclick="location.reload()">
                     🔄 <span data-zh="重玩" data-en="Replay" data-es="Jugar de nuevo">重玩</span>
@@ -1077,9 +1057,65 @@ const engineText = {
     es: { query: 'Consulta', result: 'Resultado', analysis: 'Análisis', hypothesis: 'Hipótesis' }
 };
 
+// === 第六關知識庫：事實和規則是資料，判決由 assets/js/l6-fol-chain.js 現場推 ===
+let l6KB = L6Fol.cloneKB(L6Fol.DEFAULT_KB);
+const L6_PEOPLE = ['Lily', 'DeShawn', 'Marcus'];
+const L6_GENDER = { Lily: 'f', DeShawn: 'm', Marcus: 'm' };   // 只給西文判決字的陰陽性用
+function renderFol() {
+    const V = L6Fol.view;
+    document.querySelectorAll('[data-l6-card]').forEach(el => { el.innerHTML = V.cardHTML(l6KB, el.dataset.l6Card, currentLang, L6_GENDER[el.dataset.l6Card]); });
+    document.querySelectorAll('[data-l6-terminal]').forEach(el => { el.innerHTML = V.terminalHTML(l6KB, el.dataset.l6Terminal, currentLang); });
+    const j = document.getElementById('l6-judgment');
+    if (j) j.innerHTML = V.judgmentHTML(l6KB, L6_PEOPLE, currentLang, L6_GENDER);
+    const t = document.getElementById('l6-tell');
+    if (t) t.innerHTML = V.tellHTML(l6KB, ['Completed', 'Marcus'], ['Eligible', 'Marcus'], currentLang);
+    const a = document.getElementById('l6-after-tell');
+    if (a) a.hidden = L6Fol.systemVerdict(L6Fol.tell(l6KB, ['Completed', 'Marcus']), 'Marcus').status !== 'on-hold';
+}
+
+// === 預測題（12/28 B，明暺定案照草稿）：判決出來前先猜 Marcus；正解由知識庫現場推 ===
+const L6_PREDICT = {
+    q: { zh: '判決出來前先猜：知識庫推得出 Marcus 符合資格嗎？', en: 'Before the verdict, guess: can the knowledge base derive that Marcus is eligible?', es: 'Antes del veredicto, adivina: ¿puede la base de conocimiento derivar que Marcus es elegible?' },
+    opts: [
+        { id: 'eligible', label: { zh: '推得出符合', en: 'Derivable: eligible', es: 'Derivable: elegible' } },
+        { id: 'not-eligible', label: { zh: '推得出不符合', en: 'Derivable: not eligible', es: 'Derivable: no elegible' } },
+        { id: 'not-derivable', label: { zh: '推不出', en: 'Not derivable', es: 'No derivable' } }
+    ]
+};
+function l6PredictAnswer(kb) {
+    // 這個知識庫只有「如果…就…」的規則，推不出任何人「不符合」，所以正解只會是前後兩個之一
+    return L6Fol.ask(kb, ['Eligible', 'Marcus']) === 'derivable' ? 'eligible' : 'not-derivable';
+}
+function l6PredictFeedback(kb, chosen, right, l) {
+    const v = L6Fol.systemVerdict(kb, 'Marcus');
+    const miss = (v.missingForEligible || []).join(', ');
+    const T = {
+        rightNo: { zh: `答對了。知識庫裡沒有 ${miss}，所以推不出 Eligible(Marcus)。`, en: `Right. The knowledge base has no ${miss}, so Eligible(Marcus) cannot be derived.`, es: `Correcto. La base de conocimiento no tiene ${miss}, así que Eligible(Marcus) no se puede derivar.` },
+        wrongYes: { zh: `再想想：Marcus 有 Registered，但知識庫裡沒有 ${miss}，規則一的前提不齊，所以推不出。`, en: `Not quite. Marcus has Registered, but the knowledge base has no ${miss}, so rule 1 is missing a premise and nothing follows.`, es: `Piénsalo otra vez. Marcus tiene Registered, pero la base de conocimiento no tiene ${miss}, así que a la regla 1 le falta una premisa y no se deriva nada.` },
+        wrongNeg: { zh: '再想想：這個知識庫只有「如果…就…」的規則，推不出任何人不符合。推不出 Marcus 符合，那叫「推不出」。', en: 'Not quite. This knowledge base only has "if ... then" rules, so it can never derive that anyone is not eligible. Failing to derive eligible is "not derivable."', es: 'Piénsalo otra vez. Esta base de conocimiento solo tiene reglas de tipo «si... entonces», así que nunca puede derivar que alguien no es elegible. No poder derivar que es elegible se llama «no derivable».' }
+    };
+    const pk = o => o[l] || o.en;
+    if (l6PredictAnswer(kb) === 'eligible') return '∴ Eligible(Marcus)' + (l === 'zh' ? '：' : ': ') + L6Fol.view.TEXT.derivable[l === 'zh' ? 'zh' : l];
+    if (right) return pk(T.rightNo);
+    return chosen === 'eligible' ? pk(T.wrongYes) : pk(T.wrongNeg);
+}
+function askVerdictPrediction() {
+    const go = () => goToScreen('screen-judgment');
+    if (typeof JokPredict === 'undefined') return go();
+    JokPredict.ask({
+        id: 'l6-marcus', level: 6, lang: currentLang, question: L6_PREDICT.q, options: L6_PREDICT.opts,
+        correct: l6PredictAnswer(l6KB),
+        feedback: (chosen, right, l) => l6PredictFeedback(l6KB, chosen, right, l),
+        onDone: go
+    });
+}
+
 // === 語言切換 ===
 function setLang(lang) {
+    if (!['zh', 'en', 'es'].includes(lang)) return;
+    setTimeout(function () { if (typeof JokCoins !== 'undefined') JokCoins.refresh(); }, 0);
     currentLang = lang;
+    try { localStorage.setItem('jok-lang', lang); } catch (_) {}
     const label = lang === 'zh' ? '中文' : lang === 'es' ? 'ES' : 'EN';
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.textContent.includes(label));
@@ -1087,6 +1123,7 @@ function setLang(lang) {
     document.querySelectorAll('[data-zh][data-en]').forEach(el => {
         el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-en');
     });
+    renderFol();
 }
 
 // === 音樂控制 ===
@@ -1136,13 +1173,15 @@ function musicForScreen(id) {
 
 // Mobile browsers require a direct user gesture before sound can begin.
 // Keep the player in the raw-rice story while its dedicated narrative track plays;
-// only the separate "25 Years Later" action advances into the FOL game music.
+// only the separate "Years Later" action advances into the FOL game music.
 function startOpeningStory() {
     if (typeof jokAnalytics !== 'undefined') jokAnalytics.start('raw_rice_story');
     musicPlaying = true;
     document.getElementById('musicBtn').textContent = '🔊';
     playMusic('music-opening');
     document.getElementById('openingStartBtn').style.display = 'none';
+    const riceStory = document.getElementById('riceStory');
+    if (riceStory) riceStory.style.display = 'block';
     document.getElementById('openingContinueBtn').style.display = 'inline-flex';
 }
 
@@ -1151,6 +1190,9 @@ function goToScreen(id) {
     if (id === 'screen-ataraxy' && typeof jokAnalytics !== 'undefined') jokAnalytics.complete('ataraxy', { investigation_steps: investigationStep });
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    // On phones the page itself scrolls (see the max-width: 640px rules), so a new
+    // screen would otherwise open at the previous screen's scroll position.
+    window.scrollTo(0, 0);
     
     // 每一幕依故事情緒切換音樂；同一幕群組內不重新從頭播放。
     playMusic(musicForScreen(id));
@@ -1168,6 +1210,18 @@ function goToScreen(id) {
 }
 
 // === FOL 調查步驟 ===
+// 查詢結果由知識庫現場推：推得出就是 TRUE；推不出時，系統照封閉世界假設回傳 FALSE。
+function queryHTML(atom, noteIfTrue, noteIfFalse) {
+    const ui = engineText[currentLang];
+    const ok = L6Fol.ask(l6KB, atom) === 'derivable';
+    const generic = ok
+        ? { zh: '// 知識庫推得出這一筆', en: '// The knowledge base can derive this', es: '// La base de conocimiento puede derivarlo' }
+        : { zh: '// 知識庫推不出這一筆，系統就回傳 FALSE', en: '// The knowledge base cannot derive this, so the system returns FALSE', es: '// La base de conocimiento no puede derivarlo, así que el sistema devuelve FALSE' };
+    const note = (ok ? noteIfTrue : noteIfFalse) || generic;
+    const color = ok ? 'text-green-400' : 'text-red-400';
+    return `<div class="fol-line ${ok ? 'fol-true' : 'fol-false'} slide-in-left"><span class="${color}">${ui.query}: ${L6Fol.show(atom)}</span><br><span class="${color} font-bold">${ui.result}: ${ok ? 'TRUE ✓' : 'FALSE ✗'}</span><br><span class="text-gray-500 text-sm">${note[currentLang]}</span></div>`;
+}
+
 function runInvestigationStep(step) {
     investigationStep = step;
     const results = document.getElementById('fol-results');
@@ -1189,13 +1243,13 @@ function runInvestigationStep(step) {
     // 顯示結果
     const ui = engineText[currentLang];
     const resultHTML = {
-        1: `<div class="fol-line fol-true slide-in-left"><span class="text-green-400">${ui.query}: Registered(Marcus)</span><br><span class="text-green-400 font-bold">${ui.result}: TRUE ✓</span><br><span class="text-gray-500 text-sm">${({ zh: '// Marcus 確實有註冊', en: '// Marcus is registered', es: '// Marcus sí está registrado' })[currentLang]}</span></div>`,
+        1: queryHTML(['Registered', 'Marcus'], { zh: '// Marcus 確實有註冊', en: '// Marcus is registered', es: '// Marcus sí está registrado' }, null),
         
-        2: `<div class="fol-line fol-false slide-in-left"><span class="text-red-400">${ui.query}: RecordFound(Marcus)</span><br><span class="text-red-400 font-bold">${ui.result}: FALSE ✗</span><br><span class="text-gray-500 text-sm">${({ zh: '// 系統找不到培訓紀錄', en: '// System cannot find training record', es: '// El sistema no encuentra el registro de capacitación' })[currentLang]}</span></div>`,
+        2: queryHTML(['Completed', 'Marcus'], null, { zh: '// 知識庫裡沒有這筆培訓紀錄，系統就回傳 FALSE', en: '// No training record in the knowledge base, so the system returns FALSE', es: '// No hay registro de capacitación en la base de conocimiento, así que el sistema devuelve FALSE' }),
         
-        3: `<div class="fol-line fol-insight slide-in-left"><span class="text-pink-400">🤔 ${ui.analysis}:</span><br><span class="text-white">${({ zh: 'RecordFound 查詢的是「已輸入系統」的資料...', en: 'RecordFound queries data "entered into system"...', es: 'RecordFound consulta datos «ya ingresados al sistema»...' })[currentLang]}</span><br><span class="text-pink-300">${({ zh: '但如果紙本還沒輸入呢？', en: 'But what if paper forms haven\'t been entered?', es: '¿Y si los formularios en papel aún no se han ingresado?' })[currentLang]}</span></div>`,
+        3: `<div class="fol-line fol-insight slide-in-left"><span class="text-pink-400">🤔 ${ui.analysis}:</span><br><span class="text-white">${({ zh: '系統的知識庫只有「已輸入系統」的紀錄...', en: 'The system\'s knowledge base only holds records "entered into the system"...', es: 'La base de conocimiento del sistema solo tiene registros «ya ingresados al sistema»...' })[currentLang]}</span><br><span class="text-pink-300">${({ zh: '但如果紙本還沒輸入呢？', en: 'But what if paper forms haven\'t been entered?', es: '¿Y si los formularios en papel aún no se han ingresado?' })[currentLang]}</span></div>`,
         
-        4: `<div class="fol-line fol-unknown slide-in-left"><span class="text-amber-400">💡 ${ui.hypothesis}:</span><br><span class="text-white">${({ zh: '可能存在「系統外證據」！', en: 'There may be "evidence outside the system"!', es: '¡Puede existir «evidencia fuera del sistema»!' })[currentLang]}</span><br><span class="text-amber-300 font-bold">¬RecordEntered ≠ ¬Completed</span></div>`
+        4: `<div class="fol-line fol-unknown slide-in-left"><span class="text-amber-400">💡 ${ui.hypothesis}:</span><br><span class="text-white">${({ zh: '可能存在「系統外證據」！', en: 'There may be "evidence outside the system"!', es: '¡Puede existir «evidencia fuera del sistema»!' })[currentLang]}</span><br><span class="text-amber-300 font-bold">KB ⊬ Completed(Marcus) ≠ ¬Completed(Marcus)</span></div>`
     };
     
     results.innerHTML += resultHTML[step];
@@ -1230,7 +1284,9 @@ function celebrateConfetti() {
 
 // === 初始化 ===
 document.addEventListener('DOMContentLoaded', () => {
-    setLang('zh');
+    let startLang = 'zh';
+    try { const saved = localStorage.getItem('jok-lang'); if (['zh', 'en', 'es'].includes(saved)) startLang = saved; } catch (_) {}
+    setLang(startLang);
 });
 
 </script>
@@ -1252,5 +1308,16 @@ window.jokAnalytics = (function(level) {
 if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', () => jokAnalytics.abandon());
 </script>
 
+<script src="../assets/js/jok-coins.js"></script>
+<script src="../assets/js/jok-predict.js"></script>
+<script>
+// 12/28 B3: the shared coin count, shown once on this page (not next to the ⭐ score)
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof JokCoins === 'undefined') return;
+    document.querySelectorAll('.jok-coin-slot').forEach(function (slot) {
+        JokCoins.mountChip({ mount: slot, getLang: function () { return currentLang; } });
+    });
+});
+</script>
 </body>
 </html>
