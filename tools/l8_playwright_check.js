@@ -122,7 +122,7 @@ async function playthrough(browser, viewport, label) {
     const t2 = await page.textContent('#btn-order-toggle');
     ok(t1 !== t2 && /62/.test(t2), label + ': ordering toggle shows the second count (' + t2.trim() + ')');
 
-    /* ── Act 3: the player picks first, then the ghost volunteers rehearse (board 1/2 06:55) ── */
+    /* ── Act 3: one tap per step. The player picks, the ghost volunteers rehearse, the move is played (board 1/2 08:10) ── */
     await page.click('#btn-to-act3');
     await page.waitForSelector('#tile-2-2', { timeout: 5000 });
     await noOverflow(page, label + ' act3 board');
@@ -144,9 +144,9 @@ async function playthrough(browser, viewport, label) {
         /* Pick one step: the first lit tile, otherwise wait. */
         const tile = await page.$('.tile.tap-target');
         if (tile) await tile.click(); else await page.click('#btn-wait');
-        await page.waitForSelector('#btn-keep', { timeout: 20000 });
-        /* Sample the rehearsal ghosts while they are still on screen: the next
-           click runs commitAction(), which calls clearGhosts(). */
+        await page.waitForSelector('.ghost', { timeout: 20000 });
+        /* Sample the rehearsal ghosts while they are still on screen: the move
+           is played by itself a moment later, and commitAction() calls clearGhosts(). */
         const ghostNow = await page.evaluate(() => {
             const ghosts = document.querySelectorAll('.ghost');
             return {
@@ -156,8 +156,7 @@ async function playthrough(browser, viewport, label) {
         });
         if (ghostNow.present) sawGhost = true;
         if (ghostNow.backgroundImage.includes('l8_ghost_volunteer_sheet.png')) sawGhostArt = true;
-        await page.click('#btn-keep');
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(900);
     }
     ok(!ghostBeforePick, label + ': no ghost on the board before the player picks');
     ok(sawGhost, label + ': ghost volunteers rehearsed routes');

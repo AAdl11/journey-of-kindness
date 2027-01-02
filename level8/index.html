@@ -61,7 +61,6 @@ button { min-height: 44px; min-width: 44px; }
 .tile { position: relative; width: var(--tile); height: var(--tile); border: 1px solid rgba(255,255,255,.32); background: rgba(30,41,59,.46); display:flex; align-items:center; justify-content:center; }
 .tile.dead { background: rgba(0,0,0,.45); }
 .tile.tap-target { background: rgba(251,191,36,.28); cursor: pointer; animation: pulseGlow 1.6s infinite; }
-.tile.picked { outline: 3px solid #fbbf24; outline-offset: -3px; border-radius: 10px; }
 .tile.tap-target::after { content: '👣'; position: absolute; font-size: calc(var(--tile) * .3); opacity: .9; }
 .house { position: absolute; inset: 3%; border-radius: 12px; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.58)); }
 .house-art { position: absolute; inset: 0; background: url('assets/images/l8_house_marker_sheet.png') no-repeat; background-size: 200% 100%; }
@@ -209,7 +208,7 @@ button { min-height: 44px; min-width: 44px; }
     <span class="totem" id="totem" data-asset-totem="assets/images/l8_engine_totem_sheet.png"><span class="totem-art" aria-hidden="true"></span><span data-str="engineTotem"></span></span>
   </div>
   <p class="narrator" id="narrator" role="status" aria-live="polite"></p>
-  <p class="compare-line" id="mcts-compare" role="note" style="display:none"></p>
+  <p class="compare-line" id="pick-line" role="status" aria-live="polite" style="display:none"></p>
   <div class="board-wrap" id="board-wrap">
     <div class="board" id="board" data-asset-volunteer="assets/images/l8_volunteer_sheet.png" data-asset-house="assets/images/l8_house_marker_sheet.png" data-asset-ghost="assets/images/l8_ghost_volunteer_sheet.png" data-asset-roadblock="assets/images/l8_roadblock.png" data-asset-badges="assets/images/l8_need_badges.png"></div>
     <div class="fog-veil" id="fog-veil" data-asset="assets/images/l8_fog_overlay.png"></div>
@@ -291,6 +290,7 @@ button { min-height: 44px; min-width: 44px; }
     <p data-str="engineerScale" style="color:#94a3b8;"></p>
     <p><b data-str="engineerTable"></b></p>
     <table id="eng-table"><tbody></tbody></table>
+    <p class="compare-line" id="mcts-compare" role="note" style="display:none;width:auto;margin:8px 0 0;"></p>
   </div>
 </div>
 
@@ -324,7 +324,8 @@ let ply = 0;
 let mctsIters = TEST_MODE ? 100 : 500;
 let started = false, finished = false;
 let pendingPredict = null;                /* set while awaiting the Act-1 prediction */
-let act3Pick = null;                      /* Act 3: the move the player chose before the simulations ran */
+let act3Pick = null;                      /* Act 3: the latest move the player chose, set beside the simulations run after it */
+let act3Busy = false;                     /* Act 3: a chosen move is being shown, then applied */
 let lastMcts = null;                      /* latest rehearsal, for follow-tracking + Engineer table */
 /* 12/28 A7: once few enough time units are left, the same position is also solved by full Minimax
    and shown next to the MCTS pick. Earlier positions are too large for exact search on a phone. */
@@ -480,6 +481,8 @@ function startAct1() {
   cancelDemo();
   actToken++;
   phase = 'act1'; ply = 0; lastMcts = null; lastCompare = null;
+  act3Pick = null; act3Busy = false; renderPick();
+  document.getElementById('action-bar').style.minHeight = '';
   pawnFrame = 0; clearPrediction(); awaitingPlayer = false;
   document.getElementById('totem').classList.remove('acting');
   G = ENGINE.initState('A1F');
@@ -592,7 +595,7 @@ function replayDemo() {
 function startAct3() {
   cancelDemo();
   actToken++;
-  phase = 'act3'; ply = 0; lastMcts = null; act3Pick = null; awaitingPlayer = false;
+  phase = 'act3'; ply = 0; lastMcts = null; act3Pick = null; act3Busy = false; awaitingPlayer = false;
   clearCompare();
   pawnFrame = 0; clearPrediction();
   document.getElementById('totem').classList.remove('acting');
@@ -603,6 +606,7 @@ function startAct3() {
   tryAsset(scr);
   showScreen('screen-act');
   setGoal('goal-line', 'goalAct3');
+  document.getElementById('action-bar').style.minHeight = '58px';   /* the bar keeps its place between turns, so the page does not jump */
   updateDemoButton();
   renderBoard(); renderHud();
   narrate(t('act3Brief'));
@@ -722,8 +726,8 @@ function beginMaxTurn() {
   bar.appendChild(w);
   narrate(moves.length === 0 && canServe ? t('urgentRule') : (G.fog > 0 ? t('fogActive') : t(phase === 'act3' ? 'pickFirst' : 'yourTurn')));
   awaitingPlayer = true;
-  keepAboveNav(bar);
-  /* Act 3: nothing is simulated until the player has chosen (see proposeAct3) */
+  if (phase === 'act3') settleAct3(); else keepAboveNav(bar);
+  /* Act 3: nothing is simulated until the player has chosen (see pickAct3) */
 }
 function onTileTap(r, c) {
   if (demoActive) { heldTap = { r: r, c: c }; document.querySelectorAll('.tile.held').forEach(x => x.classList.remove('held')); markHeldTap(); return; }
@@ -735,7 +739,7 @@ function onTileTap(r, c) {
 }
 function playerAction(action) {
   if (pendingPredict || demoActive) return;
-  if (phase === 'act3') return proposeAct3(action);   /* choose first, simulate second */
+  if (phase === 'act3') return pickAct3(action);      /* one tap: choose, see the simulations, move */
   commitAction(action);
 }
 function commitAction(action) {
@@ -746,14 +750,12 @@ function commitAction(action) {
     const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
     track('l8_rehearsal_follow', {
       followed: JSON.stringify(best.action) === JSON.stringify(action),
-      firstPickSame: !!act3Pick && JSON.stringify(best.action) === JSON.stringify(act3Pick.first),
+      
       bestVisits: best.visits, iters: lastMcts.iterations, ply: ply,
     });
     lastMcts = null;
   }
-  act3Pick = null;
   clearGhosts();
-  clearCompare();
   G = ENGINE.apply(G, action);
   ply++;
   renderBoard(); renderHud();
@@ -769,6 +771,23 @@ function beginMinTurn() {
   const nonPass = legal.filter(a => a.type !== 'PASS');
   if (phase === 'act1' && nonPass.length > 0) return askPrediction(legal);
   engineReply();
+}
+/* Act 3 on a phone: keep the choice line, the board and the buttons in one view.
+   One direct scroll per turn (no smooth scrolling, so calls cannot pile up). */
+function settleAct3() {
+  if (typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(function () {
+    const nav = document.getElementById('bottom-nav');
+    const navOn = nav && nav.style.display !== 'none' && nav.getBoundingClientRect().height > 0;
+    const floor = (navOn ? nav.getBoundingClientRect().top : window.innerHeight) - 8;
+    const bar = document.getElementById('action-bar').getBoundingClientRect();
+    const nar = document.getElementById('narrator').getBoundingClientRect();
+    const pickEl = document.getElementById('pick-line');
+    if (nar.top >= 0 && bar.bottom <= floor) return;                 /* already in one view */
+    let top = nar.top;
+    if (bar.bottom - nar.top > floor - 6 && pickEl && pickEl.style.display !== 'none') top = pickEl.getBoundingClientRect().top;
+    window.scrollTo({ top: Math.max(0, window.scrollY + top - 6), behavior: 'auto' });
+  });
 }
 function keepAboveNav(el) {
   /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
@@ -1124,64 +1143,56 @@ function showOrderingToggle() {
 /* ── Act 3 ghost rehearsals ────────────────────────────────────────────── */
 function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.remove()); }
 function sameAction(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-/* Act 3 loop: the player chooses, THEN the ghost volunteers simulate, then the
-   two are set side by side. The player may keep the choice or change it. */
-function proposeAct3(action) {
-  if (ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
-  act3Pick = { first: act3Pick ? act3Pick.first : action, action: action, ready: false };
-  if (lastMcts) { act3Pick.ready = true; return renderPick(); }
-  document.getElementById('action-bar').innerHTML = '';
-  narrate(fmt('rehearsingFmt', mctsIters));
+/* Act 3 loop, one tap per step: the player chooses; only then do the ghost
+   volunteers simulate; the choice is set beside the simulations in one line,
+   and the chosen move is played. Nothing is shown before the choice. */
+const PICK_SHOW_MS = 650;
+function pickAct3(action) {
+  if (act3Busy || ENGINE.isTerminal(G) || G.toMove !== 'MAX') return;
+  act3Busy = true; awaitingPlayer = false;
+  /* keep the buttons in place (disabled) so the page does not jump while the choice is shown */
+  document.querySelectorAll('#action-bar button').forEach(function (b) { b.disabled = true; });
   const token = actToken, atPly = ply;
   setTimeout(function () {
-    if (token !== actToken || atPly !== ply || G.toMove !== 'MAX' || !act3Pick) return;
+    if (token !== actToken || atPly !== ply || G.toMove !== 'MAX') { act3Busy = false; return; }
     lastMcts = SEARCH.mcts(G, mctsIters, MCTS_SEED_BASE + ply);
     updateEngineerTable(lastMcts);
     showCompare(G, lastMcts);
-    act3Pick.ready = true;
+    const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
+    const row = lastMcts.rootActions.filter(r => sameAction(r.action, action))[0];
+    act3Pick = {
+      action: action, visits: row ? row.visits : 0, best: best.action, bestVisits: best.visits,
+      iters: lastMcts.iterations, exact: false,
+      same: sameAction(best.action, action) || (!!row && row.visits === best.visits),   /* a tie for most-tried counts as the same */
+    };
+    if (lastCompare && lastCompare.exact) {
+      act3Pick.exact = true;
+      act3Pick.worst = SEARCH.minimax(ENGINE.apply(G, action)).value;   /* computed, never typed */
+      act3Pick.mmAction = lastCompare.mmAction; act3Pick.mmValue = lastCompare.mmValue;
+    }
+    drawGhosts(lastMcts);
     renderPick();
-  }, REDUCED ? 10 : 350);
+    setTimeout(function () {
+      act3Busy = false;
+      if (token !== actToken || atPly !== ply) return;
+      commitAction(action);
+    }, REDUCED ? 10 : PICK_SHOW_MS);
+  }, 10);
 }
 function renderPick() {
-  if (phase !== 'act3' || !act3Pick || !act3Pick.ready || !lastMcts) return;
-  const mine = act3Pick.action;
-  drawGhosts(lastMcts);
-  document.querySelectorAll('.tile.picked').forEach(x => x.classList.remove('picked'));
-  if (mine.type === 'MOVE') {
-    const d = { N: [-1, 0], E: [0, 1], S: [1, 0], W: [0, -1] }[mine.dir];
-    const el = document.getElementById('tile-' + (G.pos[0] + d[0]) + '-' + (G.pos[1] + d[1]));
-    if (el) el.classList.add('picked');
+  const el = document.getElementById('pick-line');
+  if (!el) return;
+  const k = act3Pick;
+  if (phase !== 'act3' || !k) { el.style.display = 'none'; el.textContent = ''; return; }
+  let msg = k.same
+    ? fmt('pickSameFmt', actionLabel(k.action), k.iters, k.bestVisits)
+    : fmt('pickDiffFmt', actionLabel(k.action), k.visits, actionLabel(k.best), k.bestVisits, k.iters);
+  if (k.exact) {
+    msg += (lang === 'zh-Hant' ? '' : ' ') + (k.worst === k.mmValue
+      ? fmt('pickExactBestFmt', k.worst)
+      : fmt('pickExactFmt', k.worst, actionLabel(k.mmAction), k.mmValue));
   }
-  const best = lastMcts.rootActions.reduce((a, b) => (b.visits > a.visits ? b : a));
-  const row = lastMcts.rootActions.filter(r => sameAction(r.action, mine))[0];
-  const myVisits = row ? row.visits : 0;
-  const same = sameAction(best.action, mine);
-  let msg = same
-    ? fmt('pickSameFmt', actionLabel(mine), lastMcts.iterations, best.visits)
-    : fmt('pickDiffFmt', actionLabel(mine), myVisits, actionLabel(best.action), best.visits, lastMcts.iterations);
-  if (!same && lastCompare && lastCompare.exact) {
-    if (act3Pick.worstFor !== JSON.stringify(mine)) {
-      act3Pick.worst = SEARCH.minimax(ENGINE.apply(G, mine)).value;
-      act3Pick.worstFor = JSON.stringify(mine);
-    }
-    msg += (lang === 'zh-Hant' ? '' : ' ') + fmt('pickWorstFmt', act3Pick.worst, lastCompare.mctsValue);
-  }
-  narrate(msg);
-  const bar = document.getElementById('action-bar');
-  bar.innerHTML = '';
-  const keep = document.createElement('button');
-  keep.className = 'btn-primary'; keep.id = 'btn-keep';
-  keep.textContent = fmt(same ? 'pickGoFmt' : 'pickKeepFmt', actionLabel(mine));
-  keep.onclick = function () { commitAction(mine); };
-  bar.appendChild(keep);
-  if (!same) {
-    const sw = document.createElement('button');
-    sw.className = 'btn-ghosty'; sw.id = 'btn-switch';
-    sw.textContent = fmt('pickSwitchFmt', actionLabel(best.action));
-    sw.onclick = function () { commitAction(best.action); };
-    bar.appendChild(sw);
-  }
-  keepAboveNav(bar);
+  el.style.display = ''; el.textContent = msg;
 }
 /* Same position, side by side: the MCTS pick and the full-Minimax pick (A7). */
 function compareWithMinimax(state, result) {
@@ -1208,7 +1219,7 @@ function renderCompare() {
   el.textContent = head + (lang === 'zh-Hant' ? '' : ' ') + tail;
 }
 function showCompare(state, result) { lastCompare = compareWithMinimax(state, result); renderCompare(); }
-function clearCompare() { lastCompare = null; renderCompare(); }
+function clearCompare() { lastCompare = null; renderCompare(); if (typeof renderPick === 'function') renderPick(); }
 function drawGhosts(result) {
   clearGhosts();
   const size = tileSize();
