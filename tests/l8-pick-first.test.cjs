@@ -37,5 +37,10 @@ check('coins open challenges, not knowledge: the panel opens for everyone', /fun
 check('the experiment inside the panel is what 5 coins open', /const GATE_EXPERIMENT = 5;/.test(html) && /if \(experimentLocked\(\)\) return;\n      mctsIters = n;/.test(html));
 check('Act 2 asks whether the rest still needs checking, in three languages', (strings.match(/\bprunePromptFmt:/g) || []).length === 3 && (strings.match(/\bpruneStop:/g) || []).length === 3 && !/prunePrompt:|pruneBranchFmt:/.test(strings));
 check('the tree view fits one screen by its own scroll area', /function fitTree\(\)/.test(html) && !/keepAboveNav/.test(html));
+check('Act 2 plays the search out on the tree, node by node, in the order Alpha-Beta reaches them', /const node = viz\.order\[i\];\n      seen\.add\(node\);/.test(html) && /renderTreeSvg\(partial, seen\);\n      treeCenterOn\(node\);/.test(html) && /cuts\.push\(\{ node: node, at: order\.length - 1 \}\);/.test(html));
+check('the animation shows only what the search itself marked', /if \(viz\.marks\.get\(ch\) === 'pruned'\)/.test(html));
+check('the tree is scaled to its window, and the zoom buttons no longer sit on it', /function treeFitScale\(\)/.test(html) && html.indexOf('id="tree-zoom-bar"') < html.indexOf('class="tree-shell"'));
+check('the finish buttons have one fixed layout for every language', /class="finish-row"/.test(html) && /\.finish-row \{ display: grid; grid-template-columns: repeat\(3, 1fr\);/.test(html));
+check('pruneWatch exists in three languages', (strings.match(/\bpruneWatch:/g) || []).length === 3);
 console.log(bad ? 'L8 PICK-FIRST FAILED' : 'L8 pick-first: ' + n + ' checks passed');
 process.exit(bad ? 1 : 0);

@@ -97,12 +97,17 @@ button { min-height: 44px; min-width: 44px; }
 
 /* ═══ Tree view ═══ */
 .tree-shell { width: calc(100% - 16px); max-width: 860px; margin: 8px auto; background: rgba(15,23,42,.92); border: 1px solid rgba(148,163,184,.3); border-radius: 16px; }
-.tree-scroll { overflow: auto; max-height: 52vh; border-radius: 16px; }
-.tree-svg-wrap { transform-origin: 0 0; }
+.tree-scroll { overflow: auto; height: 52vh; border-radius: 16px; }   /* a fixed window; fitTree() shortens it, the tree is scaled to fit it */
+.tree-svg-wrap { width: fit-content; }
+.finish-actions { display: flex; flex-direction: column; gap: 10px; }
+.finish-actions .btn-primary { width: 100%; }
+.finish-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.finish-row .btn-secondary { color: #334155; border-color: #94a3b8; padding: 10px 4px; font-size: .85rem; min-width: 0; overflow-wrap: anywhere; }
 .tree-legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; color: #cbd5e1; font-size: .8rem; padding: 8px; }
 .legend-dot { display:inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-.zoom-bar { display: flex; gap: 8px; justify-content: center; padding: 6px; }
-.zoom-bar button { background: rgba(255,255,255,.12); color: #e2e8f0; border: 1px solid rgba(148,163,184,.4); border-radius: 10px; font-size: 1.1rem; font-weight: 700; }
+.zoom-bar { display: inline-flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.zoom-bar button { background: rgba(15,23,42,.85); color: #e2e8f0; border: 1px solid rgba(148,163,184,.5); border-radius: 10px; font-size: 1rem; font-weight: 700; min-width: 36px; min-height: 36px; padding: 2px 8px; }
+#btn-skip-anim { font-size: .75rem; }
 .branch-heads { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
 .branch-head { background: rgba(255,255,255,.1); color: #fcd34d; border: 2px solid rgba(251,191,36,.5); padding: 10px 16px; border-radius: 14px; font-weight: 700; cursor: pointer; }
 #tree-narrator { white-space: pre-line; }
@@ -245,17 +250,19 @@ button { min-height: 44px; min-width: 44px; }
 <!-- ═══ TREE VIEW (Act 1 reveal + Act 2 pruning) ═══ -->
 <div id="screen-tree" class="screen bg-intro" style="padding: 58px 0 80px;">
   <p class="goal-line" id="tree-goal-line" role="note"></p>
-  <div class="hud"><span class="hud-chip" id="tree-hud-act"></span><span class="hud-chip mono" id="tree-counter"></span></div>
+  <div class="hud">
+    <span class="hud-act" id="tree-hud-act"></span><span class="hud-chip mono" id="tree-counter"></span>
+    <span class="zoom-bar" id="tree-zoom-bar">
+      <button onclick="treeZoom(1.25)" aria-label="zoom in">+</button>
+      <button onclick="treeZoom(0.8)" aria-label="zoom out">−</button>
+      <button id="btn-skip-anim" onclick="skipReveal()" data-str="skipAnim" style="display:none;"></button>
+    </span>
+  </div>
   <p class="narrator" id="tree-narrator" role="status" aria-live="polite"></p>
   <div class="branch-heads" id="branch-heads"></div>
   <div class="tree-shell" data-asset-node="assets/images/l8_tree_node_sheet.png">
     <div class="tree-scroll" id="tree-scroll" tabindex="0">
       <div class="tree-svg-wrap" id="tree-svg-wrap"></div>
-    </div>
-    <div class="zoom-bar" id="tree-zoom-bar">
-      <button onclick="treeZoom(1.25)" aria-label="zoom in">+</button>
-      <button onclick="treeZoom(0.8)" aria-label="zoom out">−</button>
-      <button class="mono" id="btn-skip-anim" onclick="skipReveal()" data-str="skipAnim" style="font-size:.75rem;"></button>
     </div>
     <div class="tree-legend">
       <span><span class="legend-dot" style="background:#fbbf24;"></span><span data-str="treeLegendPv"></span></span>
@@ -272,11 +279,14 @@ button { min-height: 44px; min-width: 44px; }
     <h2 data-str="finishTitle" style="color:#b45309; font-size:1.5rem; margin-bottom:10px;"></h2>
     <p data-str="finishBody" style="text-align:left; line-height:1.7; color:#374151; margin-bottom:12px;"></p>
     <p data-str="finishQuoteNote" style="font-style:italic; color:#6b7280; margin-bottom:16px;"></p>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-      <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="goHome()" data-str="home"></button>
-      <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="location.reload()" data-str="replay"></button>
-      <button class="btn-secondary" style="color:#334155; border-color:#94a3b8;" onclick="window.location.href='../level7/index.html'" data-str="prevLevel"></button>
+    <!-- same layout in every language: the next step on its own row, then three equal buttons -->
+    <div class="finish-actions">
       <button class="btn-primary" id="btn-to-outro" onclick="window.location.href='../outro.html'" data-str="toOutro"></button>
+      <div class="finish-row">
+        <button class="btn-secondary" onclick="goHome()" data-str="home"></button>
+        <button class="btn-secondary" onclick="location.reload()" data-str="replay"></button>
+        <button class="btn-secondary" onclick="window.location.href='../level7/index.html'" data-str="prevLevel"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -855,7 +865,7 @@ function beginMinTurn() {
 function fitTree() {
   if (typeof requestAnimationFrame !== 'function') return;
   const sc = document.getElementById('tree-scroll');
-  sc.style.maxHeight = '';
+  sc.style.height = '';
   requestAnimationFrame(function () {
     const nav = document.getElementById('bottom-nav');
     const navOn = nav && nav.style.display !== 'none' && nav.getBoundingClientRect().height > 0;
@@ -865,10 +875,11 @@ function fitTree() {
     const over = Math.max(Math.max(shell, bottoms[0], bottoms[1]) + window.scrollY - floor, document.documentElement.scrollHeight - window.innerHeight);
     const legend = document.querySelector('.tree-legend');
     legend.style.display = '';
-    if (over <= 0) return;
+    if (over <= 0) { if (treeAutoFit) treeFitScale(); return; }
     const room = sc.getBoundingClientRect().height - over;
     if (room < 110) legend.style.display = 'none';   /* shortest phones: the colour key gives way to the tree */
-    sc.style.maxHeight = Math.max(110, room + (room < 110 ? legend.getBoundingClientRect().height : 0)) + 'px';
+    sc.style.height = Math.max(110, room + (room < 110 ? legend.getBoundingClientRect().height : 0)) + 'px';
+    if (treeAutoFit) treeFitScale();
   });
 }
 function askPrediction(legal) {
@@ -1031,15 +1042,29 @@ function actionLabel(a) {
   if (a.type === 'SERVE') return t('actServe');
   return a.type;
 }
+let treeAutoFit = true;                       /* false once the player zooms by hand */
+let treeView = { marks: null, seen: null };   /* what the tree currently shows, so zooming redraws the same picture */
 function treeZoom(f) {
-  treeScale = Math.max(.4, Math.min(2.5, treeScale * f));
-  document.getElementById('tree-svg-wrap').style.transform = 'scale(' + treeScale + ')';
-  document.getElementById('tree-svg-wrap').style.width = 'fit-content';
+  treeAutoFit = false;
+  treeScale = Math.max(.2, Math.min(2.5, treeScale * f));
+  renderTreeSvg(treeView.marks, treeView.seen);
 }
-function renderTreeSvg(marks) {
+/* the whole tree in view: scale it to the height of its window (phones get an overview, not a corner) */
+function treeFitScale() {
+  const sc = document.getElementById('tree-scroll');
+  const h = sc.getBoundingClientRect().height;
+  if (!h) return;
+  treeScale = Math.max(.2, Math.min(1, (h - 10) / TREE_H));
+  renderTreeSvg(treeView.marks, treeView.seen);
+}
+const TREE_DY = 66, TREE_PADY = 26, TREE_H = 6 * TREE_DY + TREE_PADY * 2;
+/* marks: Map node -> 'pruned' | 'cut' (or null). seen: Set of nodes the search has reached so far
+   (null = draw everything lit). A node that is neither reached nor pruned yet is drawn faint. */
+function renderTreeSvg(marks, seen) {
+  treeView = { marks: marks || null, seen: seen || null };
   const td = buildTree();
-  const DX = 26, DY = 66, R = 9, PADX = 20, PADY = 26;
-  const W = td.leaves * DX + PADX * 2, H = 6 * DY + PADY * 2;
+  const DX = 26, DY = TREE_DY, R = 9, PADX = 20, PADY = TREE_PADY;
+  const W = td.leaves * DX + PADX * 2, H = TREE_H;
   const parts = [];
   (function draw(node, parent) {
     const x = PADX + node.x * DX, y = PADY + node.depth * DY;
@@ -1055,6 +1080,7 @@ function renderTreeSvg(marks) {
     let extra = '';
     if (node.pv) { fill = '#fbbf24'; extra = ' stroke="#fff7ed" stroke-width="2"'; }
     if (mark === 'pruned') { fill = '#1e293b'; extra = ' opacity=".4"'; }
+    else if (seen && !seen.has(node)) { extra = ' opacity=".16"'; }
     parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="' + fill + '"' + extra + '/>');
     const assetFrame = (mark === 'pruned' || mark === 'cut') ? 96 : (node.pv ? 0 : null);
     if (assetFrame !== null) {
@@ -1064,7 +1090,19 @@ function renderTreeSvg(marks) {
     if (node.action) parts.push('<text x="' + x + '" y="' + (y + 3.5) + '" font-size="9" text-anchor="middle" fill="#0f172a" font-weight="700">' + actionGlyph(node.action) + '</text>');
   })(td.root, null);
   document.getElementById('tree-svg-wrap').innerHTML =
-    '<svg id="tree-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + parts.join('') + '</svg>';
+    '<svg id="tree-svg" width="' + Math.round(W * treeScale) + '" height="' + Math.round(H * treeScale) + '" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + parts.join('') + '</svg>';
+}
+/* a tree screen opens with the root in the middle of its window */
+function treeStartView() {
+  if (typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(function () { requestAnimationFrame(function () { treeCenterOn(buildTree().root); }); });
+}
+/* bring a node to the middle of the tree window */
+function treeCenterOn(node) {
+  const sc = document.getElementById('tree-scroll');
+  if (!node || node._px === undefined) return;
+  sc.scrollLeft = Math.max(0, node._px * treeScale - sc.clientWidth / 2);
+  sc.scrollTop = Math.max(0, node._py * treeScale - sc.clientHeight / 2);
 }
 function showAct1Tree() {
   phase = 'act1-tree';
@@ -1077,6 +1115,7 @@ function showAct1Tree() {
   document.getElementById('tree-counter').textContent = td.count + ' 🌳';
   document.getElementById('tree-narrator').textContent = fmt('treeCaptionFmt', td.count);
   updateEngineerCounts();
+  treeAutoFit = true;
   renderTreeSvg(null);
   const bar = document.getElementById('tree-actions');
   bar.innerHTML = '';
@@ -1086,13 +1125,14 @@ function showAct1Tree() {
   b.onclick = startAct2;
   bar.appendChild(b);
   fitTree();
+  treeStartView();
 }
 
 /* ── Act 2: alpha-beta pruning on the same tree ────────────────────────── */
 function computeAbViz() {
   if (abViz) return abViz;
   const td = buildTree();
-  const order = [], marks = new Map();
+  const order = [], marks = new Map(), cuts = [];
   let explored = 0;
   (function visit(node, alpha, beta) {
     explored++; order.push(node);
@@ -1107,6 +1147,7 @@ function computeAbViz() {
         for (let j = i + 1; j < node.children.length; j++)
           (function markAll(x) { marks.set(x, 'pruned'); x.children.forEach(markAll); })(node.children[j]);
         marks.set(node, 'cut');
+        cuts.push({ node: node, at: order.length - 1 });   /* the cutoff falls right after this many nodes were reached */
         break;
       }
     }
@@ -1114,7 +1155,7 @@ function computeAbViz() {
   })(td.root, -Infinity, Infinity);
   const natural = SEARCH.alphabeta(ENGINE.initState('A1F'), -Infinity, Infinity, { order: 'natural' });
   const bestFirst = SEARCH.alphabeta(ENGINE.initState('A1F'), -Infinity, Infinity, { order: 'best-first' });
-  abViz = { order: order, marks: marks, explored: explored, natural: natural, bestFirst: bestFirst };
+  abViz = { order: order, marks: marks, cuts: cuts, explored: explored, natural: natural, bestFirst: bestFirst };
   return abViz;
 }
 function startAct2() {
@@ -1129,6 +1170,8 @@ function startAct2() {
   const ask = pruneAsk();
   document.getElementById('tree-narrator').textContent = fmt('prunePromptFmt', actionLabel(ask.keepAction), ask.keepValue, actionLabel(ask.action), ask.seen, ask.skipped);
   document.getElementById('tree-counter').textContent = fmt('exploredFmt', 0);
+  document.getElementById('btn-skip-anim').style.display = 'none';
+  treeAutoFit = true;
   renderTreeSvg(null);
   prunePick = null;
   const heads = document.getElementById('branch-heads');
@@ -1146,6 +1189,7 @@ function startAct2() {
   });
   document.getElementById('tree-actions').innerHTML = '';
   fitTree();
+  treeStartView();
 }
 /* Act 2 question (1/2): "You already have a move that guarantees X. This other move: after N futures it is
    certain to do worse. Do the rest still need checking?" Every number is computed live on this position:
@@ -1190,31 +1234,54 @@ function runAct2Reveal() {
   const correct = pruneIsCorrect(prunePick);
   track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct, choice: prunePick });
   markPruneAnswer();
-  document.getElementById('tree-narrator').textContent = pruneFactsText();
   document.getElementById('tree-goal-line').classList.add('tucked');   /* the goal has been met: it gives its room to the tree */
-  fitTree();
+  if (REDUCED) { act2Finish(); return; }
+  /* The search plays itself out on the tree: each node lights up in the order Alpha-Beta reaches it,
+     the window follows it, and at every cutoff the scissors fall and the skipped part goes dark. */
+  document.getElementById('tree-narrator').textContent = t('pruneWatch');
+  document.getElementById('btn-skip-anim').style.display = '';
   const counterEl = document.getElementById('tree-counter');
-  const finish = function () {
-    renderTreeSvg(viz.marks);
-    counterEl.textContent = fmt('exploredFmt', viz.natural.nodesExplored) + ' · ' + fmt('prunedFmt', td.count - viz.explored, td.count);
-    showOrderingToggle();
-  };
-  if (REDUCED) { finish(); return; }
+  counterEl.textContent = fmt('exploredFmt', 0);
+  const seen = new Set(), partial = new Map();
+  renderTreeSvg(partial, seen);
+  fitTree();
+  const token = actToken;
   let i = 0;
-  revealTimer = setInterval(function () {
-    i = Math.min(i + 4, viz.order.length);
-    counterEl.textContent = fmt('exploredFmt', i);
-    if (i >= viz.order.length) { clearInterval(revealTimer); revealTimer = null; finish(); }
-  }, 60);
+  setTimeout(function () {
+    if (token !== actToken || phase !== 'act2') return;
+    revealTimer = setInterval(function () {
+      const node = viz.order[i];
+      seen.add(node);
+      viz.cuts.forEach(function (c) {
+        if (c.at !== i) return;
+        partial.set(c.node, 'cut');
+        c.node.children.forEach(function (ch) {
+          if (viz.marks.get(ch) === 'pruned') (function markAll(x) { partial.set(x, 'pruned'); x.children.forEach(markAll); })(ch);
+        });
+      });
+      renderTreeSvg(partial, seen);
+      treeCenterOn(node);
+      counterEl.textContent = fmt('exploredFmt', i + 1);
+      i++;
+      if (i >= viz.order.length) { clearInterval(revealTimer); revealTimer = null; act2Finish(); }
+    }, REVEAL_STEP_MS);
+  }, 350);
+}
+const REVEAL_STEP_MS = 75;   /* 68 nodes: about five seconds */
+function act2Finish() {
+  const viz = computeAbViz(), td = buildTree();
+  document.getElementById('btn-skip-anim').style.display = 'none';
+  renderTreeSvg(viz.marks, null);
+  document.getElementById('tree-counter').textContent = fmt('exploredFmt', viz.natural.nodesExplored) + ' · ' + fmt('prunedFmt', td.count - viz.explored, td.count);
+  document.getElementById('tree-narrator').textContent = pruneFactsText();
+  showOrderingToggle();
+  /* end on the branch the question was about */
+  const asked = td.root.children[pruneAsk().index];
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { requestAnimationFrame(function () { treeCenterOn(asked); }); });
 }
 function skipReveal() {
   if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
-  if (phase === 'act2' && prunePick !== null) {
-    const viz = computeAbViz(), td = buildTree();
-    renderTreeSvg(viz.marks);
-    document.getElementById('tree-counter').textContent = fmt('exploredFmt', viz.natural.nodesExplored) + ' · ' + fmt('prunedFmt', td.count - viz.explored, td.count);
-    showOrderingToggle();
-  }
+  if (phase === 'act2' && prunePick !== null && !document.getElementById('btn-to-act3')) act2Finish();
 }
 function showOrderingToggle() {
   const viz = computeAbViz();
