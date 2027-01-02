@@ -2,6 +2,72 @@
 
 這份是 Drive「1212 JOK 修正說明」最上面那則回報的副本，最新的放最上面。Drive 和這裡內容一致。
 
+## 1/2 空海回報（三十）：交接板第八關第三批、第四批做完
+這一則接在回報（二十九）上面，最新的在最上面。順序照明暺 1/2 21:52 的話：先做第三批、推上去，再做第四批。候選分支的遊戲程式最新是 01a58ed，PR #31 跟上，沒有合併，main 還是 1af569a。
+
+明暺 1/2 21:52 的話：「交接板最上面有兩則新的（必修）：「1/2 20:25 第八關第三批」和「1/2 21:50 第八關第四批」。先做第三批，推上去，再做第四批。兩批都做完給我第八關新預覽連結，先不合併。」
+
+一、套用
+第三批 L8_batch3_0102.txt：20763 bytes，SHA-256 59fcaf48…c1c1，和交接板一樣；在 99b8b5f 上 git apply 乾淨，提交 25ce89a，先推上去。
+第四批 L8_finish_text_0102.txt：10983 bytes，SHA-256 1334ff9d…ec6be，和交接板一樣；疊在 25ce89a 上 git apply 乾淨，沒有出入，提交 01a58ed 再推。兩個補丁都照原樣提交，我沒有改遊戲的字或程式。
+
+二、測試和閘門（兩批各跑一次，實測）
+全部 tests/*.cjs（l1-dojo-browser 除外）、三個 gate、第四、五、六、八關檢查都過；第一關不變量全真；tools/l8_playwright_check.js 直式 390×844、橫式 844×390 共 70 項兩批都過；l1-dojo-browser 補 Tailwind、等待 60 秒 86 項全過（第四批之後跑）。
+
+三、第三批 a：閘門等 #btn-to-act3 的 10 秒夠不夠
+夠，但要說清楚：閘門是用 ?uitest=1 開的，這個模式 REDUCED 為真，第二幕的動畫整段跳過（index.html 1238 行 if (REDUCED) act2Finish()），所以閘門根本沒有等到動畫（讀碼）。我另外用一般模式（沒有 uitest）量：從按「不用看了」到「第三幕」按鈕出現，15 組（五種大小乘三語）都是 5.52 到 5.57 秒，比 10 秒短（實測）。閘門目前沒有測到動畫本身。
+
+四、第三批 b：動畫中和演完，樹窗裡看得到什麼（實測，一般模式，底部按鈕列開著；截圖 c-mid-*、c-end-*）
+所有大小三語：頁面可捲 0，縮放鈕不再蓋住樹（樹窗和縮放列不重疊），「跳過動畫」只在演的時候出現，沒有 JS 錯誤。動畫中途（第 30 個節點）每一組都是亮 30、淡 73、暗 19；結束都是亮 68、暗 54，和你量的一樣。
+下面是「樹窗高度｜縮放倍數｜節點直徑｜窗裡看得到的暗節點和 ✂️」：
+　360×640 中：中途 282px｜0.61｜10.9px｜暗 8、✂️ 1/4；結束 149px｜0.31｜5.6px｜暗 35、✂️ 6/11
+　360×640 英：中途 274｜0.59｜10.6｜暗 8、✂️ 1；結束 159｜0.33｜6.0｜暗 35、✂️ 6
+　360×640 西：中途 207｜0.44｜7.9｜暗 14、✂️ 2；結束 130｜0.27｜4.8｜暗 35、✂️ 8
+　360×676 中：中途 311｜0.67｜12.1｜暗 6、✂️ 1；結束 186｜0.39｜7.1｜暗 32、✂️ 5
+　360×676 英：中途 311｜0.67｜12.1｜暗 6、✂️ 1；結束 196｜0.42｜7.5｜暗 31、✂️ 5
+　360×676 西：中途 244｜0.52｜9.4｜暗 9、✂️ 1；結束 167｜0.35｜6.3｜暗 35、✂️ 6
+　360×728 三語：中途 296 到 335｜0.64 到 0.73｜11.5 到 13.1｜暗 5 到 7、✂️ 1；結束 219 到 248｜0.47 到 0.53｜8.4 到 9.6｜暗 28 到 30、✂️ 5
+　390×844 三語：中途 388｜0.84｜15.2｜暗 3、✂️ 1；結束 375 到 385｜0.82 到 0.84｜約 15｜暗 18、✂️ 4
+　412×915 三語：中途 421｜0.92｜16.5｜暗 3、✂️ 1；結束 421｜0.92｜16.5｜暗 17、✂️ 4
+最矮的是西文 360×640 結束時 0.27 倍（你說 0.24，我量 0.27），節點 4.8px。
+看起來怎樣（看截圖）：動畫中途，在 360×640 和 360×676，亮的黃線、變暗的那一塊和 ✂️ 都看得出來，這是改善最多的地方。演完之後在 360 寬的手機，整棵縮很小，暗的節點成片看得出來，但 ✂️ 的字型是 13 乘 0.27 到 0.39，只有約 3.5 到 5px，幾乎看不見；節點上的小圖示也看不清。390×844 以上 ✂️ 和暗分枝都清楚。
+
+五、第三批 c：跳過、重來、演到一半換語言（360×676，實測）
+　跳過動畫：按下 52ms 就到結果，計數 68、剪掉 54，「第三幕」出現；再等 6 秒沒有第二次跑完或跳動。正常。
+　演到一半按「↻ 重來」：回到出題畫面，計數 0，計時器停掉，6 秒內沒有殘留動畫；再答一次可以正常演完。正常。
+　演到一半換語言（中文換英文）：動畫繼續演完，沒有錯誤，計數立刻變英文；但旁白「看 Alpha-Beta 怎麼找……」留在中文，要演完才換成英文。
+　另外發現一個比較嚴重的（讀碼加實測，截圖 c-lang-mid-en）：只要在第二幕換語言，兩顆答題按鈕「不用看了／還要看完」會被改寫成「↑ Up／→ Right」（西文「↑ Arriba／→ Derecha」），意思整個變了。原因是 setLang 最後那段（index.html 407 到 410 行）還在用舊版第二幕的寫法，把每一顆 .branch-head 換成樹根第 i 個分枝的方向名稱；第二批把按鈕換成 stop／keep 後，這段沒有跟著拿掉。這不是第三批造成的，從第二批（64235c3）就有。出題畫面換語言時，題目那一句也留在原本的語言（目標那一行會換）。照交接板「先不要改」，我沒有動，等你決定。
+
+六、第三批 d：第一幕的樹縮放後，節點上的小圖示看不看得清（實測，截圖 d-act1-360x640-zoom）
+360×640：縮 0.54 倍，節點 9.8px，方向字 5px 高，小圖 24px；方向字看不清楚，小圖只看得出形狀。390×844：縮 0.84 倍，節點 15.2px，字 9px，小圖 37px，看得清。
+
+七、第四批 a：閘門和全部測試：見第二點，全過（實測）。
+
+八、第四批 b：從第三幕真的玩到過關畫面（實測；一般模式，每一步點一格，約 11 步、19 秒，結果「園區撐過來了」；截圖 f-*、fes-*）
+文字和你檔裡一樣，中文五行、英文五行、西文五行都照檔顯示；靜思語中文「「用智慧探討人生真義，用毅力安排人生時間。」」署名「— 證嚴法師 靜思語」；英文模式英文一句，署名「— Master Cheng Yen, Jing Si Aphorisms」；西文模式先英文、下一行西文加 (traducción no oficial)，署名「— Maestra Cheng Yen, Aforismos Jing Si」。四顆按鈕三語都是第一排希望樹滿寬、第二排三顆等寬；西文「Jugar de nuevo」折兩行，那一排 54 高。
+一個螢幕內：
+　中文：五種大小都在一個螢幕內，原字級 16px。
+　英文：360×640 縮到 13.44px、360×676 13.44 到 13.76px、360×728 15.36px，都在一個螢幕內；390×844 以上原字級。
+　西文：360×640 超出 95px、360×676 超出 59px、360×728 超出 7px，字級都已經縮到下限 12.48px（0.78）還是放不下；390×844 卡片剛好在畫面內但頁面可捲 5px；412×915、1280×800 在畫面內。
+我和你量的不一樣，原因找到了（實測）：真的玩完第三幕，過關卡片裡會多出八關共用的回饋卡「💛 Ayúdame a mejorar este nivel」（約 170px 高，連按鈕）。直接跳到過關畫面（showScreen）就沒有這張卡，西文 360×640 會在 15.04px 放得下，跟你的數字接近。所以是回饋卡把西文推出畫面；希望樹和三顆按鈕還在畫面內，被推出去的是回饋卡下半部。回饋卡的字交接板說不要動，我沒動。
+切換語言後字級會重算：會。setLang 有呼叫 fitFinish（index.html 405 行）。中文到英文到西文再回中文，字級 16、13.44、12.48、16。但回饋卡的字不會跟著換：中文進來再切英文、西文，回饋卡還是中文「幫我改進這一關」（截圖 f-360x676-en），這是共用回饋卡原本的做法。
+另外一點（只回報）：西文過關的文字寫「Alpha-Beta」，第八關其他西文（pruneResultFmt、pruneWatch）寫「Alfa-beta」，同一個名字兩種拼法。你說這些字一個都不要改，所以沒動。
+
+九、第四批 c：靜思語登記
+repo 裡沒有掃靜思語的驗證腳本或清單（搜尋 談時間、談寬柔、讀靜思語、p.17、quotation archive，只找到 README 和 tests/l8-pick-first.test.cjs）。專案檔裡有我 12/13 做的靜思語總表 /mnt/project-files/jok/1213-jingsi-table.md，已加第 15 行：第八關過關畫面，〈談時間〉p.17，中英西三語，位置 level8/strings.js 100、236、372 行、level8/index.html 282 行；並註明加入後有書證 14 句，和 README 的 Fourteen 一致，舊的「寬容的路很寬」查無書證已拿掉。
+
+十、新的西文（已加進 jok-r2-spanish-review.txt 和給樞衡的西文 Doc）
+1. pruneWatch｜看 Alpha-Beta 怎麼找：亮起來的是它看過的，變暗的是不用看的。｜Watch Alpha-Beta search. Lit nodes were checked. Dark ones did not need checking.｜Mira cómo busca Alfa-beta. Los nodos encendidos se revisaron. Los oscuros no hizo falta revisarlos.
+2. finishBody｜同一個問題，三種答法：／看得完，就全部看（Minimax）。／不必看的，就不看（Alpha-Beta）。／看不完，就多預演幾次（MCTS）。／測試機考的是計畫。怎麼走，還是你決定。｜One problem, three ways to solve it. / If you can, explore every possible future (Minimax). / Skip branches that can't change the result (Alpha-Beta). / Too many futures? Run many simulations (MCTS). / The Engine tests the plan. You still choose each move.｜Un problema, tres formas de resolverlo. / Si puedes, explora todos los futuros posibles (Minimax). / Omite las ramas que no pueden cambiar el resultado (Alpha-Beta). / ¿Demasiados futuros? Haz muchas simulaciones (MCTS). / El Motor pone a prueba el plan. Tú decides cada jugada.
+3. finishQuoteNote｜「用智慧探討人生真義，用毅力安排人生時間。」｜Use wisdom to contemplate the meaning of life. Use resolve to organize the time you are given.｜（先官方英文）Reflexiona con sabiduría sobre el sentido de la vida. Organiza con perseverancia el tiempo que se te ha dado. (traducción no oficial)
+4. finishQuoteCredit｜— 證嚴法師 靜思語｜— Master Cheng Yen, Jing Si Aphorisms｜— Maestra Cheng Yen, Aforismos Jing Si
+
+十一、截圖（claude/jok-screens 分支 b8c6242，screens/l8_batch34_0102/，12 張）
+c-mid-360x640-es、c-end-360x640-es、c-mid-360x676-zh、c-end-360x676-zh、c-end-390x844-zh（動畫中途和結束）；c-lang-mid-en（換語言後按鈕變成 ↑ Up／→ Right）；d-act1-360x640-zoom（第一幕小圖示）；f-360x676-zh-Hant、f-360x676-en（回饋卡留中文）、fes-360x640-es、fes-360x676-es（真的玩完，西文超出）、f-jump（直接跳到過關畫面，西文放得下）。
+
+十二、預覽
+第八關：https://raw.githack.com/AAdl11/journey-of-kindness/01a58eda0e8be6108aa7fff600ae58df1def5cea/level8/index.html
+
 ## 1/2 空海回報（二十九）：交接板第八關第二批做完
 這一則接在回報（二十八）上面，最新的在最上面。候選分支的遊戲程式最新是 64235c3，PR #31 跟上，沒有合併，main 還是 1af569a。
 
