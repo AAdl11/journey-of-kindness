@@ -108,18 +108,21 @@ async function playthrough(browser, viewport, label) {
 
     /* ── Act 2: prune prediction + reveal + ordering toggle ── */
     await page.click('#btn-to-act2');
-    await page.waitForSelector('#branch-0', { timeout: 5000 });
-    await page.click('#branch-0');                       /* predict a branch */
-    await page.waitForSelector('#btn-order-toggle', { timeout: 10000 });
+    await page.waitForSelector('#branch-stop', { timeout: 5000 });
+    await page.click('#branch-stop');                    /* answer: the rest need not be checked */
+    await page.waitForSelector('#btn-to-act3', { timeout: 10000 });
     const counter = await page.textContent('#tree-counter');
     ok(/68/.test(counter), label + ': explored-node counter shows 68 (' + counter.trim() + ')');
     const pruned = await page.$$eval('#tree-svg circle[opacity]', els => els.length);
     ok(pruned > 0, label + ': pruned branches visibly grayed (' + pruned + ' nodes)');
     const scissors = await page.evaluate(() => document.getElementById('tree-svg').textContent.includes('✂️'));
     ok(scissors, label + ': ✂️ marks the cutoffs');
+    await page.click('#btn-engineer');                   /* the ordering comparison now lives in "Show the math" */
+    await page.waitForSelector('#btn-order-toggle', { state: 'visible', timeout: 5000 });
     const t1 = await page.textContent('#btn-order-toggle');
     await page.click('#btn-order-toggle');
     const t2 = await page.textContent('#btn-order-toggle');
+    await page.click('#btn-engineer');                   /* close the panel again */
     ok(t1 !== t2 && /62/.test(t2), label + ': ordering toggle shows the second count (' + t2.trim() + ')');
 
     /* ── Act 3: one tap per step. The player picks, the ghost volunteers rehearse, the move is played (board 1/2 08:10) ── */

@@ -33,5 +33,9 @@ check('the result card is this run\'s own tally, not a fixed paragraph', /act3Re
 check('the tally counts come from play', /act3Stats\.steps\+\+;/.test(html) && /if \(act3Pick\.worst === lastCompare\.mmValue\) act3Stats\.mineBest\+\+;/.test(html) && /if \(lastCompare\.mctsValue === lastCompare\.mmValue\) act3Stats\.ghostBest\+\+;/.test(html));
 check('the tally restarts with the act', /act3Stats = \{ steps: 0, same: 0, exact: 0, mineBest: 0, ghostBest: 0 \};\n  G = |act3Busy = false; awaitingPlayer = false;\n  act3Stats = \{ steps: 0/.test(html));
 check('the wait button says what it does', /wait: '⏸ 原地等待'/.test(strings) && /wait: '⏸ Wait here'/.test(strings));
+check('coins open challenges, not knowledge: the panel opens for everyone', /function toggleEngineer\(\) \{\n  document\.getElementById\('engineer-body'\)\.classList\.toggle\('open'\);/.test(html) && !/engineerLocked|GATE_ENGINEER/.test(html));
+check('the experiment inside the panel is what 5 coins open', /const GATE_EXPERIMENT = 5;/.test(html) && /if \(experimentLocked\(\)\) return;\n      mctsIters = n;/.test(html));
+check('Act 2 asks whether the rest still needs checking, in three languages', (strings.match(/\bprunePromptFmt:/g) || []).length === 3 && (strings.match(/\bpruneStop:/g) || []).length === 3 && !/prunePrompt:|pruneBranchFmt:/.test(strings));
+check('the tree view fits one screen by its own scroll area', /function fitTree\(\)/.test(html) && !/keepAboveNav/.test(html));
 console.log(bad ? 'L8 PICK-FIRST FAILED' : 'L8 pick-first: ' + n + ' checks passed');
 process.exit(bad ? 1 : 0);

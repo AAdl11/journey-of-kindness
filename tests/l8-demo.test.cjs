@@ -269,19 +269,24 @@ const waitFor = async (fn, ms = 3000) => { const t0 = Date.now(); while (!fn()) 
   const viz = P.get('computeAbViz()');
   const marksAgree = P.get(`buildTree().root.children.map(function (c) { let n = 0; (function s(x) { if (abViz.marks.get(x) === 'pruned') n++; x.children.forEach(s); })(c); return n; })`);
   check('the grayed nodes on the tree match the per-branch skipped counts', JSON.stringify(marksAgree) === JSON.stringify(quiz.branches.map(b => b.skipped)) && viz.explored === 68);
-  P.$('branch-0').click();
-  check('a wrong pick is judged wrong', P.get('pruneIsCorrect(0)') === false && P.$('branch-0').classList.contains('wrong') && !P.$('branch-0').classList.contains('right'));
-  check('after a wrong pick the correct branch is marked and the buttons are locked', P.$('branch-2').classList.contains('right') && P.$('branch-1').disabled === true);
-  const facts = ['往上：36 個節點裡跳過 19 個', '往右：42 個節點裡跳過 8 個', '原地等待：43 個節點裡跳過 27 個', zh.pruneLesson].join('\n');
-  check('a wrong pick shows only the facts for all three branches', P.$('tree-narrator').textContent === facts && !/✅|跳過了/.test(P.$('tree-narrator').textContent));
+  /* 1/2: the question is "do the rest still need checking?", built from the live numbers */
+  const ask = P.get('pruneAsk()');
+  check('the question is about the branch Alpha-Beta skipped most, with live numbers', ask.index === 2 && ask.total === 43 && ask.skipped === 27 && ask.seen === 16 && ask.answer === 'stop');
+  check('the guarantee named in the question is real: Right, worst case 4, searched before Wait', ask.keepAction.dir === 'E' && ask.keepValue === 4 && P.get('SEARCH.minimax(buildTree().root.children[2].state).value') < ask.keepValue);
+  check('the question on screen carries those numbers', P.$('tree-narrator').textContent === zh.prunePromptFmt.replace('{0}', '往右').split('{1}').join('4').replace('{2}', '原地等待').replace('{3}', '16').replace('{4}', '27'));
+  P.$('branch-keep').click();
+  check('a wrong pick is judged wrong', P.get("pruneIsCorrect('keep')") === false && P.$('branch-keep').classList.contains('wrong') && !P.$('branch-keep').classList.contains('right'));
+  check('after a wrong pick the right choice is marked and the buttons are locked', P.$('branch-stop').classList.contains('right') && P.$('branch-stop').disabled === true);
+  const facts = ['「原地等待」這條路有 43 個未來，Alpha-Beta 只看了 16 個。答案一樣：「往右」，最壞 4 分。', zh.pruneLesson].join('\n');
+  check('the feedback states what the search did, with no bare verdict', P.$('tree-narrator').textContent === facts && !/✅|跳過了|答對|答錯/.test(P.$('tree-narrator').textContent));
   P.ctx.startAct2();
-  P.$('branch-2').click();
-  check('the correct pick is judged right', P.$('branch-2').classList.contains('right') && !P.$('branch-2').classList.contains('wrong') && P.$('tree-narrator').textContent === facts);
+  P.$('branch-stop').click();
+  check('the correct pick is judged right', P.$('branch-stop').classList.contains('right') && !P.$('branch-stop').classList.contains('wrong') && P.$('tree-narrator').textContent === facts);
   check('any pick still opens Act 3', !!P.$('btn-to-act3'));
-  P.get('pruneQuiz = function () { return { correct: [0], branches: [] }; }');
+  P.get('pruneQuiz = function () { return { correct: [0], branches: [{ action: { type: "MOVE", dir: "N" }, total: 36, skipped: 0 }] }; }');
   P.ctx.startAct2();
-  P.$('branch-0').click();
-  check('the judgement follows the computed answer, not a fixed branch', P.$('branch-0').classList.contains('right') && P.$('tree-narrator').textContent === zh.pruneLesson);
+  P.$('branch-keep').click();
+  check('the judgement follows the computed answer, not a fixed choice', P.$('branch-keep').classList.contains('right') && P.get('pruneAsk().answer') === 'keep');
 
   /* ── 7. GA4 event names unchanged ─────────────────────────────────────── */
   const events = [...new Set([...inline.matchAll(/track\('([\w]+)'/g)].map(m => m[1]))].sort();

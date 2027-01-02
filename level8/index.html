@@ -123,6 +123,7 @@ button { min-height: 44px; min-width: 44px; }
 .iter-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .iter-btns button { border-radius: 10px; border: 1px solid rgba(148,163,184,.4); background: rgba(255,255,255,.08); color: #e2e8f0; font-size: .8rem; padding: 8px 10px; }
 .iter-btns button.active { background: #f59e0b; color: #111; font-weight: 800; }
+.iter-btns button:disabled { opacity: .5; cursor: default; }
 
 .overlay-panel { position: fixed; inset: 0; z-index: 1500; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 .overlay-panel.open { display: flex; }
@@ -303,24 +304,25 @@ button { min-height: 44px; min-width: 44px; }
 
 <!-- ═══ Engineer view (collapsed by default) ═══ -->
 <div class="engineer" id="engineer">
-  <p id="engineer-lock" class="engineer-lock" role="status" style="display:none;text-align:center;color:#fde68a;font-size:.85rem;margin:6px 0 0;"></p>
   <div class="engineer-body" id="engineer-body">
-    <p><b data-str="engineerIters"></b></p>
-    <div class="iter-btns" id="iter-btns"></div>
-    <p><span data-str="engineerSeed"></span>: <span class="mono" id="eng-seed"></span></p>
-    <p class="mono" id="eng-counts" style="margin:6px 0;"></p>
-    <p data-str="engineerNote" style="color:#94a3b8;"></p>
-    <p data-str="engineerScale" style="color:#94a3b8;"></p>
     <p><b data-str="engineerTable"></b></p>
     <table id="eng-table"><tbody></tbody></table>
     <p class="compare-line" id="mcts-compare" role="note" style="display:none;width:auto;margin:8px 0 0;"></p>
+    <p class="mono" id="eng-counts" style="margin:6px 0;"></p>
+    <div id="eng-ordering"></div>
+    <p><span data-str="engineerSeed"></span>: <span class="mono" id="eng-seed"></span></p>
+    <p data-str="engineerNote" style="color:#94a3b8;"></p>
+    <p data-str="engineerScale" style="color:#94a3b8;"></p>
+    <p style="margin-top:10px;"><b data-str="engineerIters"></b></p>
+    <p id="engineer-lock" class="engineer-lock" role="status" style="display:none;color:#fde68a;font-size:.85rem;margin:2px 0;"></p>
+    <div class="iter-btns" id="iter-btns"></div>
   </div>
 </div>
 
 <div class="bottom-nav" id="bottom-nav" style="display:none;">
   <button id="btn-replay-demo" onclick="replayDemo()" data-str="replayDemo" style="display:none;"></button>
   <button onclick="restartAct()" data-str="restartAct"></button>
-  <button id="btn-engineer" onclick="toggleEngineer()"><span class="gate-lock" aria-hidden="true"></span><span data-str="engineerView"></span></button>
+  <button id="btn-engineer" onclick="toggleEngineer()" data-str="engineerView"></button>
 </div>
 
 <script src="engine.js"></script>
@@ -447,26 +449,22 @@ function showScreen(id) {
 function narrate(msg) { document.getElementById('narrator').textContent = msg; }
 function goHome() { window.location.href = '../index.html'; }
 function togglePause() { document.getElementById('pause-overlay').classList.toggle('open'); }
-/* 12/28 B2: the Engineer View opens at 5 coins; below that the button says how many are needed */
-const GATE_ENGINEER = 5;
-function engineerLocked() { return typeof JokCoins !== 'undefined' && JokCoins.total() < GATE_ENGINEER; }
+/* 1/2 rule: coins never lock knowledge, they open challenges. "Show the math" is open to everyone;
+   the experiment inside it (choose how many futures the ghost volunteers try) opens at 5 coins. */
+const GATE_EXPERIMENT = 5;
+function experimentLocked() { return typeof JokCoins !== 'undefined' && JokCoins.total() < GATE_EXPERIMENT; }
 function renderEngineerLock() {
-  const locked = engineerLocked();
-  const mark = document.querySelector('#btn-engineer .gate-lock');
-  if (mark) mark.textContent = locked ? '🔒 ' : '';
+  const locked = experimentLocked();
   const note = document.getElementById('engineer-lock');
-  if (note && (!locked || note.style.display === 'none')) { note.style.display = 'none'; }
-  else if (note) note.textContent = JokCoins.text('needFmt', lang, { n: GATE_ENGINEER, m: JokCoins.total() });
-  if (locked) document.getElementById('engineer-body').classList.remove('open');
+  if (note) {
+    note.style.display = locked ? '' : 'none';
+    note.textContent = locked ? '🔒 ' + JokCoins.text('needFmt', lang, { n: GATE_EXPERIMENT, m: JokCoins.total() }) : '';
+  }
+  document.querySelectorAll('#iter-btns button').forEach(function (b) { b.disabled = locked; });
 }
 function toggleEngineer() {
-  if (engineerLocked()) {
-    const note = document.getElementById('engineer-lock');
-    note.textContent = JokCoins.text('needFmt', lang, { n: GATE_ENGINEER, m: JokCoins.total() });
-    note.style.display = '';
-    return;
-  }
   document.getElementById('engineer-body').classList.toggle('open');
+  renderEngineerLock();
 }
 function toggleGoal() { document.getElementById('goal-line').classList.toggle('tucked'); fitBoard(); }
 function tuckGoal() { const g = document.getElementById('goal-line'); if (!g.classList.contains('tucked')) { g.classList.add('tucked'); } }
@@ -550,6 +548,7 @@ function playDemo() {
   updateDemoButton();
   renderBoard(); renderHud();
   narrate(t('demoIntro'));
+  fitBoard();
   let worst = null;
   const steps = [
     function () { G = ENGINE.apply(G, { type: 'MOVE', dir: 'N' }); pawnFrame = 1; renderDemoBoard(); narrate(t('demoMove')); },
@@ -852,15 +851,24 @@ function beginMinTurn() {
   if (phase === 'act1' && nonPass.length > 0) return askPrediction(legal);
   engineReply();
 }
-function keepAboveNav(el) {
-  /* Phone: the fixed bottom nav can wrap to two rows (longer Spanish labels) and cover
-     the predict chips or the action bar. Scroll just enough to lift them above it. */
-  if (!el || typeof requestAnimationFrame !== 'function') return;
-  requestAnimationFrame(() => {
+/* The tree view keeps its own scroll area; the page itself stays one screen. */
+function fitTree() {
+  if (typeof requestAnimationFrame !== 'function') return;
+  const sc = document.getElementById('tree-scroll');
+  sc.style.maxHeight = '';
+  requestAnimationFrame(function () {
     const nav = document.getElementById('bottom-nav');
-    if (!nav || nav.style.display === 'none') return;
-    const over = el.getBoundingClientRect().bottom - (nav.getBoundingClientRect().top - 8);
-    if (over > 0) window.scrollBy({ top: over, behavior: REDUCED ? 'auto' : 'smooth' });
+    const navOn = nav && nav.style.display !== 'none' && nav.getBoundingClientRect().height > 0;
+    const floor = (navOn ? nav.getBoundingClientRect().top : window.innerHeight) - 6;
+    const bottoms = ['tree-actions', 'tree-zoom-bar'].map(id => document.getElementById(id).getBoundingClientRect().bottom);
+    const shell = document.querySelector('.tree-shell').getBoundingClientRect().bottom;
+    const over = Math.max(Math.max(shell, bottoms[0], bottoms[1]) + window.scrollY - floor, document.documentElement.scrollHeight - window.innerHeight);
+    const legend = document.querySelector('.tree-legend');
+    legend.style.display = '';
+    if (over <= 0) return;
+    const room = sc.getBoundingClientRect().height - over;
+    if (room < 110) legend.style.display = 'none';   /* shortest phones: the colour key gives way to the tree */
+    sc.style.maxHeight = Math.max(110, room + (room < 110 ? legend.getBoundingClientRect().height : 0)) + 'px';
   });
 }
 function askPrediction(legal) {
@@ -891,7 +899,7 @@ function askPrediction(legal) {
   passChip.textContent = '⏭ ' + t('predictPass');
   passChip.onclick = () => resolvePrediction({ type: 'PASS' });
   chips.appendChild(passChip);
-  keepAboveNav(chips);
+  fitBoard();
 }
 function resolvePrediction(predicted) {
   clearPrediction();
@@ -1077,6 +1085,7 @@ function showAct1Tree() {
   b.textContent = t('toAct2');
   b.onclick = startAct2;
   bar.appendChild(b);
+  fitTree();
 }
 
 /* ── Act 2: alpha-beta pruning on the same tree ────────────────────────── */
@@ -1117,56 +1126,73 @@ function startAct2() {
   showScreen('screen-tree');
   setGoal('tree-goal-line', 'goalAct2');
   document.getElementById('tree-hud-act').textContent = t('act2Name');
-  document.getElementById('tree-narrator').textContent = t('act2Brief') + ' ' + t('prunePrompt');
+  const ask = pruneAsk();
+  document.getElementById('tree-narrator').textContent = fmt('prunePromptFmt', actionLabel(ask.keepAction), ask.keepValue, actionLabel(ask.action), ask.seen, ask.skipped);
   document.getElementById('tree-counter').textContent = fmt('exploredFmt', 0);
   renderTreeSvg(null);
   prunePick = null;
   const heads = document.getElementById('branch-heads');
   heads.innerHTML = '';
-  td.root.children.forEach(function (child, i) {
+  ['stop', 'keep'].forEach(function (choice) {
     const b = document.createElement('button');
-    b.className = 'branch-head'; b.id = 'branch-' + i;
-    b.textContent = actionGlyph(child.action) + ' ' + actionLabel(child.action);
+    b.className = 'branch-head'; b.id = 'branch-' + choice;
+    b.textContent = t(choice === 'stop' ? 'pruneStop' : 'pruneKeep');
     b.onclick = function () {
-      prunePick = i;
-      heads.querySelectorAll('.branch-head').forEach((x, j) => x.classList.toggle('picked', j === i));
+      prunePick = choice;
+      heads.querySelectorAll('.branch-head').forEach(x => x.classList.toggle('picked', x === b));
       runAct2Reveal();
     };
     heads.appendChild(b);
   });
   document.getElementById('tree-actions').innerHTML = '';
-  keepAboveNav(document.getElementById('tree-zoom-bar'));   // longer en/es prompt: keep + / − / skip above the fixed nav
+  fitTree();
 }
-/* Board item 4 / board W1 item 1: the answer is computed live by Alpha-Beta on this position: the root branch(es) with the
-   highest COUNT of skipped nodes (the question asks for "the most"). Ties all count; any other pick is judged wrong. */
+/* Act 2 question (1/2): "You already have a move that guarantees X. This other move: after N futures it is
+   certain to do worse. Do the rest still need checking?" Every number is computed live on this position:
+   the branch asked about is the root branch where Alpha-Beta skipped the most nodes; the guarantee is the
+   best worst-case value among the root branches searched before it. The answer follows the search itself:
+   'stop' exactly when Alpha-Beta skipped nodes there. */
 function pruneQuiz() { return SEARCH.pruneByBranch(buildTree().root.state); }
-function pruneIsCorrect(i) { return pruneQuiz().correct.indexOf(i) >= 0; }
+function pruneAsk() {
+  const quiz = pruneQuiz(), kids = buildTree().root.children;
+  const ti = quiz.correct.length ? quiz.correct[0] : 0;
+  let keepAction = null, keepValue = null;
+  for (let i = 0; i < ti; i++) {
+    const v = SEARCH.minimax(kids[i].state).value;
+    if (keepValue === null || v > keepValue) { keepValue = v; keepAction = kids[i].action; }
+  }
+  const b = quiz.branches[ti] || { action: { type: 'WAIT' }, total: 0, skipped: 0 };
+  return { index: ti, action: b.action, total: b.total, skipped: b.skipped, seen: b.total - b.skipped,
+           keepAction: keepAction || b.action, keepValue: keepValue === null ? 0 : keepValue,
+           answer: b.skipped > 0 ? 'stop' : 'keep' };
+}
+function pruneIsCorrect(choice) { return pruneAsk().answer === choice; }
 function markPruneAnswer() {
-  const quiz = pruneQuiz();
-  document.querySelectorAll('.branch-head').forEach(function (b, j) {
+  const answer = pruneAsk().answer;
+  document.querySelectorAll('.branch-head').forEach(function (b) {
+    const choice = b.id.replace('branch-', '');
     b.disabled = true;
-    b.classList.toggle('right', quiz.correct.indexOf(j) >= 0);
-    b.classList.toggle('wrong', j === prunePick && quiz.correct.indexOf(j) < 0);
+    b.classList.toggle('right', choice === answer);
+    b.classList.toggle('wrong', choice === prunePick && choice !== answer);
   });
 }
-/* right or wrong, the feedback lists only facts: each branch's skipped / total, then the lesson */
+/* right or wrong, the feedback states what the search did, then the lesson */
 function pruneFactsText() {
-  return pruneQuiz().branches.map(function (b) { return fmt('pruneBranchFmt', actionLabel(b.action), b.total, b.skipped); })
-    .concat([t('pruneLesson')]).join('\n');
+  const ask = pruneAsk(), root = SEARCH.minimax(buildTree().root.state);
+  return [fmt('pruneResultFmt', actionLabel(ask.action), ask.total, ask.seen, actionLabel(root.action), root.value), t('pruneLesson')].join('\n');
 }
 function runAct2Reveal() {
   const viz = computeAbViz();
   const td = buildTree();
-  const picked = td.root.children[prunePick];
+  const picked = td.root.children[pruneAsk().index];
   let wasPruned = false;
   (function scan(x) { if (viz.marks.get(x) === 'pruned') wasPruned = true; x.children.forEach(scan); })(picked);
   const correct = pruneIsCorrect(prunePick);
-  track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct });
+  track('l8_prune_predict', { edge: actionGlyph(picked.action) + (picked.action.dir || picked.action.type), wasPruned: wasPruned, correct: correct, choice: prunePick });
   markPruneAnswer();
   document.getElementById('tree-narrator').textContent = pruneFactsText();
-  /* the facts lines push the zoom bar (+ / − / skip animation) down; on a 390×844 phone it lands under the
-     fixed bottom nav while the reveal runs, so lift it above the nav */
-  keepAboveNav(document.getElementById('tree-zoom-bar'));
+  document.getElementById('tree-goal-line').classList.add('tucked');   /* the goal has been met: it gives its room to the tree */
+  fitTree();
   const counterEl = document.getElementById('tree-counter');
   const finish = function () {
     renderTreeSvg(viz.marks);
@@ -1195,8 +1221,11 @@ function showOrderingToggle() {
   const bar = document.getElementById('tree-actions');
   if (document.getElementById('btn-to-act3')) return;
   bar.innerHTML = '';
+  /* the move-ordering comparison (68 vs 62 nodes) is detail: it lives in "Show the math", not on the main screen */
+  const detail = document.getElementById('eng-ordering');
+  detail.innerHTML = '';
   const lesson = document.createElement('p');
-  lesson.className = 'narrator'; lesson.id = 'ordering-lesson';
+  lesson.id = 'ordering-lesson'; lesson.style.color = '#94a3b8';
   lesson.textContent = fmt('orderLessonFmt', viz.natural.nodesExplored, viz.bestFirst.nodesExplored);
   const tg = document.createElement('button');
   tg.className = 'btn-secondary'; tg.id = 'btn-order-toggle';
@@ -1208,9 +1237,9 @@ function showOrderingToggle() {
   next.className = 'btn-primary'; next.id = 'btn-to-act3';
   next.textContent = t('toAct3');
   next.onclick = startAct3;
-  bar.appendChild(lesson); bar.appendChild(tg); bar.appendChild(next);
-  /* lift the last button, so the ordering toggle above it is not left under the fixed bottom nav */
-  keepAboveNav(next);
+  detail.appendChild(lesson); detail.appendChild(tg);
+  bar.appendChild(next);
+  fitTree();
   updateEngineerCounts();
 }
 
@@ -1371,6 +1400,7 @@ function initEngineer() {
     b.textContent = n; b.dataset.iters = n;
     if (n === mctsIters) b.className = 'active';
     b.onclick = function () {
+      if (experimentLocked()) return;
       mctsIters = n;
       holder.querySelectorAll('button').forEach(x => x.classList.toggle('active', +x.dataset.iters === n));
     };
